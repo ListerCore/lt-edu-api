@@ -3,6 +3,8 @@ package postgres
 import (
 	"database/sql"
 	"errors"
+	"net/url"
+	"strings"
 
 	"github.com/golang-migrate/migrate/v4"
 	pgxmigrate "github.com/golang-migrate/migrate/v4/database/pgx/v5"
@@ -17,7 +19,7 @@ type Migrator struct {
 }
 
 func NewMigrator(dsn string) (*Migrator, error) {
-	db, err := sql.Open("pgx", dsn)
+	db, err := sql.Open("pgx", withoutPoolParams(dsn))
 	if err != nil {
 		return nil, err
 	}
@@ -41,6 +43,23 @@ func NewMigrator(dsn string) (*Migrator, error) {
 	}
 
 	return &Migrator{m: m}, nil
+}
+
+// withoutPoolParams drops pgxpool's own settings (pool_max_conns, set by APP__DB__MAX_CONNS) from the URL: a single
+// database/sql connection would send them to PostgreSQL as runtime parameters, and the server rejects the login
+func withoutPoolParams(dsn string) string {
+	u, err := url.Parse(dsn)
+	if err != nil {
+		return dsn
+	}
+	query := u.Query()
+	for key := range query {
+		if strings.HasPrefix(key, "pool_") {
+			query.Del(key)
+		}
+	}
+	u.RawQuery = query.Encode()
+	return u.String()
 }
 
 // Up applies every pending migration; reports false when there was nothing to apply.
