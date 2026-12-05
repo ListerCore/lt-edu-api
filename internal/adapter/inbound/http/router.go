@@ -18,7 +18,9 @@ type Handlers struct {
 	Announcements *handler.AnnouncementHandler
 	// Attachments: files (PDF, images, Word, Excel) hung on any record of an institution
 	Attachments *handler.AttachmentHandler
-	Live        *handler.LiveHandler
+	// Sites: the cover image of an institution's public site (upload from the panel, public file)
+	Sites *handler.SiteHandler
+	Live  *handler.LiveHandler
 	// REST: the grpc-gateway of rest/http.yaml (/api/v1/institutions/...), its OpenAPI document and Swagger UI page
 	REST      http.Handler
 	OpenAPI   []byte
@@ -79,6 +81,11 @@ func RegisterRoutes(app *fiber.App, h Handlers) {
 	v1.Post("/panel/attachments", credentialLimit, h.Attachments.Upload)
 	v1.Delete("/panel/attachments/:id", credentialLimit, h.Attachments.Delete)
 	v1.Get("/attachments/:id", h.Attachments.File)
+
+	// Cover image of an institution's public site: dirección uploads or removes it, anyone reads the current one
+	v1.Post("/panel/sites/:slug/hero", credentialLimit, h.Sites.UploadHero)
+	v1.Delete("/panel/sites/:slug/hero", credentialLimit, h.Sites.RemoveHero)
+	v1.Get("/sites/:slug/hero/:file", h.Sites.Hero)
 
 	// Live events for open pages (lt-edu-app relays /ws/live here); events carry ids only
 	v1.Get("/live", h.Live.Stream(h.WebSocketOrigins))

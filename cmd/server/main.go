@@ -123,6 +123,8 @@ func main() {
 	financeService := service.NewFinanceService(postgres.NewFinanceRepository(dbClient), assessmentService)
 	apafaService := service.NewApafaService(postgres.NewApafaRepository(dbClient), authService, announcementService, liveService)
 	institutionService := service.NewInstitutionService(postgres.NewInstitutionRepository(dbClient), authService, liveService, auditService)
+	// Cover images of the public sites live in the same storage as the announcements' files
+	institutionService.SetStore(store)
 	classroomService := service.NewClassroomService(postgres.NewClassroomRepository(dbClient), authService, liveService, auditService)
 	// Participation and permanence of the distance form (phase E5); its dropout alerts join the wellbeing inbox
 	participationService := service.NewParticipationService(postgres.NewParticipationRepository(dbClient), authService, liveService, auditService)
@@ -176,6 +178,7 @@ func main() {
 		Auth:             authHandler,
 		Announcements:    announcementHandler,
 		Attachments:      attachmentHandler,
+		Sites:            handler.NewSiteHandler(institutionService, logger),
 		Live:             liveHandler,
 		WebSocketOrigins: cfg.WSOrigins,
 		Development:      !production,

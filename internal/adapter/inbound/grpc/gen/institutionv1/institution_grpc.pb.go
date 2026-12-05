@@ -34,6 +34,9 @@ const (
 	InstitutionService_RevokeMember_FullMethodName        = "/ltedu.institution.v1.InstitutionService/RevokeMember"
 	InstitutionService_ListModules_FullMethodName         = "/ltedu.institution.v1.InstitutionService/ListModules"
 	InstitutionService_SetModule_FullMethodName           = "/ltedu.institution.v1.InstitutionService/SetModule"
+	InstitutionService_GetSite_FullMethodName             = "/ltedu.institution.v1.InstitutionService/GetSite"
+	InstitutionService_SaveSite_FullMethodName            = "/ltedu.institution.v1.InstitutionService/SaveSite"
+	InstitutionService_GetPublicSite_FullMethodName       = "/ltedu.institution.v1.InstitutionService/GetPublicSite"
 )
 
 // InstitutionServiceClient is the client API for InstitutionService service.
@@ -59,6 +62,11 @@ type InstitutionServiceClient interface {
 	// by the API (module_disabled) and hidden by the panel
 	ListModules(ctx context.Context, in *ListModulesRequest, opts ...grpc.CallOption) (*ListModulesResponse, error)
 	SetModule(ctx context.Context, in *SetModuleRequest, opts ...grpc.CallOption) (*SetModuleResponse, error)
+	// Public site and brand (Configuración › Sitio web): whoever reads the institution file sees it, dirección edits it.
+	// GetPublicSite needs no session: lt-edu-app reads it for the institution its deployment serves
+	GetSite(ctx context.Context, in *GetSiteRequest, opts ...grpc.CallOption) (*GetSiteResponse, error)
+	SaveSite(ctx context.Context, in *SaveSiteRequest, opts ...grpc.CallOption) (*SaveSiteResponse, error)
+	GetPublicSite(ctx context.Context, in *GetPublicSiteRequest, opts ...grpc.CallOption) (*GetPublicSiteResponse, error)
 }
 
 type institutionServiceClient struct {
@@ -169,6 +177,36 @@ func (c *institutionServiceClient) SetModule(ctx context.Context, in *SetModuleR
 	return out, nil
 }
 
+func (c *institutionServiceClient) GetSite(ctx context.Context, in *GetSiteRequest, opts ...grpc.CallOption) (*GetSiteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetSiteResponse)
+	err := c.cc.Invoke(ctx, InstitutionService_GetSite_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *institutionServiceClient) SaveSite(ctx context.Context, in *SaveSiteRequest, opts ...grpc.CallOption) (*SaveSiteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SaveSiteResponse)
+	err := c.cc.Invoke(ctx, InstitutionService_SaveSite_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *institutionServiceClient) GetPublicSite(ctx context.Context, in *GetPublicSiteRequest, opts ...grpc.CallOption) (*GetPublicSiteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPublicSiteResponse)
+	err := c.cc.Invoke(ctx, InstitutionService_GetPublicSite_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // InstitutionServiceServer is the server API for InstitutionService service.
 // All implementations must embed UnimplementedInstitutionServiceServer
 // for forward compatibility.
@@ -192,6 +230,11 @@ type InstitutionServiceServer interface {
 	// by the API (module_disabled) and hidden by the panel
 	ListModules(context.Context, *ListModulesRequest) (*ListModulesResponse, error)
 	SetModule(context.Context, *SetModuleRequest) (*SetModuleResponse, error)
+	// Public site and brand (Configuración › Sitio web): whoever reads the institution file sees it, dirección edits it.
+	// GetPublicSite needs no session: lt-edu-app reads it for the institution its deployment serves
+	GetSite(context.Context, *GetSiteRequest) (*GetSiteResponse, error)
+	SaveSite(context.Context, *SaveSiteRequest) (*SaveSiteResponse, error)
+	GetPublicSite(context.Context, *GetPublicSiteRequest) (*GetPublicSiteResponse, error)
 	mustEmbedUnimplementedInstitutionServiceServer()
 }
 
@@ -231,6 +274,15 @@ func (UnimplementedInstitutionServiceServer) ListModules(context.Context, *ListM
 }
 func (UnimplementedInstitutionServiceServer) SetModule(context.Context, *SetModuleRequest) (*SetModuleResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetModule not implemented")
+}
+func (UnimplementedInstitutionServiceServer) GetSite(context.Context, *GetSiteRequest) (*GetSiteResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSite not implemented")
+}
+func (UnimplementedInstitutionServiceServer) SaveSite(context.Context, *SaveSiteRequest) (*SaveSiteResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SaveSite not implemented")
+}
+func (UnimplementedInstitutionServiceServer) GetPublicSite(context.Context, *GetPublicSiteRequest) (*GetPublicSiteResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPublicSite not implemented")
 }
 func (UnimplementedInstitutionServiceServer) mustEmbedUnimplementedInstitutionServiceServer() {}
 func (UnimplementedInstitutionServiceServer) testEmbeddedByValue()                            {}
@@ -433,6 +485,60 @@ func _InstitutionService_SetModule_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _InstitutionService_GetSite_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSiteRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionServiceServer).GetSite(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionService_GetSite_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionServiceServer).GetSite(ctx, req.(*GetSiteRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InstitutionService_SaveSite_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveSiteRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionServiceServer).SaveSite(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionService_SaveSite_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionServiceServer).SaveSite(ctx, req.(*SaveSiteRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InstitutionService_GetPublicSite_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPublicSiteRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionServiceServer).GetPublicSite(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionService_GetPublicSite_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionServiceServer).GetPublicSite(ctx, req.(*GetPublicSiteRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // InstitutionService_ServiceDesc is the grpc.ServiceDesc for InstitutionService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -479,6 +585,18 @@ var InstitutionService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetModule",
 			Handler:    _InstitutionService_SetModule_Handler,
+		},
+		{
+			MethodName: "GetSite",
+			Handler:    _InstitutionService_GetSite_Handler,
+		},
+		{
+			MethodName: "SaveSite",
+			Handler:    _InstitutionService_SaveSite_Handler,
+		},
+		{
+			MethodName: "GetPublicSite",
+			Handler:    _InstitutionService_GetPublicSite_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
