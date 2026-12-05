@@ -28,6 +28,12 @@ service InstitutionService {
   // by the API (module_disabled) and hidden by the panel
   rpc ListModules(ListModulesRequest) returns (ListModulesResponse);
   rpc SetModule(SetModuleRequest) returns (SetModuleResponse);
+
+  // Public site and brand (Configuración › Sitio web): whoever reads the institution file sees it, dirección edits it.
+  // GetPublicSite needs no session: lt-edu-app reads it for the institution its deployment serves
+  rpc GetSite(GetSiteRequest) returns (GetSiteResponse);
+  rpc SaveSite(SaveSiteRequest) returns (SaveSiteResponse);
+  rpc GetPublicSite(GetPublicSiteRequest) returns (GetPublicSiteResponse);
 }
 
 message Authorization {
@@ -220,4 +226,71 @@ message SetModuleRequest {
 
 message SetModuleResponse {
   Module module = 1;
+}
+
+// Every empty field means "keep the platform's own value"
+message Site {
+  string display_name = 1;
+  string tagline = 2;
+  string description = 3;
+  // https URL of the logo (square, transparent background), usually on a CDN
+  string logo_url = 4;
+  // Read-only: file name of the cover uploaded from the panel (POST /api/v1/panel/sites/{slug}/hero), served at
+  // GET /api/v1/sites/{slug}/hero/{hero_image}; empty without one. Saving the site keeps it
+  string hero_image = 5;
+  // #rrggbb
+  string primary_color = 6;
+  string accent_color = 7;
+  string phone = 8;
+  // Digits only, with country code
+  string whatsapp_number = 9;
+  string whatsapp_message = 10;
+  string email_info = 11;
+  string email_support = 12;
+  string email_privacy = 13;
+  string address = 14;
+  string city = 15;
+  string maps_url = 16;
+  string hero_badge = 17;
+  string hero_title = 18;
+  string hero_subtitle = 19;
+  // Up to three
+  repeated SiteHighlight highlights = 20;
+  // Read-only; updated_at empty while the institution has not saved its site
+  string updated_by_name = 21;
+  string updated_at = 22;
+}
+
+message SiteHighlight {
+  string title = 1;
+  string text = 2;
+}
+
+message GetSiteRequest {
+  string institution_slug = 1;
+}
+
+message GetSiteResponse {
+  Site site = 1;
+  bool can_edit = 2;
+}
+
+message SaveSiteRequest {
+  string institution_slug = 1;
+  Site site = 2;
+}
+
+message SaveSiteResponse {
+  Site site = 1;
+}
+
+message GetPublicSiteRequest {
+  string institution_slug = 1;
+}
+
+message GetPublicSiteResponse {
+  Site site = 1;
+  // The institution's registered name and kind (ebr | eba | ebe | cepre | institute)
+  string institution_name = 2;
+  string institution_kind = 3;
 }

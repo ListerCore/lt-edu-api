@@ -37,12 +37,17 @@ type InstitutionService struct {
 	auth  *AuthService
 	live  *LiveService
 	audit *AuditService
+	// store keeps the cover images of the public sites (SetStore); nil refuses uploads
+	store port.ObjectStore
 	now   func() time.Time
 }
 
 func NewInstitutionService(repo port.InstitutionRepository, auth *AuthService, live *LiveService, audit *AuditService) *InstitutionService {
 	return &InstitutionService{repo: repo, auth: auth, live: live, audit: audit, now: time.Now}
 }
+
+// SetStore gives the service the object storage where the public sites keep their cover image
+func (s *InstitutionService) SetStore(store port.ObjectStore) { s.store = store }
 
 // Spanish names for the audit log
 var (

@@ -30,6 +30,14 @@ type InstitutionRepository interface {
 	// SetModuleDisabled turns one optional module off (disabled=true) or back on
 	SetModuleDisabled(ctx context.Context, institutionID, module string, disabled bool, userID string) error
 
+	// Site returns the public site and brand, or an empty one (zero UpdatedAt) when the institution has none yet
+	Site(ctx context.Context, institutionID string) (domain.InstitutionSite, error)
+	// SaveSite keeps the stored cover (HeroImage); only SetSiteHero changes it
+	SaveSite(ctx context.Context, institutionID string, s domain.InstitutionSite) (domain.InstitutionSite, error)
+	// SetSiteHero replaces the cover's file name and returns the previous one; domain.ErrSiteNotSaved when the
+	// institution has no site yet
+	SetSiteHero(ctx context.Context, institutionID, image, byName string) (previous string, err error)
+
 	// Members lists the accounts holding one of roles in the institution and the pending invitations to them
 	Members(ctx context.Context, institutionID string, roles []string) ([]domain.Member, error)
 	// GrantRole gives roleCode to the account with that email, or leaves an invitation when there is none yet;

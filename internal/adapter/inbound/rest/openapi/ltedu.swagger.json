@@ -1383,6 +1383,103 @@
         ]
       }
     },
+    "/api/v1/institutions/{institution_slug}/site": {
+      "get": {
+        "summary": "Public site and brand (Configuración › Sitio web): whoever reads the institution file sees it, dirección edits it.\nGetPublicSite needs no session: lt-edu-app reads it for the institution its deployment serves",
+        "operationId": "InstitutionService_GetSite",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetSiteResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "institution_slug",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "InstitutionService"
+        ]
+      },
+      "put": {
+        "operationId": "InstitutionService_SaveSite",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SaveSiteResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "institution_slug",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "site",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1Site"
+            }
+          }
+        ],
+        "tags": [
+          "InstitutionService"
+        ]
+      }
+    },
+    "/api/v1/institutions/{institution_slug}/site/public": {
+      "get": {
+        "operationId": "InstitutionService_GetPublicSite",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetPublicSiteResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "institution_slug",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "InstitutionService"
+        ]
+      }
+    },
     "/api/v1/institutions/{institution_slug}/structure": {
       "get": {
         "summary": "Levels (cycles, areas, programs) with their grades",
@@ -3001,6 +3098,21 @@
         }
       }
     },
+    "v1GetPublicSiteResponse": {
+      "type": "object",
+      "properties": {
+        "site": {
+          "$ref": "#/definitions/v1Site"
+        },
+        "institution_name": {
+          "type": "string",
+          "title": "The institution's registered name and kind (ebr | eba | ebe | cepre | institute)"
+        },
+        "institution_kind": {
+          "type": "string"
+        }
+      }
+    },
     "v1GetReportCardResponse": {
       "type": "object",
       "properties": {
@@ -3049,6 +3161,17 @@
       "properties": {
         "sheet": {
           "$ref": "#/definitions/v1Sheet"
+        }
+      }
+    },
+    "v1GetSiteResponse": {
+      "type": "object",
+      "properties": {
+        "site": {
+          "$ref": "#/definitions/v1Site"
+        },
+        "can_edit": {
+          "type": "boolean"
         }
       }
     },
@@ -3869,6 +3992,14 @@
         }
       }
     },
+    "v1SaveSiteResponse": {
+      "type": "object",
+      "properties": {
+        "site": {
+          "$ref": "#/definitions/v1Site"
+        }
+      }
+    },
     "v1ScanResponse": {
       "type": "object",
       "properties": {
@@ -4334,6 +4465,99 @@
         "submitted": {
           "$ref": "#/definitions/v1Submission",
           "title": "Not set: not sent yet"
+        }
+      }
+    },
+    "v1Site": {
+      "type": "object",
+      "properties": {
+        "display_name": {
+          "type": "string"
+        },
+        "tagline": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "logo_url": {
+          "type": "string",
+          "title": "https URL of the logo (square, transparent background), usually on a CDN"
+        },
+        "hero_image": {
+          "type": "string",
+          "title": "Read-only: file name of the cover uploaded from the panel (POST /api/v1/panel/sites/{slug}/hero), served at\nGET /api/v1/sites/{slug}/hero/{hero_image}; empty without one. Saving the site keeps it"
+        },
+        "primary_color": {
+          "type": "string",
+          "title": "#rrggbb"
+        },
+        "accent_color": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "whatsapp_number": {
+          "type": "string",
+          "title": "Digits only, with country code"
+        },
+        "whatsapp_message": {
+          "type": "string"
+        },
+        "email_info": {
+          "type": "string"
+        },
+        "email_support": {
+          "type": "string"
+        },
+        "email_privacy": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "maps_url": {
+          "type": "string"
+        },
+        "hero_badge": {
+          "type": "string"
+        },
+        "hero_title": {
+          "type": "string"
+        },
+        "hero_subtitle": {
+          "type": "string"
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SiteHighlight"
+          },
+          "title": "Up to three"
+        },
+        "updated_by_name": {
+          "type": "string",
+          "title": "Read-only; updated_at empty while the institution has not saved its site"
+        },
+        "updated_at": {
+          "type": "string"
+        }
+      },
+      "title": "Every empty field means \"keep the platform's own value\""
+    },
+    "v1SiteHighlight": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
         }
       }
     },
