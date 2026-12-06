@@ -34,6 +34,8 @@ type InstitutionRepository interface {
 	Site(ctx context.Context, institutionID string) (domain.InstitutionSite, error)
 	// SaveSite keeps the stored cover (HeroImage); only SetSiteHero changes it
 	SaveSite(ctx context.Context, institutionID string, s domain.InstitutionSite) (domain.InstitutionSite, error)
+	// PublicStructure lists the active levels with their grades and the forms of attention, for the home page
+	PublicStructure(ctx context.Context, institutionID string) ([]domain.PublicLevel, []string, error)
 	// SetSiteHero replaces the cover's file name and returns the previous one; domain.ErrSiteNotSaved when the
 	// institution has no site yet
 	SetSiteHero(ctx context.Context, institutionID, image, byName string) (previous string, err error)

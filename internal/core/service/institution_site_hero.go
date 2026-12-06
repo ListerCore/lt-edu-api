@@ -100,7 +100,7 @@ func (s *InstitutionService) OpenSiteHero(ctx context.Context, slug, name string
 	if !siteHeroNamePattern.MatchString(name) || s.store == nil || !s.store.Ready() {
 		return SiteHeroFile{}, domain.ErrNotFound
 	}
-	inst, site, err := s.PublicSite(ctx, slug)
+	inst, site, err := s.siteBySlug(ctx, slug)
 	if err != nil {
 		return SiteHeroFile{}, err
 	}

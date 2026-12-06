@@ -310,16 +310,16 @@ func (r *InstitutionRepository) SetModuleDisabled(ctx context.Context, instituti
 
 func (r *InstitutionRepository) Site(ctx context.Context, institutionID string) (domain.InstitutionSite, error) {
 	var s domain.InstitutionSite
-	var highlights []byte
+	var highlights, sections []byte
 	err := r.c.pool.QueryRow(ctx, `SELECT display_name, tagline, description, logo_url, hero_image, primary_color, accent_color, phone,
 		whatsapp_number, whatsapp_message, email_info, email_support, email_privacy, address, city, maps_url, hero_badge, hero_title,
-		hero_subtitle, highlights, updated_by_name, updated_at
+		hero_subtitle, highlights, sections, updated_by_name, updated_at
 		FROM iam.institution_sites WHERE institution_id = $1`, institutionID).
 		Scan(&s.DisplayName, &s.Tagline, &s.Description, &s.LogoURL, &s.HeroImage, &s.PrimaryColor, &s.AccentColor, &s.Phone,
 			&s.WhatsAppNumber, &s.WhatsAppMessage, &s.EmailInfo, &s.EmailSupport, &s.EmailPrivacy, &s.Address, &s.City, &s.MapsURL,
-			&s.HeroBadge, &s.HeroTitle, &s.HeroSubtitle, &highlights, &s.UpdatedByName, &s.UpdatedAt)
+			&s.HeroBadge, &s.HeroTitle, &s.HeroSubtitle, &highlights, &sections, &s.UpdatedByName, &s.UpdatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return domain.InstitutionSite{Highlights: []domain.SiteHighlight{}}, nil
+		return domain.InstitutionSite{Highlights: []domain.SiteHighlight{}, Sections: &domain.SiteSections{}}, nil
 	}
 	if err != nil {
 		return domain.InstitutionSite{}, academicErr(err)
@@ -327,9 +327,25 @@ func (r *InstitutionRepository) Site(ctx context.Context, institutionID string) 
 	if err := json.Unmarshal(highlights, &s.Highlights); err != nil || s.Highlights == nil {
 		s.Highlights = []domain.SiteHighlight{}
 	}
+	s.Sections = decodeSiteSections(sections)
 	return s, nil
 }
 
+// decodeSiteSections reads the stored sections; '{}' (never saved) or an unreadable value gives unsaved, empty ones
+func decodeSiteSections(raw []byte) *domain.SiteSections {
+	var probe map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &probe); err != nil || len(probe) == 0 {
+		return &domain.SiteSections{}
+	}
+	var out domain.SiteSections
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return &domain.SiteSections{}
+	}
+	out.Saved = true
+	return &out
+}
+
+// SaveSite writes the whole site; nil Sections keeps the stored ones
 func (r *InstitutionRepository) SaveSite(ctx context.Context, institutionID string, s domain.InstitutionSite) (domain.InstitutionSite, error) {
 	if s.Highlights == nil {
 		s.Highlights = []domain.SiteHighlight{}
@@ -338,24 +354,59 @@ func (r *InstitutionRepository) SaveSite(ctx context.Context, institutionID stri
 	if err != nil {
 		return domain.InstitutionSite{}, err
 	}
+	// NULL keeps the stored sections (COALESCE below)
+	var sections *string
+	if s.Sections != nil {
+		raw, err := json.Marshal(s.Sections)
+		if err != nil {
+			return domain.InstitutionSite{}, err
+		}
+		sections = new(string(raw))
+	}
 	_, err = r.c.pool.Exec(ctx, `INSERT INTO iam.institution_sites (institution_id, display_name, tagline, description, logo_url,
 		primary_color, accent_color, phone, whatsapp_number, whatsapp_message, email_info, email_support, email_privacy, address, city,
-		maps_url, hero_badge, hero_title, hero_subtitle, highlights, updated_by_name)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20::jsonb, $21)
+		maps_url, hero_badge, hero_title, hero_subtitle, highlights, sections, updated_by_name)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20::jsonb, coalesce($21::jsonb, '{}'), $22)
 		ON CONFLICT (institution_id) DO UPDATE SET display_name = EXCLUDED.display_name, tagline = EXCLUDED.tagline,
 			description = EXCLUDED.description, logo_url = EXCLUDED.logo_url,
 			primary_color = EXCLUDED.primary_color, accent_color = EXCLUDED.accent_color, phone = EXCLUDED.phone,
 			whatsapp_number = EXCLUDED.whatsapp_number, whatsapp_message = EXCLUDED.whatsapp_message, email_info = EXCLUDED.email_info,
 			email_support = EXCLUDED.email_support, email_privacy = EXCLUDED.email_privacy, address = EXCLUDED.address,
 			city = EXCLUDED.city, maps_url = EXCLUDED.maps_url, hero_badge = EXCLUDED.hero_badge, hero_title = EXCLUDED.hero_title,
-			hero_subtitle = EXCLUDED.hero_subtitle, highlights = EXCLUDED.highlights, updated_by_name = EXCLUDED.updated_by_name`,
+			hero_subtitle = EXCLUDED.hero_subtitle, highlights = EXCLUDED.highlights,
+			sections = coalesce($21::jsonb, iam.institution_sites.sections), updated_by_name = EXCLUDED.updated_by_name`,
 		institutionID, s.DisplayName, s.Tagline, s.Description, s.LogoURL, s.PrimaryColor, s.AccentColor, s.Phone,
 		s.WhatsAppNumber, s.WhatsAppMessage, s.EmailInfo, s.EmailSupport, s.EmailPrivacy, s.Address, s.City, s.MapsURL, s.HeroBadge,
-		s.HeroTitle, s.HeroSubtitle, string(highlights), s.UpdatedByName)
+		s.HeroTitle, s.HeroSubtitle, string(highlights), sections, s.UpdatedByName)
 	if err != nil {
 		return domain.InstitutionSite{}, academicErr(err)
 	}
 	return r.Site(ctx, institutionID)
+}
+
+// PublicStructure is what the home page lists of the institution: its active levels in order, with their grades, and
+// the forms of attention it offers (empty while its academic profile was never opened)
+func (r *InstitutionRepository) PublicStructure(ctx context.Context, institutionID string) ([]domain.PublicLevel, []string, error) {
+	rows, err := r.c.pool.Query(ctx, `SELECT l.name, l.description,
+			coalesce((SELECT array_agg(g.name ORDER BY g.position, g.name) FROM academic.grades g WHERE g.level_id = l.id), '{}')
+		FROM academic.levels l WHERE l.institution_id = $1 AND l.is_active ORDER BY l.position, l.name`, institutionID)
+	if err != nil {
+		return nil, nil, academicErr(err)
+	}
+	levels, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (domain.PublicLevel, error) {
+		var l domain.PublicLevel
+		err := row.Scan(&l.Name, &l.Description, &l.Grades)
+		return l, err
+	})
+	if err != nil {
+		return nil, nil, academicErr(err)
+	}
+	modes := []string{}
+	err = r.c.pool.QueryRow(ctx, `SELECT attention_modes FROM academic.settings WHERE institution_id = $1`, institutionID).Scan(&modes)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil, academicErr(err)
+	}
+	return levels, modes, nil
 }
 
 func (r *InstitutionRepository) SetSiteHero(ctx context.Context, institutionID, image, byName string) (string, error) {

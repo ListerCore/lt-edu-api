@@ -259,11 +259,53 @@ message Site {
   // Read-only; updated_at empty while the institution has not saved its site
   string updated_by_name = 21;
   string updated_at = 22;
+  // Blocks of the home page below the cover. Always set when read; leaving it out on save keeps the stored ones
+  SiteSections sections = 23;
 }
 
 message SiteHighlight {
   string title = 1;
   string text = 2;
+}
+
+// Blocks of the home page below the cover, in the order the page shows them
+message SiteSections {
+  // Read-only: false while the institution never saved them (the site then shows the suggested texts of its kind)
+  bool saved = 1;
+  // Cards with an icon (key: award | clock | smartphone | video | users | book | shield | graduation | map | heart |
+  // star | calendar), a title and a text; up to six
+  SiteSection benefits = 2;
+  // Forms of attention the institution offers, from its academic profile; items (key: in_person | blended |
+  // distance) describe each one
+  SiteSection modalities = 3;
+  // Levels and grades, from the academic structure; no items
+  SiteSection structure = 4;
+  // Requirements (key: requirement, title) and steps (key: step, title and text; up to six); up to sixteen items
+  SiteSection enrollment = 5;
+  // Questions (title) and answers (text); up to twelve
+  SiteSection faq = 6;
+  // Closing call to action; no items
+  SiteSection cta = 7;
+}
+
+message SiteSection {
+  bool enabled = 1;
+  string title = 2;
+  string subtitle = 3;
+  repeated SiteSectionItem items = 4;
+}
+
+message SiteSectionItem {
+  string key = 1;
+  string title = 2;
+  string text = 3;
+}
+
+// A level of the structure as the home page lists it (EBA cycle, EBR level, CEPRE area, IEST program)
+message PublicLevel {
+  string name = 1;
+  string description = 2;
+  repeated string grades = 3;
 }
 
 message GetSiteRequest {
@@ -293,4 +335,8 @@ message GetPublicSiteResponse {
   // The institution's registered name and kind (ebr | eba | ebe | cepre | institute)
   string institution_name = 2;
   string institution_kind = 3;
+  // Active levels in order, with their grades
+  repeated PublicLevel levels = 4;
+  // Forms of attention offered (in_person | blended | distance); empty while the academic profile was never opened
+  repeated string attention_modes = 5;
 }
