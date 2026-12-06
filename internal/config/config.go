@@ -33,6 +33,9 @@ type Config struct {
 	// Superadmin created on start when missing
 	AdminEmail    string
 	AdminPassword string
+	// SeedDemo loads the sample institutions and their data on start (the public demo); false for a client's own
+	// deployment, which starts with the superadmin only
+	SeedDemo bool
 
 	// Google OAuth client (sign in with Google); the redirect is lt-edu-app's /api/auth/google/callback
 	GoogleClientID     string
@@ -100,6 +103,7 @@ func Load() Config {
 	v.SetDefault("APP__SECRETS__KEY", "")
 	v.SetDefault("APP__ADMIN__EMAIL", "")
 	v.SetDefault("APP__ADMIN__PASSWORD", "")
+	v.SetDefault("APP__SEED__DEMO", true)
 	v.SetDefault("APP__GOOGLE__OAUTH__CLIENT_ID", "")
 	v.SetDefault("APP__GOOGLE__OAUTH__CLIENT_SECRET", "")
 	v.SetDefault("APP__GOOGLE__OAUTH__REDIRECT_URL", "http://localhost:5173/api/auth/google/callback")
@@ -156,6 +160,7 @@ func Load() Config {
 		SecretsKey:     v.GetString("APP__SECRETS__KEY"),
 		AdminEmail:     v.GetString("APP__ADMIN__EMAIL"),
 		AdminPassword:  v.GetString("APP__ADMIN__PASSWORD"),
+		SeedDemo:       v.GetBool("APP__SEED__DEMO"),
 
 		GoogleClientID:     v.GetString("APP__GOOGLE__OAUTH__CLIENT_ID"),
 		GoogleClientSecret: v.GetString("APP__GOOGLE__OAUTH__CLIENT_SECRET"),
