@@ -36,6 +36,11 @@ type Config struct {
 	// SeedDemo loads the sample institutions and their data on start (the public demo); false for a client's own
 	// deployment, which starts with the superadmin only
 	SeedDemo bool
+	// Institution created on start when missing: a client's own deployment (APP__INSTITUTION__*). Empty slug: none.
+	// Only the creation uses name and kind; afterwards the panel owns them
+	InstitutionSlug string
+	InstitutionName string
+	InstitutionKind string
 
 	// Google OAuth client (sign in with Google); the redirect is lt-edu-app's /api/auth/google/callback
 	GoogleClientID     string
@@ -104,6 +109,9 @@ func Load() Config {
 	v.SetDefault("APP__ADMIN__EMAIL", "")
 	v.SetDefault("APP__ADMIN__PASSWORD", "")
 	v.SetDefault("APP__SEED__DEMO", true)
+	v.SetDefault("APP__INSTITUTION__SLUG", "")
+	v.SetDefault("APP__INSTITUTION__NAME", "")
+	v.SetDefault("APP__INSTITUTION__KIND", "")
 	v.SetDefault("APP__GOOGLE__OAUTH__CLIENT_ID", "")
 	v.SetDefault("APP__GOOGLE__OAUTH__CLIENT_SECRET", "")
 	v.SetDefault("APP__GOOGLE__OAUTH__REDIRECT_URL", "http://localhost:5173/api/auth/google/callback")
@@ -161,6 +169,10 @@ func Load() Config {
 		AdminEmail:     v.GetString("APP__ADMIN__EMAIL"),
 		AdminPassword:  v.GetString("APP__ADMIN__PASSWORD"),
 		SeedDemo:       v.GetBool("APP__SEED__DEMO"),
+
+		InstitutionSlug: strings.TrimSpace(v.GetString("APP__INSTITUTION__SLUG")),
+		InstitutionName: strings.TrimSpace(v.GetString("APP__INSTITUTION__NAME")),
+		InstitutionKind: strings.TrimSpace(v.GetString("APP__INSTITUTION__KIND")),
 
 		GoogleClientID:     v.GetString("APP__GOOGLE__OAUTH__CLIENT_ID"),
 		GoogleClientSecret: v.GetString("APP__GOOGLE__OAUTH__CLIENT_SECRET"),
