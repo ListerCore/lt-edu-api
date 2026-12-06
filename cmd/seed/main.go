@@ -1,11 +1,14 @@
 // Command seed loads the data the platform starts with into a migrated database: the demo data (the files of
 // migrations/seed and the Go demo steps; each runs once, a later run only applies what was added since) unless
-// APP__SEED__DEMO=false, then the superadmin of APP__ADMIN__*.
+// APP__SEED__DEMO=false, the client's institution of APP__INSTITUTION__* when set, then the superadmin of
+// APP__ADMIN__*.
 // The Docker entrypoint runs it after migrate up, before the server starts.
 package main
 
 import (
 	"context"
+	"regexp"
+	"slices"
 	"time"
 
 	"github.com/rs/zerolog"
@@ -14,6 +17,7 @@ import (
 	"api/internal/adapter/outbound/password"
 	"api/internal/adapter/outbound/postgres"
 	"api/internal/config"
+	"api/internal/core/domain"
 	"api/internal/core/service"
 )
 
@@ -39,6 +43,11 @@ func main() {
 		logger.Info().Msg("APP__SEED__DEMO=false: demo data skipped")
 	}
 
+	// The client's institution (APP__INSTITUTION__*), once: the panel edits it afterwards
+	if cfg.InstitutionSlug != "" {
+		ensureInstitution(ctx, db, cfg, logger)
+	}
+
 	auth, err := service.NewAuthService(postgres.NewAuthRepository(db), password.NewArgon2id(), nil, nil, nil, nil, service.AuthConfig{}, logger)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("failed to initialize auth service")
@@ -51,6 +60,33 @@ func main() {
 		logger.Fatal().Err(err).Msg("superadmin seed failed")
 	}
 	logger.Info().Str("email", cfg.AdminEmail).Msg("superadmin ready")
+}
+
+// institutionKinds are the values of iam.institutions.kind
+var institutionKinds = []string{domain.KindEBR, domain.KindEBA, domain.KindEBE, domain.KindCEPRE, domain.KindInstitute}
+
+var institutionSlug = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+
+// ensureInstitution creates the institution of APP__INSTITUTION__* when missing. A bad value stops the start: the
+// deployment would otherwise come up without the institution its site and panel open
+func ensureInstitution(ctx context.Context, db *postgres.Client, cfg config.Config, logger zerolog.Logger) {
+	slug, name, kind := cfg.InstitutionSlug, cfg.InstitutionName, cfg.InstitutionKind
+	switch {
+	case len(slug) > 63 || !institutionSlug.MatchString(slug):
+		logger.Fatal().Str("slug", slug).Msg("APP__INSTITUTION__SLUG: lowercase letters, digits and single hyphens (e.g. ceba-joseph-lister)")
+	case name == "" || len([]rune(name)) > 200:
+		logger.Fatal().Msg("APP__INSTITUTION__NAME is required (up to 200 characters)")
+	case !slices.Contains(institutionKinds, kind):
+		logger.Fatal().Str("kind", kind).Strs("allowed", institutionKinds).Msg("APP__INSTITUTION__KIND is not a known kind")
+	}
+	created, err := postgres.NewInstitutionRepository(db).EnsureInstitution(ctx, slug, name, kind)
+	if err != nil {
+		logger.Fatal().Err(err).Msg("institution seed failed")
+	}
+	if created {
+		logger.Info().Str("slug", slug).Str("kind", kind).Msg("institution created")
+	}
+	logger.Info().Str("slug", slug).Msg("institution ready")
 }
 
 // seedDemo loads the sample institutions and their data (demo.listercore.es): the files of migrations/seed, then the

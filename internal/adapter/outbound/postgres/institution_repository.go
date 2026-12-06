@@ -24,6 +24,17 @@ func NewInstitutionRepository(c *Client) *InstitutionRepository {
 
 var _ port.InstitutionRepository = (*InstitutionRepository)(nil)
 
+// EnsureInstitution creates the institution when no row holds its slug; an existing one is left untouched (its
+// name and kind belong to the panel by then). created tells which happened
+func (r *InstitutionRepository) EnsureInstitution(ctx context.Context, slug, name, kind string) (created bool, err error) {
+	tag, err := r.c.pool.Exec(ctx, `INSERT INTO iam.institutions (slug, name, kind) VALUES ($1, $2, $3) ON CONFLICT (slug) DO NOTHING`,
+		slug, name, kind)
+	if err != nil {
+		return false, err
+	}
+	return tag.RowsAffected() == 1, nil
+}
+
 func (r *InstitutionRepository) InstitutionBySlug(ctx context.Context, slug string) (domain.Institution, error) {
 	var i domain.Institution
 	err := r.c.pool.QueryRow(ctx, `SELECT id, slug, name, kind FROM iam.institutions WHERE slug = $1 AND is_active`, slug).
