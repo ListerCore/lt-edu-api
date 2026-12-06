@@ -1,11 +1,14 @@
-// Command seed loads the data the platform starts with into a migrated database: the files of migrations/seed
-// (each runs once; running it again only applies files added since), then the superadmin of APP__ADMIN__*.
+// Command seed loads the data the platform starts with into a migrated database: the demo data (the files of
+// migrations/seed and the Go demo steps; each runs once, a later run only applies what was added since) unless
+// APP__SEED__DEMO=false, then the superadmin of APP__ADMIN__*.
 // The Docker entrypoint runs it after migrate up, before the server starts.
 package main
 
 import (
 	"context"
 	"time"
+
+	"github.com/rs/zerolog"
 
 	"api/internal/adapter/logging"
 	"api/internal/adapter/outbound/password"
@@ -21,6 +24,38 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
 
+	// The superadmin needs an Argon2id hash, so it is seeded from Go rather than SQL. An existing account keeps
+	// its password; the seed only guarantees the account and its role
+	db, err := postgres.New(cfg.DatabaseURL)
+	if err != nil {
+		logger.Fatal().Err(err).Msg("failed to initialize database pool")
+	}
+	defer db.Close()
+	// A client's own deployment starts empty (APP__SEED__DEMO=false): only the superadmin, who then creates the
+	// institution from the panel. The public demo keeps its sample data (default true)
+	if cfg.SeedDemo {
+		seedDemo(ctx, db, cfg, logger)
+	} else {
+		logger.Info().Msg("APP__SEED__DEMO=false: demo data skipped")
+	}
+
+	auth, err := service.NewAuthService(postgres.NewAuthRepository(db), password.NewArgon2id(), nil, nil, nil, nil, service.AuthConfig{}, logger)
+	if err != nil {
+		logger.Fatal().Err(err).Msg("failed to initialize auth service")
+	}
+	if cfg.AdminEmail == "" {
+		logger.Warn().Msg("APP__ADMIN__EMAIL is empty: no superadmin seeded")
+		return
+	}
+	if err := auth.EnsureSuperadmin(ctx, cfg.AdminEmail, cfg.AdminPassword); err != nil {
+		logger.Fatal().Err(err).Msg("superadmin seed failed")
+	}
+	logger.Info().Str("email", cfg.AdminEmail).Msg("superadmin ready")
+}
+
+// seedDemo loads the sample institutions and their data (demo.listercore.es): the files of migrations/seed, then the
+// Go steps that need the services. Each runs once; a later run only applies what was added since
+func seedDemo(ctx context.Context, db *postgres.Client, cfg config.Config, logger zerolog.Logger) {
 	seeder, err := postgres.NewSeeder(cfg.DatabaseURL)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("failed to initialize seeder")
@@ -38,13 +73,6 @@ func main() {
 		logger.Info().Msg("seed files: no change")
 	}
 
-	// The superadmin needs an Argon2id hash, so it is seeded from Go rather than SQL. An existing account keeps
-	// its password; the seed only guarantees the account and its role
-	db, err := postgres.New(cfg.DatabaseURL)
-	if err != nil {
-		logger.Fatal().Err(err).Msg("failed to initialize database pool")
-	}
-	defer db.Close()
 	// Demo study plans come from the templates in Go (the same ones the panel offers), once
 	ran, err := seeder.RunOnce(ctx, "go:0005_demo_curricula", func(ctx context.Context) error {
 		n, err := service.SeedDemo(ctx, postgres.NewAcademicRepository(db), postgres.NewCurriculumRepository(db), []string{"demo-ebr", "demo-eba", "demo-ebe", "demo-cepre", "demo-institute"})
@@ -307,16 +335,4 @@ func main() {
 		logger.Info().Str("step", "go:0022_demo_live").Msg("seeded")
 	}
 
-	auth, err := service.NewAuthService(postgres.NewAuthRepository(db), password.NewArgon2id(), nil, nil, nil, nil, service.AuthConfig{}, logger)
-	if err != nil {
-		logger.Fatal().Err(err).Msg("failed to initialize auth service")
-	}
-	if cfg.AdminEmail == "" {
-		logger.Warn().Msg("APP__ADMIN__EMAIL is empty: no superadmin seeded")
-		return
-	}
-	if err := auth.EnsureSuperadmin(ctx, cfg.AdminEmail, cfg.AdminPassword); err != nil {
-		logger.Fatal().Err(err).Msg("superadmin seed failed")
-	}
-	logger.Info().Str("email", cfg.AdminEmail).Msg("superadmin ready")
 }
