@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -23,6 +24,8 @@ var (
 type SiteView struct {
 	Site    domain.InstitutionSite
 	CanEdit bool
+	// The logo, the colors and the design (style, order, variants) belong to the platform superadmin
+	CanDesign bool
 }
 
 // Site reads the site of the institution for its settings page; whoever reads the institution file may see it
@@ -35,7 +38,7 @@ func (s *InstitutionService) Site(ctx context.Context, token, slug string) (Site
 	if err != nil {
 		return SiteView{}, err
 	}
-	return SiteView{Site: site, CanEdit: membersManagers[sc.role]}, nil
+	return SiteView{Site: site, CanEdit: membersManagers[sc.role], CanDesign: sc.superadmin}, nil
 }
 
 // SaveSite replaces the whole site; only dirección (and the platform superadmin) may. The change is audited and
@@ -47,6 +50,14 @@ func (s *InstitutionService) SaveSite(ctx context.Context, token, slug string, i
 	}
 	if !membersManagers[sc.role] {
 		return domain.InstitutionSite{}, domain.ErrSiteReadOnly
+	}
+	// Dirección edits the content; the look stays as the platform left it, whatever the request says
+	if !sc.superadmin {
+		stored, err := s.repo.Site(ctx, sc.institution.ID)
+		if err != nil {
+			return domain.InstitutionSite{}, err
+		}
+		in.LogoURL, in.PrimaryColor, in.AccentColor, in.Design = stored.LogoURL, stored.PrimaryColor, stored.AccentColor, nil
 	}
 	if fields := validateSite(&in); len(fields) > 0 {
 		return domain.InstitutionSite{}, domain.Validation(fields)
@@ -63,8 +74,29 @@ func (s *InstitutionService) SaveSite(ctx context.Context, token, slug string, i
 }
 
 // PublicSite is the site of an institution as its public pages show it, readable without a session. The
-// institution's own name comes along so the page can fall back to it
-func (s *InstitutionService) PublicSite(ctx context.Context, slug string) (domain.Institution, domain.InstitutionSite, error) {
+// institution's own name and kind come along so the page can fall back to them, and its structure (levels, grades and
+// forms of attention) for the blocks that list it
+type PublicSite struct {
+	Institution    domain.Institution
+	Site           domain.InstitutionSite
+	Levels         []domain.PublicLevel
+	AttentionModes []string
+}
+
+func (s *InstitutionService) PublicSite(ctx context.Context, slug string) (PublicSite, error) {
+	inst, site, err := s.siteBySlug(ctx, slug)
+	if err != nil {
+		return PublicSite{}, err
+	}
+	levels, modes, err := s.repo.PublicStructure(ctx, inst.ID)
+	if err != nil {
+		return PublicSite{}, err
+	}
+	return PublicSite{Institution: inst, Site: site, Levels: levels, AttentionModes: modes}, nil
+}
+
+// siteBySlug is an institution with its saved site, found by its slug
+func (s *InstitutionService) siteBySlug(ctx context.Context, slug string) (domain.Institution, domain.InstitutionSite, error) {
 	slug = strings.TrimSpace(slug)
 	if slug == "" {
 		return domain.Institution{}, domain.InstitutionSite{}, domain.ErrNotFound
@@ -141,5 +173,130 @@ func validateSite(p *domain.InstitutionSite) map[string]string {
 		fields["highlights"] = "Hasta " + itoa(domain.MaxSiteHighlights) + " destacados."
 	}
 	p.Highlights = kept
+	if p.Sections != nil {
+		validateSections(p.Sections, fields)
+	}
+	if p.Design != nil {
+		normalizeDesign(p.Design, fields)
+	}
 	return fields
+}
+
+// normalizeDesign keeps the known blocks of the order once each and appends the missing ones in their default place,
+// and drops the variants of unknown blocks; a style or a variant that does not exist is an error
+func normalizeDesign(d *domain.SiteDesign, fields map[string]string) {
+	d.Style = strings.TrimSpace(d.Style)
+	if d.Style != "" && !slices.Contains(domain.SiteStyles, d.Style) {
+		fields["design.style"] = "Elige uno de los estilos disponibles."
+	}
+	order := make([]string, 0, len(domain.SiteOrderedBlocks))
+	for _, b := range d.Order {
+		if slices.Contains(domain.SiteOrderedBlocks, b) && !slices.Contains(order, b) {
+			order = append(order, b)
+		}
+	}
+	for _, b := range domain.SiteOrderedBlocks {
+		if !slices.Contains(order, b) {
+			order = append(order, b)
+		}
+	}
+	d.Order = order
+	variants := map[string]string{}
+	for block, v := range d.Variants {
+		allowed, ok := domain.SiteVariants[block]
+		if !ok || v == "" {
+			continue
+		}
+		if !slices.Contains(allowed, v) {
+			fields["design.variants"] = "Hay una sección con un diseño que no existe."
+			continue
+		}
+		variants[block] = v
+	}
+	d.Variants = variants
+}
+
+// sectionRule is what one block of the home page accepts: how many items, which keys, and the length of each text
+// (0 forbids it, a negative value makes it required up to its absolute value)
+type sectionRule struct {
+	maxItems    int
+	keys        []string
+	title, text int
+}
+
+var sectionRules = map[string]sectionRule{
+	"benefits":   {maxItems: 6, keys: domain.SiteBenefitIcons, title: -60, text: 200},
+	"modalities": {maxItems: 3, keys: []string{"in_person", "blended", "distance"}, title: 60, text: 300},
+	"structure":  {},
+	"enrollment": {maxItems: 16, keys: []string{"requirement", "step"}, title: -160, text: 300},
+	"faq":        {maxItems: 12, title: -200, text: -1000},
+	"cta":        {},
+}
+
+// validateSections trims the texts of every block, drops empty items and reports each block that is still wrong
+// under "sections.<block>"
+func validateSections(p *domain.SiteSections, fields map[string]string) {
+	clean := func(v string) string { return strings.Join(strings.Fields(v), " ") }
+	for name, sec := range map[string]*domain.SiteSection{"benefits": &p.Benefits, "modalities": &p.Modalities, "structure": &p.Structure,
+		"enrollment": &p.Enrollment, "faq": &p.FAQ, "cta": &p.CTA} {
+		rule, field := sectionRules[name], "sections."+name
+		sec.Kicker, sec.Title, sec.Subtitle = clean(sec.Kicker), clean(sec.Title), clean(sec.Subtitle)
+		if utf8.RuneCountInString(sec.Kicker) > 60 || utf8.RuneCountInString(sec.Title) > 120 || utf8.RuneCountInString(sec.Subtitle) > 300 {
+			fields[field] = "La etiqueta admite hasta 60 caracteres, el título hasta 120 y la descripción hasta 300."
+		}
+		kept := make([]domain.SiteSectionItem, 0, len(sec.Items))
+		for _, it := range sec.Items {
+			it.Key, it.Title = strings.TrimSpace(it.Key), clean(it.Title)
+			// Answers and explanations keep their line breaks; only the ends are trimmed
+			it.Text = strings.TrimSpace(it.Text)
+			if it.Title == "" && it.Text == "" {
+				continue
+			}
+			if msg := checkSectionItem(rule, it); msg != "" {
+				fields[field] = msg
+			}
+			kept = append(kept, it)
+		}
+		if len(kept) > rule.maxItems {
+			fields[field] = "Hasta " + itoa(rule.maxItems) + " elementos en esta sección."
+		}
+		sec.Items = kept
+	}
+	steps := 0
+	for _, it := range p.Enrollment.Items {
+		if it.Key == "step" {
+			steps++
+		}
+	}
+	if steps > 6 {
+		fields["sections.enrollment"] = "Hasta 6 pasos de matrícula."
+	}
+}
+
+func checkSectionItem(rule sectionRule, it domain.SiteSectionItem) string {
+	if rule.maxItems == 0 {
+		return "Esta sección no lleva elementos."
+	}
+	if len(rule.keys) > 0 && !slices.Contains(rule.keys, it.Key) {
+		return "Hay un elemento con un tipo no válido."
+	}
+	for _, f := range []struct {
+		value string
+		limit int
+		label string
+	}{{it.Title, rule.title, "título"}, {it.Text, rule.text, "texto"}} {
+		n, limit := utf8.RuneCountInString(f.value), f.limit
+		switch {
+		case limit == 0 && n > 0:
+			return "Esta sección no usa " + f.label + " en sus elementos."
+		case limit < 0 && n == 0:
+			return "Cada elemento necesita su " + f.label + "."
+		case limit < 0:
+			limit = -limit
+		}
+		if n > limit {
+			return "El " + f.label + " de cada elemento admite hasta " + itoa(limit) + " caracteres."
+		}
+	}
+	return ""
 }

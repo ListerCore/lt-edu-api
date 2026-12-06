@@ -71,6 +71,8 @@ func authorizationLabel(a domain.Authorization) string {
 type institutionFileScope struct {
 	institutionScope
 	userName string
+	// The person is the platform superadmin, whatever role they act with here (the site's look is theirs)
+	superadmin bool
 }
 
 func (s *InstitutionService) scope(ctx context.Context, token, slug string) (institutionFileScope, error) {
@@ -85,7 +87,11 @@ func (s *InstitutionService) scope(ctx context.Context, token, slug string) (ins
 	if err != nil {
 		return institutionFileScope{}, err
 	}
-	return institutionFileScope{institutionScope: sc, userName: uploaderName(me.User)}, nil
+	superadmin := false
+	for _, r := range me.Roles {
+		superadmin = superadmin || r.RoleCode == domain.RoleSuperadmin
+	}
+	return institutionFileScope{institutionScope: sc, userName: uploaderName(me.User), superadmin: superadmin}, nil
 }
 
 func (s *InstitutionService) changed(ctx context.Context, sc institutionFileScope, area string) {

@@ -3110,6 +3110,21 @@
         },
         "institution_kind": {
           "type": "string"
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1PublicLevel"
+          },
+          "title": "Active levels in order, with their grades"
+        },
+        "attention_modes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "Forms of attention offered (in_person | blended | distance); empty while the academic profile was never opened"
         }
       }
     },
@@ -3172,6 +3187,10 @@
         },
         "can_edit": {
           "type": "boolean"
+        },
+        "can_design": {
+          "type": "boolean",
+          "title": "Whether this person may change the logo, the colors and the design (the platform superadmin)"
         }
       }
     },
@@ -3797,6 +3816,24 @@
           "type": "string"
         }
       }
+    },
+    "v1PublicLevel": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "grades": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "title": "A level of the structure as the home page lists it (EBA cycle, EBR level, CEPRE area, IEST program)"
     },
     "v1RecordInfo": {
       "type": "object",
@@ -4546,9 +4583,40 @@
         },
         "updated_at": {
           "type": "string"
+        },
+        "sections": {
+          "$ref": "#/definitions/v1SiteSections",
+          "title": "Blocks of the home page below the cover. Always set when read; leaving it out on save keeps the stored ones"
+        },
+        "design": {
+          "$ref": "#/definitions/v1SiteDesign",
+          "title": "Look of the site. Always set when read. Only the platform superadmin changes it, together with logo_url,\nprimary_color and accent_color: for anyone else the stored ones stay. Leaving it out on save keeps it"
         }
       },
       "title": "Every empty field means \"keep the platform's own value\""
+    },
+    "v1SiteDesign": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "title": "modern | institutional | minimal; empty is modern"
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "Order of benefits, modalities, structure, enrollment and faq (cta always closes); missing blocks keep their place"
+        },
+        "variants": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Layout of each block: benefits mosaic | grid · modalities cards | list · structure timeline | cards ·\nenrollment timeline | cards · faq split | simple · cta gradient | simple. Missing: the first one"
+        }
+      }
     },
     "v1SiteHighlight": {
       "type": "object",
@@ -4560,6 +4628,80 @@
           "type": "string"
         }
       }
+    },
+    "v1SiteSection": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string",
+          "title": "Words between *asterisks* are highlighted"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SiteSectionItem"
+          }
+        },
+        "kicker": {
+          "type": "string",
+          "title": "Small label above the title"
+        }
+      }
+    },
+    "v1SiteSectionItem": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "v1SiteSections": {
+      "type": "object",
+      "properties": {
+        "saved": {
+          "type": "boolean",
+          "title": "Read-only: false while the institution never saved them (the site then shows the suggested texts of its kind)"
+        },
+        "benefits": {
+          "$ref": "#/definitions/v1SiteSection",
+          "title": "Cards with an icon (key: award | clock | smartphone | video | users | book | shield | graduation | map | heart |\nstar | calendar), a title and a text; up to six"
+        },
+        "modalities": {
+          "$ref": "#/definitions/v1SiteSection",
+          "title": "Forms of attention the institution offers, from its academic profile; items (key: in_person | blended |\ndistance) describe each one"
+        },
+        "structure": {
+          "$ref": "#/definitions/v1SiteSection",
+          "title": "Levels and grades, from the academic structure; no items"
+        },
+        "enrollment": {
+          "$ref": "#/definitions/v1SiteSection",
+          "title": "Requirements (key: requirement, title) and steps (key: step, title and text; up to six); up to sixteen items"
+        },
+        "faq": {
+          "$ref": "#/definitions/v1SiteSection",
+          "title": "Questions (title) and answers (text); up to twelve"
+        },
+        "cta": {
+          "$ref": "#/definitions/v1SiteSection",
+          "title": "Closing call to action; no items"
+        }
+      },
+      "title": "Blocks of the home page below the cover, in the order the page shows them"
     },
     "v1Student": {
       "type": "object",

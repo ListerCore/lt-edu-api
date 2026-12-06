@@ -27,7 +27,12 @@ type InstitutionSite struct {
 	HeroTitle       string
 	HeroSubtitle    string
 	Highlights      []SiteHighlight
-	UpdatedByName   string
+	// Sections of the home page below the cover; always set when read. Nil on save keeps the stored ones
+	Sections *SiteSections
+	// Design (style, order and variant of each block); always set when read. Only the platform superadmin changes it,
+	// with the logo and the colors: for anyone else the stored ones stay
+	Design        *SiteDesign
+	UpdatedByName string
 	// Zero when the institution has not saved its site yet
 	UpdatedAt time.Time
 }
@@ -36,6 +41,77 @@ type InstitutionSite struct {
 type SiteHighlight struct {
 	Title string `json:"title"`
 	Text  string `json:"text"`
+}
+
+// SiteSections are the blocks of the home page below the cover. Saved is false while the institution never saved
+// them: lt-edu-app then shows the suggested texts of the institution's kind
+type SiteSections struct {
+	Saved      bool        `json:"-"`
+	Benefits   SiteSection `json:"benefits"`
+	Modalities SiteSection `json:"modalities"`
+	Structure  SiteSection `json:"structure"`
+	Enrollment SiteSection `json:"enrollment"`
+	FAQ        SiteSection `json:"faq"`
+	CTA        SiteSection `json:"cta"`
+}
+
+// SiteSection is one block of the home page: shown or hidden, its heading and its items. What an item's key, title
+// and text mean depends on the block (see SiteSectionItem)
+type SiteSection struct {
+	Enabled bool `json:"enabled"`
+	// Small label above the title; the title marks the words to highlight between *asterisks*
+	Kicker   string            `json:"kicker"`
+	Title    string            `json:"title"`
+	Subtitle string            `json:"subtitle"`
+	Items    []SiteSectionItem `json:"items"`
+}
+
+// SiteSectionItem is an entry of a block:
+//   - benefits: key = icon (SiteBenefitIcons), title and text of the card
+//   - modalities: key = form of attention (in_person | blended | distance), text = how it works here
+//   - enrollment: key = requirement | step, title (and for a step, its text)
+//   - faq: title = question, text = answer
+//
+// structure and cta have no items
+type SiteSectionItem struct {
+	Key   string `json:"key"`
+	Title string `json:"title"`
+	Text  string `json:"text"`
+}
+
+// SiteDesign is how the public site looks: a general style, the order of the blocks (cta always closes the page)
+// and the variant of each block. Empty values mean the defaults
+type SiteDesign struct {
+	Style    string            `json:"style"`
+	Order    []string          `json:"order"`
+	Variants map[string]string `json:"variants"`
+}
+
+// SiteStyles are the general styles of a public site; the first one is the default
+var SiteStyles = []string{"modern", "institutional", "minimal"}
+
+// SiteOrderedBlocks are the blocks whose order the design sets, in their default order
+var SiteOrderedBlocks = []string{"benefits", "modalities", "structure", "enrollment", "faq"}
+
+// SiteVariants are the layouts of each block; the first one is the default
+var SiteVariants = map[string][]string{
+	"benefits":   {"mosaic", "grid"},
+	"modalities": {"cards", "list"},
+	"structure":  {"timeline", "cards"},
+	"enrollment": {"timeline", "cards"},
+	"faq":        {"split", "simple"},
+	"cta":        {"gradient", "simple"},
+}
+
+// SiteBenefitIcons are the icons a benefit card may use
+var SiteBenefitIcons = []string{"award", "clock", "smartphone", "video", "users", "book", "shield", "graduation", "map", "heart", "star", "calendar"}
+
+// PublicLevel is a level of the institution's structure as its home page lists it (EBA cycle, EBR level, CEPRE area,
+// IEST program) with the names of its grades
+type PublicLevel struct {
+	Name        string
+	Description string
+	Grades      []string
 }
 
 // MaxSiteHighlights is how many highlights the cover shows

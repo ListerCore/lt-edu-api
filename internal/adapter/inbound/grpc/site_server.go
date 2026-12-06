@@ -22,6 +22,30 @@ func toSite(s domain.InstitutionSite) *institutionv1.Site {
 	for _, h := range s.Highlights {
 		out.Highlights = append(out.Highlights, &institutionv1.SiteHighlight{Title: h.Title, Text: h.Text})
 	}
+	if s.Sections != nil {
+		out.Sections = &institutionv1.SiteSections{Saved: s.Sections.Saved, Benefits: toSiteSection(s.Sections.Benefits),
+			Modalities: toSiteSection(s.Sections.Modalities), Structure: toSiteSection(s.Sections.Structure),
+			Enrollment: toSiteSection(s.Sections.Enrollment), Faq: toSiteSection(s.Sections.FAQ), Cta: toSiteSection(s.Sections.CTA)}
+	}
+	if s.Design != nil {
+		out.Design = &institutionv1.SiteDesign{Style: s.Design.Style, Order: s.Design.Order, Variants: s.Design.Variants}
+	}
+	return out
+}
+
+func toSiteSection(s domain.SiteSection) *institutionv1.SiteSection {
+	out := &institutionv1.SiteSection{Enabled: s.Enabled, Kicker: s.Kicker, Title: s.Title, Subtitle: s.Subtitle}
+	for _, it := range s.Items {
+		out.Items = append(out.Items, &institutionv1.SiteSectionItem{Key: it.Key, Title: it.Title, Text: it.Text})
+	}
+	return out
+}
+
+func fromSiteSection(s *institutionv1.SiteSection) domain.SiteSection {
+	out := domain.SiteSection{Enabled: s.GetEnabled(), Kicker: s.GetKicker(), Title: s.GetTitle(), Subtitle: s.GetSubtitle()}
+	for _, it := range s.GetItems() {
+		out.Items = append(out.Items, domain.SiteSectionItem{Key: it.GetKey(), Title: it.GetTitle(), Text: it.GetText()})
+	}
 	return out
 }
 
@@ -36,6 +60,15 @@ func fromSite(s *institutionv1.Site) domain.InstitutionSite {
 	for _, h := range s.GetHighlights() {
 		out.Highlights = append(out.Highlights, domain.SiteHighlight{Title: h.GetTitle(), Text: h.GetText()})
 	}
+	// Left out: the stored sections stay as they are
+	if sec := s.GetSections(); sec != nil {
+		out.Sections = &domain.SiteSections{Benefits: fromSiteSection(sec.GetBenefits()), Modalities: fromSiteSection(sec.GetModalities()),
+			Structure: fromSiteSection(sec.GetStructure()), Enrollment: fromSiteSection(sec.GetEnrollment()),
+			FAQ: fromSiteSection(sec.GetFaq()), CTA: fromSiteSection(sec.GetCta())}
+	}
+	if d := s.GetDesign(); d != nil {
+		out.Design = &domain.SiteDesign{Style: d.GetStyle(), Order: d.GetOrder(), Variants: d.GetVariants()}
+	}
 	return out
 }
 
@@ -44,7 +77,7 @@ func (s *institutionServer) GetSite(ctx context.Context, req *institutionv1.GetS
 	if err != nil {
 		return nil, s.fail("GetSite", err)
 	}
-	return &institutionv1.GetSiteResponse{Site: toSite(view.Site), CanEdit: view.CanEdit}, nil
+	return &institutionv1.GetSiteResponse{Site: toSite(view.Site), CanEdit: view.CanEdit, CanDesign: view.CanDesign}, nil
 }
 
 func (s *institutionServer) SaveSite(ctx context.Context, req *institutionv1.SaveSiteRequest) (*institutionv1.SaveSiteResponse, error) {
@@ -57,9 +90,14 @@ func (s *institutionServer) SaveSite(ctx context.Context, req *institutionv1.Sav
 
 // GetPublicSite needs no session: the site is what the institution's public pages show anyway
 func (s *institutionServer) GetPublicSite(ctx context.Context, req *institutionv1.GetPublicSiteRequest) (*institutionv1.GetPublicSiteResponse, error) {
-	inst, site, err := s.institution.PublicSite(ctx, req.GetInstitutionSlug())
+	pub, err := s.institution.PublicSite(ctx, req.GetInstitutionSlug())
 	if err != nil {
 		return nil, s.fail("GetPublicSite", err)
 	}
-	return &institutionv1.GetPublicSiteResponse{Site: toSite(site), InstitutionName: inst.Name, InstitutionKind: inst.Kind}, nil
+	out := &institutionv1.GetPublicSiteResponse{Site: toSite(pub.Site), InstitutionName: pub.Institution.Name,
+		InstitutionKind: pub.Institution.Kind, AttentionModes: pub.AttentionModes}
+	for _, l := range pub.Levels {
+		out.Levels = append(out.Levels, &institutionv1.PublicLevel{Name: l.Name, Description: l.Description, Grades: l.Grades})
+	}
+	return out, nil
 }
