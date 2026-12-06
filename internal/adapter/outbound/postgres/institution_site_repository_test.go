@@ -59,6 +59,15 @@ func TestSiteSectionsAndPublicStructure(t *testing.T) {
 		t.Fatalf("sections not kept: %+v, %v", site.Sections, err)
 	}
 
+	// Design: stored as given, kept when left out
+	design := &domain.SiteDesign{Style: "minimal", Order: []string{"faq", "benefits"}, Variants: map[string]string{"faq": "simple"}}
+	if site, err = repo.SaveSite(ctx, inst.ID, domain.InstitutionSite{DisplayName: "CEBA", Design: design}); err != nil || site.Design.Style != "minimal" {
+		t.Fatalf("design = %+v, %v", site.Design, err)
+	}
+	if site, err = repo.SaveSite(ctx, inst.ID, domain.InstitutionSite{DisplayName: "CEBA"}); err != nil || site.Design.Variants["faq"] != "simple" || len(site.Design.Order) != 2 {
+		t.Fatalf("design not kept: %+v, %v", site.Design, err)
+	}
+
 	// Structure: active levels in order with their grades; modes from the academic profile
 	levels, modes, err := repo.PublicStructure(ctx, inst.ID)
 	if err != nil || len(levels) != 0 || len(modes) != 0 {

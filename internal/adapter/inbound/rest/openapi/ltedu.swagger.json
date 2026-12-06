@@ -3187,6 +3187,10 @@
         },
         "can_edit": {
           "type": "boolean"
+        },
+        "can_design": {
+          "type": "boolean",
+          "title": "Whether this person may change the logo, the colors and the design (the platform superadmin)"
         }
       }
     },
@@ -4583,9 +4587,36 @@
         "sections": {
           "$ref": "#/definitions/v1SiteSections",
           "title": "Blocks of the home page below the cover. Always set when read; leaving it out on save keeps the stored ones"
+        },
+        "design": {
+          "$ref": "#/definitions/v1SiteDesign",
+          "title": "Look of the site. Always set when read. Only the platform superadmin changes it, together with logo_url,\nprimary_color and accent_color: for anyone else the stored ones stay. Leaving it out on save keeps it"
         }
       },
       "title": "Every empty field means \"keep the platform's own value\""
+    },
+    "v1SiteDesign": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "title": "modern | institutional | minimal; empty is modern"
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "Order of benefits, modalities, structure, enrollment and faq (cta always closes); missing blocks keep their place"
+        },
+        "variants": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Layout of each block: benefits mosaic | grid · modalities cards | list · structure timeline | cards ·\nenrollment timeline | cards · faq split | simple · cta gradient | simple. Missing: the first one"
+        }
+      }
     },
     "v1SiteHighlight": {
       "type": "object",
@@ -4605,7 +4636,8 @@
           "type": "boolean"
         },
         "title": {
-          "type": "string"
+          "type": "string",
+          "title": "Words between *asterisks* are highlighted"
         },
         "subtitle": {
           "type": "string"
@@ -4616,6 +4648,10 @@
             "type": "object",
             "$ref": "#/definitions/v1SiteSectionItem"
           }
+        },
+        "kicker": {
+          "type": "string",
+          "title": "Small label above the title"
         }
       }
     },

@@ -261,6 +261,19 @@ message Site {
   string updated_at = 22;
   // Blocks of the home page below the cover. Always set when read; leaving it out on save keeps the stored ones
   SiteSections sections = 23;
+  // Look of the site. Always set when read. Only the platform superadmin changes it, together with logo_url,
+  // primary_color and accent_color: for anyone else the stored ones stay. Leaving it out on save keeps it
+  SiteDesign design = 24;
+}
+
+message SiteDesign {
+  // modern | institutional | minimal; empty is modern
+  string style = 1;
+  // Order of benefits, modalities, structure, enrollment and faq (cta always closes); missing blocks keep their place
+  repeated string order = 2;
+  // Layout of each block: benefits mosaic | grid · modalities cards | list · structure timeline | cards ·
+  // enrollment timeline | cards · faq split | simple · cta gradient | simple. Missing: the first one
+  map<string, string> variants = 3;
 }
 
 message SiteHighlight {
@@ -290,9 +303,12 @@ message SiteSections {
 
 message SiteSection {
   bool enabled = 1;
+  // Words between *asterisks* are highlighted
   string title = 2;
   string subtitle = 3;
   repeated SiteSectionItem items = 4;
+  // Small label above the title
+  string kicker = 5;
 }
 
 message SiteSectionItem {
@@ -315,6 +331,8 @@ message GetSiteRequest {
 message GetSiteResponse {
   Site site = 1;
   bool can_edit = 2;
+  // Whether this person may change the logo, the colors and the design (the platform superadmin)
+  bool can_design = 3;
 }
 
 message SaveSiteRequest {

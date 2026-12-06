@@ -115,3 +115,36 @@ func TestValidateSectionsAnswerRequired(t *testing.T) {
 		t.Fatalf("a question without its answer must be rejected: %v", fields)
 	}
 }
+
+func TestNormalizeDesign(t *testing.T) {
+	in := domain.InstitutionSite{Design: &domain.SiteDesign{
+		Style:    "institutional",
+		Order:    []string{"faq", "faq", "nope", "enrollment"},
+		Variants: map[string]string{"benefits": "grid", "unknown": "x", "faq": ""},
+	}}
+	if fields := validateSite(&in); len(fields) > 0 {
+		t.Fatalf("unexpected errors: %v", fields)
+	}
+	want := []string{"faq", "enrollment", "benefits", "modalities", "structure"}
+	if strings.Join(in.Design.Order, ",") != strings.Join(want, ",") {
+		t.Errorf("order = %v, want %v", in.Design.Order, want)
+	}
+	if len(in.Design.Variants) != 1 || in.Design.Variants["benefits"] != "grid" {
+		t.Errorf("variants = %v", in.Design.Variants)
+	}
+}
+
+func TestNormalizeDesignRejects(t *testing.T) {
+	in := domain.InstitutionSite{Design: &domain.SiteDesign{Style: "neon", Variants: map[string]string{"benefits": "carousel"}}}
+	fields := validateSite(&in)
+	if fields["design.style"] == "" || fields["design.variants"] == "" {
+		t.Fatalf("expected errors on style and variants, got %v", fields)
+	}
+}
+
+func TestValidateSectionsKicker(t *testing.T) {
+	in := domain.InstitutionSite{Sections: &domain.SiteSections{Benefits: domain.SiteSection{Kicker: strings.Repeat("k", 61)}}}
+	if fields := validateSite(&in); fields["sections.benefits"] == "" {
+		t.Fatalf("a kicker over 60 characters must be rejected: %v", fields)
+	}
+}

@@ -27,11 +27,14 @@ func toSite(s domain.InstitutionSite) *institutionv1.Site {
 			Modalities: toSiteSection(s.Sections.Modalities), Structure: toSiteSection(s.Sections.Structure),
 			Enrollment: toSiteSection(s.Sections.Enrollment), Faq: toSiteSection(s.Sections.FAQ), Cta: toSiteSection(s.Sections.CTA)}
 	}
+	if s.Design != nil {
+		out.Design = &institutionv1.SiteDesign{Style: s.Design.Style, Order: s.Design.Order, Variants: s.Design.Variants}
+	}
 	return out
 }
 
 func toSiteSection(s domain.SiteSection) *institutionv1.SiteSection {
-	out := &institutionv1.SiteSection{Enabled: s.Enabled, Title: s.Title, Subtitle: s.Subtitle}
+	out := &institutionv1.SiteSection{Enabled: s.Enabled, Kicker: s.Kicker, Title: s.Title, Subtitle: s.Subtitle}
 	for _, it := range s.Items {
 		out.Items = append(out.Items, &institutionv1.SiteSectionItem{Key: it.Key, Title: it.Title, Text: it.Text})
 	}
@@ -39,7 +42,7 @@ func toSiteSection(s domain.SiteSection) *institutionv1.SiteSection {
 }
 
 func fromSiteSection(s *institutionv1.SiteSection) domain.SiteSection {
-	out := domain.SiteSection{Enabled: s.GetEnabled(), Title: s.GetTitle(), Subtitle: s.GetSubtitle()}
+	out := domain.SiteSection{Enabled: s.GetEnabled(), Kicker: s.GetKicker(), Title: s.GetTitle(), Subtitle: s.GetSubtitle()}
 	for _, it := range s.GetItems() {
 		out.Items = append(out.Items, domain.SiteSectionItem{Key: it.GetKey(), Title: it.GetTitle(), Text: it.GetText()})
 	}
@@ -63,6 +66,9 @@ func fromSite(s *institutionv1.Site) domain.InstitutionSite {
 			Structure: fromSiteSection(sec.GetStructure()), Enrollment: fromSiteSection(sec.GetEnrollment()),
 			FAQ: fromSiteSection(sec.GetFaq()), CTA: fromSiteSection(sec.GetCta())}
 	}
+	if d := s.GetDesign(); d != nil {
+		out.Design = &domain.SiteDesign{Style: d.GetStyle(), Order: d.GetOrder(), Variants: d.GetVariants()}
+	}
 	return out
 }
 
@@ -71,7 +77,7 @@ func (s *institutionServer) GetSite(ctx context.Context, req *institutionv1.GetS
 	if err != nil {
 		return nil, s.fail("GetSite", err)
 	}
-	return &institutionv1.GetSiteResponse{Site: toSite(view.Site), CanEdit: view.CanEdit}, nil
+	return &institutionv1.GetSiteResponse{Site: toSite(view.Site), CanEdit: view.CanEdit, CanDesign: view.CanDesign}, nil
 }
 
 func (s *institutionServer) SaveSite(ctx context.Context, req *institutionv1.SaveSiteRequest) (*institutionv1.SaveSiteResponse, error) {
