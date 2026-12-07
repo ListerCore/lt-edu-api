@@ -8,7 +8,7 @@ import (
 	"api/internal/core/service"
 )
 
-// SiteHandler uploads, removes and serves the cover image of an institution's public site (Configuración › Sitio
+// SiteHandler uploads, removes and serves the cover image and video of an institution's public site (Configuración › Sitio
 // web). The rest of the site goes over gRPC and REST (institution.v1 GetSite / SaveSite / GetPublicSite)
 type SiteHandler struct {
 	institution *service.InstitutionService
@@ -58,5 +58,46 @@ func (h *SiteHandler) Hero(c fiber.Ctx) error {
 	c.Set(fiber.HeaderXContentTypeOptions, "nosniff")
 	c.Set(fiber.HeaderCacheControl, "public, max-age=31536000, immutable")
 	// fasthttp closes the object once it is sent
+	return c.SendStream(file.Body, int(file.Size))
+}
+
+// UploadVideo: multipart with one "file" → 200 {hero_video}
+func (h *SiteHandler) UploadVideo(c fiber.Ctx) error {
+	header, err := c.FormFile("file")
+	if err != nil {
+		return fail(c, h.logger, domain.ErrSiteVideoType)
+	}
+	if header.Size > domain.MaxSiteVideoBytes {
+		return fail(c, h.logger, domain.ErrSiteVideoSize)
+	}
+	file, err := header.Open()
+	if err != nil {
+		return fail(c, h.logger, errInvalidBody)
+	}
+	defer file.Close()
+	name, err := h.institution.UploadSiteVideo(c.Context(), bearer(c), c.Params("slug"), file)
+	if err != nil {
+		return fail(c, h.logger, err)
+	}
+	return c.JSON(fiber.Map{"hero_video": name})
+}
+
+// RemoveVideo → 204
+func (h *SiteHandler) RemoveVideo(c fiber.Ctx) error {
+	if err := h.institution.RemoveSiteVideo(c.Context(), bearer(c), c.Params("slug")); err != nil {
+		return fail(c, h.logger, err)
+	}
+	return c.SendStatus(fiber.StatusNoContent)
+}
+
+// Video streams the current cover video to anyone, whole: lt-edu-app answers the browser's byte ranges
+func (h *SiteHandler) Video(c fiber.Ctx) error {
+	file, err := h.institution.OpenSiteVideo(c.Context(), c.Params("slug"), c.Params("file"))
+	if err != nil {
+		return fail(c, h.logger, err)
+	}
+	c.Set(fiber.HeaderContentType, file.ContentType)
+	c.Set(fiber.HeaderXContentTypeOptions, "nosniff")
+	c.Set(fiber.HeaderCacheControl, "public, max-age=31536000, immutable")
 	return c.SendStream(file.Body, int(file.Size))
 }

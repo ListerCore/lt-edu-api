@@ -1767,7 +1767,15 @@ type Site struct {
 	Sections *SiteSections `protobuf:"bytes,23,opt,name=sections,proto3" json:"sections,omitempty"`
 	// Look of the site. Always set when read. Only the platform superadmin changes it, together with logo_url,
 	// primary_color and accent_color: for anyone else the stored ones stay. Leaving it out on save keeps it
-	Design        *SiteDesign `protobuf:"bytes,24,opt,name=design,proto3" json:"design,omitempty"`
+	Design *SiteDesign `protobuf:"bytes,24,opt,name=design,proto3" json:"design,omitempty"`
+	// Read-only: file name of the cover video (MP4) uploaded with POST /api/v1/panel/sites/{slug}/video, served at
+	// GET /api/v1/sites/{slug}/video/{hero_video}; empty without one. Saving the site keeps it
+	HeroVideo string `protobuf:"bytes,25,opt,name=hero_video,json=heroVideo,proto3" json:"hero_video,omitempty"`
+	// https address of each social profile, on that network's own domain; empty shows no button
+	FacebookUrl   string `protobuf:"bytes,26,opt,name=facebook_url,json=facebookUrl,proto3" json:"facebook_url,omitempty"`
+	InstagramUrl  string `protobuf:"bytes,27,opt,name=instagram_url,json=instagramUrl,proto3" json:"instagram_url,omitempty"`
+	YoutubeUrl    string `protobuf:"bytes,28,opt,name=youtube_url,json=youtubeUrl,proto3" json:"youtube_url,omitempty"`
+	TiktokUrl     string `protobuf:"bytes,29,opt,name=tiktok_url,json=tiktokUrl,proto3" json:"tiktok_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1970,11 +1978,46 @@ func (x *Site) GetDesign() *SiteDesign {
 	return nil
 }
 
+func (x *Site) GetHeroVideo() string {
+	if x != nil {
+		return x.HeroVideo
+	}
+	return ""
+}
+
+func (x *Site) GetFacebookUrl() string {
+	if x != nil {
+		return x.FacebookUrl
+	}
+	return ""
+}
+
+func (x *Site) GetInstagramUrl() string {
+	if x != nil {
+		return x.InstagramUrl
+	}
+	return ""
+}
+
+func (x *Site) GetYoutubeUrl() string {
+	if x != nil {
+		return x.YoutubeUrl
+	}
+	return ""
+}
+
+func (x *Site) GetTiktokUrl() string {
+	if x != nil {
+		return x.TiktokUrl
+	}
+	return ""
+}
+
 type SiteDesign struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// modern | institutional | minimal; empty is modern
+	// modern | institutional | minimal | vivid; empty is modern
 	Style string `protobuf:"bytes,1,opt,name=style,proto3" json:"style,omitempty"`
-	// Order of benefits, modalities, structure, enrollment and faq (cta always closes); missing blocks keep their place
+	// Order of platform, benefits, modalities, structure, enrollment and faq (cta always closes); missing blocks keep their place
 	Order []string `protobuf:"bytes,2,rep,name=order,proto3" json:"order,omitempty"`
 	// Layout of each block: benefits mosaic | grid · modalities cards | list · structure timeline | cards ·
 	// enrollment timeline | cards · faq split | simple · cta gradient | simple. Missing: the first one
@@ -2104,7 +2147,10 @@ type SiteSections struct {
 	// Questions (title) and answers (text); up to twelve
 	Faq *SiteSection `protobuf:"bytes,6,opt,name=faq,proto3" json:"faq,omitempty"`
 	// Closing call to action; no items
-	Cta           *SiteSection `protobuf:"bytes,7,opt,name=cta,proto3" json:"cta,omitempty"`
+	Cta *SiteSection `protobuf:"bytes,7,opt,name=cta,proto3" json:"cta,omitempty"`
+	// What the platform looks like, only in the vivid style: up to four cards, each with a sample screen (key: class |
+	// assignments | grades | attendance), a title and a text
+	Platform      *SiteSection `protobuf:"bytes,8,opt,name=platform,proto3" json:"platform,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2184,6 +2230,13 @@ func (x *SiteSections) GetFaq() *SiteSection {
 func (x *SiteSections) GetCta() *SiteSection {
 	if x != nil {
 		return x.Cta
+	}
+	return nil
+}
+
+func (x *SiteSections) GetPlatform() *SiteSection {
+	if x != nil {
+		return x.Platform
 	}
 	return nil
 }
@@ -2854,7 +2907,7 @@ const file_ltedu_institution_v1_institution_proto_rawDesc = "" +
 	"\x03key\x18\x02 \x01(\tR\x03key\x12\x18\n" +
 	"\aenabled\x18\x03 \x01(\bR\aenabled\"I\n" +
 	"\x11SetModuleResponse\x124\n" +
-	"\x06module\x18\x01 \x01(\v2\x1c.ltedu.institution.v1.ModuleR\x06module\"\xec\x06\n" +
+	"\x06module\x18\x01 \x01(\v2\x1c.ltedu.institution.v1.ModuleR\x06module\"\x93\b\n" +
 	"\x04Site\x12!\n" +
 	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\x12\x18\n" +
 	"\atagline\x18\x02 \x01(\tR\atagline\x12 \n" +
@@ -2887,7 +2940,15 @@ const file_ltedu_institution_v1_institution_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x16 \x01(\tR\tupdatedAt\x12>\n" +
 	"\bsections\x18\x17 \x01(\v2\".ltedu.institution.v1.SiteSectionsR\bsections\x128\n" +
-	"\x06design\x18\x18 \x01(\v2 .ltedu.institution.v1.SiteDesignR\x06design\"\xc1\x01\n" +
+	"\x06design\x18\x18 \x01(\v2 .ltedu.institution.v1.SiteDesignR\x06design\x12\x1d\n" +
+	"\n" +
+	"hero_video\x18\x19 \x01(\tR\theroVideo\x12!\n" +
+	"\ffacebook_url\x18\x1a \x01(\tR\vfacebookUrl\x12#\n" +
+	"\rinstagram_url\x18\x1b \x01(\tR\finstagramUrl\x12\x1f\n" +
+	"\vyoutube_url\x18\x1c \x01(\tR\n" +
+	"youtubeUrl\x12\x1d\n" +
+	"\n" +
+	"tiktok_url\x18\x1d \x01(\tR\ttiktokUrl\"\xc1\x01\n" +
 	"\n" +
 	"SiteDesign\x12\x14\n" +
 	"\x05style\x18\x01 \x01(\tR\x05style\x12\x14\n" +
@@ -2898,7 +2959,7 @@ const file_ltedu_institution_v1_institution_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"9\n" +
 	"\rSiteHighlight\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12\x12\n" +
-	"\x04text\x18\x02 \x01(\tR\x04text\"\x94\x03\n" +
+	"\x04text\x18\x02 \x01(\tR\x04text\"\xd3\x03\n" +
 	"\fSiteSections\x12\x14\n" +
 	"\x05saved\x18\x01 \x01(\bR\x05saved\x12=\n" +
 	"\bbenefits\x18\x02 \x01(\v2!.ltedu.institution.v1.SiteSectionR\bbenefits\x12A\n" +
@@ -2910,7 +2971,8 @@ const file_ltedu_institution_v1_institution_proto_rawDesc = "" +
 	"enrollment\x18\x05 \x01(\v2!.ltedu.institution.v1.SiteSectionR\n" +
 	"enrollment\x123\n" +
 	"\x03faq\x18\x06 \x01(\v2!.ltedu.institution.v1.SiteSectionR\x03faq\x123\n" +
-	"\x03cta\x18\a \x01(\v2!.ltedu.institution.v1.SiteSectionR\x03cta\"\xae\x01\n" +
+	"\x03cta\x18\a \x01(\v2!.ltedu.institution.v1.SiteSectionR\x03cta\x12=\n" +
+	"\bplatform\x18\b \x01(\v2!.ltedu.institution.v1.SiteSectionR\bplatform\"\xae\x01\n" +
 	"\vSiteSection\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1a\n" +
@@ -3036,43 +3098,44 @@ var file_ltedu_institution_v1_institution_proto_depIdxs = []int32{
 	29, // 17: ltedu.institution.v1.SiteSections.enrollment:type_name -> ltedu.institution.v1.SiteSection
 	29, // 18: ltedu.institution.v1.SiteSections.faq:type_name -> ltedu.institution.v1.SiteSection
 	29, // 19: ltedu.institution.v1.SiteSections.cta:type_name -> ltedu.institution.v1.SiteSection
-	30, // 20: ltedu.institution.v1.SiteSection.items:type_name -> ltedu.institution.v1.SiteSectionItem
-	25, // 21: ltedu.institution.v1.GetSiteResponse.site:type_name -> ltedu.institution.v1.Site
-	25, // 22: ltedu.institution.v1.SaveSiteRequest.site:type_name -> ltedu.institution.v1.Site
-	25, // 23: ltedu.institution.v1.SaveSiteResponse.site:type_name -> ltedu.institution.v1.Site
-	25, // 24: ltedu.institution.v1.GetPublicSiteResponse.site:type_name -> ltedu.institution.v1.Site
-	31, // 25: ltedu.institution.v1.GetPublicSiteResponse.levels:type_name -> ltedu.institution.v1.PublicLevel
-	2,  // 26: ltedu.institution.v1.InstitutionService.GetInstitutionFile:input_type -> ltedu.institution.v1.GetInstitutionFileRequest
-	4,  // 27: ltedu.institution.v1.InstitutionService.SaveAuthorization:input_type -> ltedu.institution.v1.SaveAuthorizationRequest
-	6,  // 28: ltedu.institution.v1.InstitutionService.DeleteAuthorization:input_type -> ltedu.institution.v1.DeleteAuthorizationRequest
-	8,  // 29: ltedu.institution.v1.InstitutionService.SavePlatformSheet:input_type -> ltedu.institution.v1.SavePlatformSheetRequest
-	11, // 30: ltedu.institution.v1.InstitutionService.ListAuditEvents:input_type -> ltedu.institution.v1.ListAuditEventsRequest
-	14, // 31: ltedu.institution.v1.InstitutionService.ListMembers:input_type -> ltedu.institution.v1.ListMembersRequest
-	16, // 32: ltedu.institution.v1.InstitutionService.GrantMember:input_type -> ltedu.institution.v1.GrantMemberRequest
-	18, // 33: ltedu.institution.v1.InstitutionService.RevokeMember:input_type -> ltedu.institution.v1.RevokeMemberRequest
-	21, // 34: ltedu.institution.v1.InstitutionService.ListModules:input_type -> ltedu.institution.v1.ListModulesRequest
-	23, // 35: ltedu.institution.v1.InstitutionService.SetModule:input_type -> ltedu.institution.v1.SetModuleRequest
-	32, // 36: ltedu.institution.v1.InstitutionService.GetSite:input_type -> ltedu.institution.v1.GetSiteRequest
-	34, // 37: ltedu.institution.v1.InstitutionService.SaveSite:input_type -> ltedu.institution.v1.SaveSiteRequest
-	36, // 38: ltedu.institution.v1.InstitutionService.GetPublicSite:input_type -> ltedu.institution.v1.GetPublicSiteRequest
-	3,  // 39: ltedu.institution.v1.InstitutionService.GetInstitutionFile:output_type -> ltedu.institution.v1.GetInstitutionFileResponse
-	5,  // 40: ltedu.institution.v1.InstitutionService.SaveAuthorization:output_type -> ltedu.institution.v1.SaveAuthorizationResponse
-	7,  // 41: ltedu.institution.v1.InstitutionService.DeleteAuthorization:output_type -> ltedu.institution.v1.DeleteAuthorizationResponse
-	9,  // 42: ltedu.institution.v1.InstitutionService.SavePlatformSheet:output_type -> ltedu.institution.v1.SavePlatformSheetResponse
-	12, // 43: ltedu.institution.v1.InstitutionService.ListAuditEvents:output_type -> ltedu.institution.v1.ListAuditEventsResponse
-	15, // 44: ltedu.institution.v1.InstitutionService.ListMembers:output_type -> ltedu.institution.v1.ListMembersResponse
-	17, // 45: ltedu.institution.v1.InstitutionService.GrantMember:output_type -> ltedu.institution.v1.GrantMemberResponse
-	19, // 46: ltedu.institution.v1.InstitutionService.RevokeMember:output_type -> ltedu.institution.v1.RevokeMemberResponse
-	22, // 47: ltedu.institution.v1.InstitutionService.ListModules:output_type -> ltedu.institution.v1.ListModulesResponse
-	24, // 48: ltedu.institution.v1.InstitutionService.SetModule:output_type -> ltedu.institution.v1.SetModuleResponse
-	33, // 49: ltedu.institution.v1.InstitutionService.GetSite:output_type -> ltedu.institution.v1.GetSiteResponse
-	35, // 50: ltedu.institution.v1.InstitutionService.SaveSite:output_type -> ltedu.institution.v1.SaveSiteResponse
-	37, // 51: ltedu.institution.v1.InstitutionService.GetPublicSite:output_type -> ltedu.institution.v1.GetPublicSiteResponse
-	39, // [39:52] is the sub-list for method output_type
-	26, // [26:39] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	29, // 20: ltedu.institution.v1.SiteSections.platform:type_name -> ltedu.institution.v1.SiteSection
+	30, // 21: ltedu.institution.v1.SiteSection.items:type_name -> ltedu.institution.v1.SiteSectionItem
+	25, // 22: ltedu.institution.v1.GetSiteResponse.site:type_name -> ltedu.institution.v1.Site
+	25, // 23: ltedu.institution.v1.SaveSiteRequest.site:type_name -> ltedu.institution.v1.Site
+	25, // 24: ltedu.institution.v1.SaveSiteResponse.site:type_name -> ltedu.institution.v1.Site
+	25, // 25: ltedu.institution.v1.GetPublicSiteResponse.site:type_name -> ltedu.institution.v1.Site
+	31, // 26: ltedu.institution.v1.GetPublicSiteResponse.levels:type_name -> ltedu.institution.v1.PublicLevel
+	2,  // 27: ltedu.institution.v1.InstitutionService.GetInstitutionFile:input_type -> ltedu.institution.v1.GetInstitutionFileRequest
+	4,  // 28: ltedu.institution.v1.InstitutionService.SaveAuthorization:input_type -> ltedu.institution.v1.SaveAuthorizationRequest
+	6,  // 29: ltedu.institution.v1.InstitutionService.DeleteAuthorization:input_type -> ltedu.institution.v1.DeleteAuthorizationRequest
+	8,  // 30: ltedu.institution.v1.InstitutionService.SavePlatformSheet:input_type -> ltedu.institution.v1.SavePlatformSheetRequest
+	11, // 31: ltedu.institution.v1.InstitutionService.ListAuditEvents:input_type -> ltedu.institution.v1.ListAuditEventsRequest
+	14, // 32: ltedu.institution.v1.InstitutionService.ListMembers:input_type -> ltedu.institution.v1.ListMembersRequest
+	16, // 33: ltedu.institution.v1.InstitutionService.GrantMember:input_type -> ltedu.institution.v1.GrantMemberRequest
+	18, // 34: ltedu.institution.v1.InstitutionService.RevokeMember:input_type -> ltedu.institution.v1.RevokeMemberRequest
+	21, // 35: ltedu.institution.v1.InstitutionService.ListModules:input_type -> ltedu.institution.v1.ListModulesRequest
+	23, // 36: ltedu.institution.v1.InstitutionService.SetModule:input_type -> ltedu.institution.v1.SetModuleRequest
+	32, // 37: ltedu.institution.v1.InstitutionService.GetSite:input_type -> ltedu.institution.v1.GetSiteRequest
+	34, // 38: ltedu.institution.v1.InstitutionService.SaveSite:input_type -> ltedu.institution.v1.SaveSiteRequest
+	36, // 39: ltedu.institution.v1.InstitutionService.GetPublicSite:input_type -> ltedu.institution.v1.GetPublicSiteRequest
+	3,  // 40: ltedu.institution.v1.InstitutionService.GetInstitutionFile:output_type -> ltedu.institution.v1.GetInstitutionFileResponse
+	5,  // 41: ltedu.institution.v1.InstitutionService.SaveAuthorization:output_type -> ltedu.institution.v1.SaveAuthorizationResponse
+	7,  // 42: ltedu.institution.v1.InstitutionService.DeleteAuthorization:output_type -> ltedu.institution.v1.DeleteAuthorizationResponse
+	9,  // 43: ltedu.institution.v1.InstitutionService.SavePlatformSheet:output_type -> ltedu.institution.v1.SavePlatformSheetResponse
+	12, // 44: ltedu.institution.v1.InstitutionService.ListAuditEvents:output_type -> ltedu.institution.v1.ListAuditEventsResponse
+	15, // 45: ltedu.institution.v1.InstitutionService.ListMembers:output_type -> ltedu.institution.v1.ListMembersResponse
+	17, // 46: ltedu.institution.v1.InstitutionService.GrantMember:output_type -> ltedu.institution.v1.GrantMemberResponse
+	19, // 47: ltedu.institution.v1.InstitutionService.RevokeMember:output_type -> ltedu.institution.v1.RevokeMemberResponse
+	22, // 48: ltedu.institution.v1.InstitutionService.ListModules:output_type -> ltedu.institution.v1.ListModulesResponse
+	24, // 49: ltedu.institution.v1.InstitutionService.SetModule:output_type -> ltedu.institution.v1.SetModuleResponse
+	33, // 50: ltedu.institution.v1.InstitutionService.GetSite:output_type -> ltedu.institution.v1.GetSiteResponse
+	35, // 51: ltedu.institution.v1.InstitutionService.SaveSite:output_type -> ltedu.institution.v1.SaveSiteResponse
+	37, // 52: ltedu.institution.v1.InstitutionService.GetPublicSite:output_type -> ltedu.institution.v1.GetPublicSiteResponse
+	40, // [40:53] is the sub-list for method output_type
+	27, // [27:40] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_ltedu_institution_v1_institution_proto_init() }
