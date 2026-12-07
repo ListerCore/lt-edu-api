@@ -32,13 +32,15 @@ type InstitutionRepository interface {
 
 	// Site returns the public site and brand, or an empty one (zero UpdatedAt) when the institution has none yet
 	Site(ctx context.Context, institutionID string) (domain.InstitutionSite, error)
-	// SaveSite keeps the stored cover (HeroImage); only SetSiteHero changes it
+	// SaveSite keeps the stored cover (HeroImage, HeroVideo); only SetSiteHero and SetSiteVideo change it
 	SaveSite(ctx context.Context, institutionID string, s domain.InstitutionSite) (domain.InstitutionSite, error)
 	// PublicStructure lists the active levels with their grades and the forms of attention, for the home page
 	PublicStructure(ctx context.Context, institutionID string) ([]domain.PublicLevel, []string, error)
 	// SetSiteHero replaces the cover's file name and returns the previous one; domain.ErrSiteNotSaved when the
 	// institution has no site yet
 	SetSiteHero(ctx context.Context, institutionID, image, byName string) (previous string, err error)
+	// SetSiteVideo does the same with the cover video
+	SetSiteVideo(ctx context.Context, institutionID, video, byName string) (previous string, err error)
 
 	// Members lists the accounts holding one of roles in the institution and the pending invitations to them
 	Members(ctx context.Context, institutionID string, roles []string) ([]domain.Member, error)

@@ -4591,6 +4591,23 @@
         "design": {
           "$ref": "#/definitions/v1SiteDesign",
           "title": "Look of the site. Always set when read. Only the platform superadmin changes it, together with logo_url,\nprimary_color and accent_color: for anyone else the stored ones stay. Leaving it out on save keeps it"
+        },
+        "hero_video": {
+          "type": "string",
+          "title": "Read-only: file name of the cover video (MP4) uploaded with POST /api/v1/panel/sites/{slug}/video, served at\nGET /api/v1/sites/{slug}/video/{hero_video}; empty without one. Saving the site keeps it"
+        },
+        "facebook_url": {
+          "type": "string",
+          "title": "https address of each social profile, on that network's own domain; empty shows no button"
+        },
+        "instagram_url": {
+          "type": "string"
+        },
+        "youtube_url": {
+          "type": "string"
+        },
+        "tiktok_url": {
+          "type": "string"
         }
       },
       "title": "Every empty field means \"keep the platform's own value\""
@@ -4600,14 +4617,14 @@
       "properties": {
         "style": {
           "type": "string",
-          "title": "modern | institutional | minimal; empty is modern"
+          "title": "modern | institutional | minimal | vivid; empty is modern"
         },
         "order": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "title": "Order of benefits, modalities, structure, enrollment and faq (cta always closes); missing blocks keep their place"
+          "title": "Order of platform, benefits, modalities, structure, enrollment and faq (cta always closes); missing blocks keep their place"
         },
         "variants": {
           "type": "object",
@@ -4699,6 +4716,10 @@
         "cta": {
           "$ref": "#/definitions/v1SiteSection",
           "title": "Closing call to action; no items"
+        },
+        "platform": {
+          "$ref": "#/definitions/v1SiteSection",
+          "title": "What the platform looks like, only in the vivid style: up to four cards, each with a sample screen (key: class |\nassignments | grades | attendance), a title and a text"
         }
       },
       "title": "Blocks of the home page below the cover, in the order the page shows them"

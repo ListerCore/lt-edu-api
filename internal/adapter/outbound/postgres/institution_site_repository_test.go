@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"os"
+	"strings"
 	"testing"
 
 	"api/internal/core/domain"
@@ -66,6 +67,24 @@ func TestSiteSectionsAndPublicStructure(t *testing.T) {
 	}
 	if site, err = repo.SaveSite(ctx, inst.ID, domain.InstitutionSite{DisplayName: "CEBA"}); err != nil || site.Design.Variants["faq"] != "simple" || len(site.Design.Order) != 2 {
 		t.Fatalf("design not kept: %+v, %v", site.Design, err)
+	}
+
+	// Social links: stored and read back in their own column
+	if site, err = repo.SaveSite(ctx, inst.ID, domain.InstitutionSite{DisplayName: "CEBA", FacebookURL: "f", InstagramURL: "i", YouTubeURL: "y", TikTokURL: "t"}); err != nil ||
+		site.FacebookURL+site.InstagramURL+site.YouTubeURL+site.TikTokURL != "fiyt" {
+		t.Fatalf("social = %+v, %v", site, err)
+	}
+
+	// Cover video: returns the one it replaces, and saving the site keeps it
+	video := strings.Repeat("a", 32) + ".mp4"
+	if previous, err := repo.SetSiteVideo(ctx, inst.ID, video, "Tester"); err != nil || previous != "" {
+		t.Fatalf("previous = %q, %v", previous, err)
+	}
+	if site, err = repo.SaveSite(ctx, inst.ID, domain.InstitutionSite{DisplayName: "CEBA"}); err != nil || site.HeroVideo != video {
+		t.Fatalf("video not kept: %q, %v", site.HeroVideo, err)
+	}
+	if previous, err := repo.SetSiteVideo(ctx, inst.ID, "", "Tester"); err != nil || previous != video {
+		t.Fatalf("previous = %q, %v", previous, err)
 	}
 
 	// Structure: active levels in order with their grades; modes from the academic profile
