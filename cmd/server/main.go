@@ -105,6 +105,8 @@ func main() {
 	attachmentHandler := handler.NewAttachmentHandler(attachmentService, logger)
 	academicService := service.NewAcademicService(postgres.NewAcademicRepository(dbClient), authService, liveService, logger)
 	auditService := service.NewAuditService(postgres.NewAuditRepository(dbClient), authService, logger)
+	// Sign-in history (Configuración › Auditoría › Accesos)
+	authService.SetAccessRecorder(auditService)
 	academicService.SetAudit(auditService)
 	curriculumRepo := postgres.NewCurriculumRepository(dbClient)
 	curriculumService := service.NewCurriculumService(curriculumRepo, academicService)

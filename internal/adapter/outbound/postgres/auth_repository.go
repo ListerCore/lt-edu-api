@@ -59,18 +59,27 @@ func (r *AuthRepository) UserByID(ctx context.Context, id string) (domain.User, 
 	return scanUser(r.c.pool.QueryRow(ctx, `SELECT `+userColumns+` FROM iam.users u WHERE u.id = $1`, id))
 }
 
-func (r *AuthRepository) RecordFailedSignIn(ctx context.Context, userID string, max int, lockFor time.Duration) error {
-	// The counter restarts once a lock has run out, so an old streak never locks the next attempt
-	_, err := r.c.pool.Exec(ctx, `
-		UPDATE iam.users SET
-			failed_sign_in_attempts = CASE WHEN locked_until IS NOT NULL AND locked_until <= now() THEN 1
-				ELSE failed_sign_in_attempts + 1 END,
+func (r *AuthRepository) RecordFailedSignIn(ctx context.Context, userID string, max int, lockFor time.Duration) (port.FailedSignIn, error) {
+	// The counter restarts once a lock has run out, so an old streak never locks the next attempt. The lock taken on
+	// the previous row serializes concurrent failures, so exactly one of them reports that it locked the account
+	var out port.FailedSignIn
+	err := r.c.pool.QueryRow(ctx, `
+		UPDATE iam.users u SET
+			failed_sign_in_attempts = CASE WHEN u.locked_until IS NOT NULL AND u.locked_until <= now() THEN 1
+				ELSE u.failed_sign_in_attempts + 1 END,
 			locked_until = CASE
-				WHEN locked_until IS NOT NULL AND locked_until <= now() THEN NULL
-				WHEN failed_sign_in_attempts + 1 >= $2 THEN now() + $3::interval
-				ELSE locked_until END
-		WHERE id = $1`, userID, max, lockFor.String())
-	return err
+				WHEN u.locked_until IS NOT NULL AND u.locked_until <= now() THEN NULL
+				WHEN u.failed_sign_in_attempts + 1 >= $2 THEN now() + $3::interval
+				ELSE u.locked_until END
+		FROM (SELECT locked_until AS prev FROM iam.users WHERE id = $1 FOR UPDATE) o
+		WHERE u.id = $1
+		RETURNING u.failed_sign_in_attempts, u.locked_until,
+			(o.prev IS NULL OR o.prev <= now()) AND u.locked_until IS NOT NULL AND u.locked_until > now()`,
+		userID, max, lockFor.String()).Scan(&out.Attempts, &out.LockedUntil, &out.LockedNow)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return port.FailedSignIn{}, nil
+	}
+	return out, err
 }
 
 func (r *AuthRepository) CreateUserFromInvitations(ctx context.Context, email, fullName, passwordHash string, identity *port.ExternalIdentity) (string, error) {

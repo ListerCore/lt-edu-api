@@ -18,12 +18,19 @@ type NewSession struct {
 	ExpiresAt        time.Time
 }
 
+// FailedSignIn is the account's streak after a wrong password. LockedNow is true only for the attempt that locked it
+type FailedSignIn struct {
+	Attempts    int
+	LockedUntil *time.Time
+	LockedNow   bool
+}
+
 // AuthRepository is iam.* in PostgreSQL. Lookups that find nothing return domain.ErrNotFound
 type AuthRepository interface {
 	UserByEmail(ctx context.Context, email string) (domain.User, error)
 	UserByID(ctx context.Context, id string) (domain.User, error)
 	// RecordFailedSignIn counts a wrong password and locks the account for lockFor once max is reached
-	RecordFailedSignIn(ctx context.Context, userID string, max int, lockFor time.Duration) error
+	RecordFailedSignIn(ctx context.Context, userID string, max int, lockFor time.Duration) (FailedSignIn, error)
 	// CreateUserFromInvitations creates the account and turns every pending invitation of the email into a role,
 	// in one transaction. domain.ErrNotInvited when there is none, domain.ErrEmailTaken when the email has an account.
 	// passwordHash may be empty (Google account); with identity the provider is linked and the email marked verified

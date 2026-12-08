@@ -20,7 +20,7 @@ func toSite(s domain.InstitutionSite) *institutionv1.Site {
 		out.UpdatedAt = s.UpdatedAt.UTC().Format(time.RFC3339)
 	}
 	for _, h := range s.Highlights {
-		out.Highlights = append(out.Highlights, &institutionv1.SiteHighlight{Title: h.Title, Text: h.Text})
+		out.Highlights = append(out.Highlights, &institutionv1.SiteHighlight{Title: h.Title, Text: h.Text, Icon: h.Icon})
 	}
 	if s.Sections != nil {
 		out.Sections = &institutionv1.SiteSections{Saved: s.Sections.Saved, Benefits: toSiteSection(s.Sections.Benefits),
@@ -28,7 +28,86 @@ func toSite(s domain.InstitutionSite) *institutionv1.Site {
 			Enrollment: toSiteSection(s.Sections.Enrollment), Faq: toSiteSection(s.Sections.FAQ), Cta: toSiteSection(s.Sections.CTA)}
 	}
 	if s.Design != nil {
-		out.Design = &institutionv1.SiteDesign{Style: s.Design.Style, Order: s.Design.Order, Variants: s.Design.Variants}
+		out.Design = &institutionv1.SiteDesign{
+			Style:           s.Design.Style,
+			Order:           s.Design.Order,
+			Variants:        s.Design.Variants,
+			AnnouncementBar: toSiteAnnouncementBar(s.Design.AnnouncementBar),
+			SectionRadius:   s.Design.SectionRadius,
+		}
+	}
+	if s.Hero != nil {
+		out.Hero = toSiteHero(*s.Hero)
+	}
+	return out
+}
+
+func toSiteHero(h domain.SiteHero) *institutionv1.SiteHero {
+	out := &institutionv1.SiteHero{
+		Promo: &institutionv1.SiteHeroPromo{
+			Enabled: h.Promo.Enabled, Label: h.Promo.Label, OldValue: h.Promo.OldValue,
+			Value: h.Promo.Value, Note: h.Promo.Note, Icon: h.Promo.Icon, Tone: h.Promo.Tone, NoteStyle: h.Promo.NoteStyle,
+		},
+		PrimaryCta: &institutionv1.SiteHeroCta{Label: h.PrimaryCTA.Label, Href: h.PrimaryCTA.Href, Icon: h.PrimaryCTA.Icon},
+		Layout: &institutionv1.SiteHeroLayout{
+			Align: h.Layout.Align, TitleGradient: h.Layout.TitleGradient,
+			HideBadge: h.Layout.HideBadge, HideSubtitle: h.Layout.HideSubtitle,
+			HideHighlights: h.Layout.HideHighlights, HighlightStyle: h.Layout.HighlightStyle,
+			HidePrimaryCta: h.Layout.HidePrimaryCTA,
+			TitleSize:      h.Layout.TitleSize, SubtitleSize: h.Layout.SubtitleSize,
+			FontStyle: h.Layout.FontStyle, CtaSize: h.Layout.CTASize,
+		},
+		FeatureLine: &institutionv1.SiteHeroLine{Enabled: h.FeatureLine.Enabled, Icon: h.FeatureLine.Icon, Text: h.FeatureLine.Text},
+		TrustLine:   &institutionv1.SiteHeroLine{Enabled: h.TrustLine.Enabled, Icon: h.TrustLine.Icon, Text: h.TrustLine.Text},
+		SecondaryCta: &institutionv1.SiteHeroSecondaryCta{
+			Hide: h.SecondaryCTA.Hide, Kind: h.SecondaryCTA.Kind, Label: h.SecondaryCTA.Label,
+			Href: h.SecondaryCTA.Href, Icon: h.SecondaryCTA.Icon, Style: h.SecondaryCTA.Style,
+		},
+		Media: &institutionv1.SiteHeroMediaConfig{
+			ControlsMode: h.Media.ControlsMode, LogoPosition: h.Media.LogoPosition,
+			HideCounter: h.Media.HideCounter, HideCenterPlay: h.Media.HideCenterPlay, DisableAutoplay: h.Media.DisableAutoplay,
+			Radius: h.Media.Radius,
+		},
+	}
+	for _, sl := range h.Slides {
+		out.Slides = append(out.Slides, &institutionv1.SiteHeroSlide{Kind: sl.Kind, Url: sl.URL, Alt: sl.Alt, PosterUrl: sl.PosterURL, Caption: sl.Caption})
+	}
+	return out
+}
+
+func fromSiteHero(h *institutionv1.SiteHero) *domain.SiteHero {
+	p, c, ly, fl, tl, sec, mc := h.GetPromo(), h.GetPrimaryCta(), h.GetLayout(), h.GetFeatureLine(), h.GetTrustLine(), h.GetSecondaryCta(), h.GetMedia()
+	out := &domain.SiteHero{
+		Promo: domain.SiteHeroPromo{
+			Enabled: p.GetEnabled(), Label: p.GetLabel(), OldValue: p.GetOldValue(), Value: p.GetValue(),
+			Note: p.GetNote(), Icon: p.GetIcon(), Tone: p.GetTone(), NoteStyle: p.GetNoteStyle(),
+		},
+		PrimaryCTA: domain.SiteHeroCTA{Label: c.GetLabel(), Href: c.GetHref(), Icon: c.GetIcon()},
+		Slides:     []domain.SiteHeroSlide{},
+		Layout: domain.SiteHeroLayout{
+			Align: ly.GetAlign(), TitleGradient: ly.GetTitleGradient(),
+			HideBadge: ly.GetHideBadge(), HideSubtitle: ly.GetHideSubtitle(),
+			HideHighlights: ly.GetHideHighlights(), HighlightStyle: ly.GetHighlightStyle(),
+			HidePrimaryCTA: ly.GetHidePrimaryCta(),
+			TitleSize:      ly.GetTitleSize(), SubtitleSize: ly.GetSubtitleSize(),
+			FontStyle: ly.GetFontStyle(), CTASize: ly.GetCtaSize(),
+		},
+		FeatureLine: domain.SiteHeroLine{Enabled: fl.GetEnabled(), Icon: fl.GetIcon(), Text: fl.GetText()},
+		TrustLine:   domain.SiteHeroLine{Enabled: tl.GetEnabled(), Icon: tl.GetIcon(), Text: tl.GetText()},
+		SecondaryCTA: domain.SiteHeroSecondaryCTA{
+			Hide: sec.GetHide(), Kind: sec.GetKind(), Label: sec.GetLabel(),
+			Href: sec.GetHref(), Icon: sec.GetIcon(), Style: sec.GetStyle(),
+		},
+		Media: domain.SiteHeroMediaConfig{
+			ControlsMode: mc.GetControlsMode(), LogoPosition: mc.GetLogoPosition(),
+			HideCounter: mc.GetHideCounter(), HideCenterPlay: mc.GetHideCenterPlay(), DisableAutoplay: mc.GetDisableAutoplay(),
+			Radius: mc.GetRadius(),
+		},
+	}
+	for _, sl := range h.GetSlides() {
+		out.Slides = append(out.Slides, domain.SiteHeroSlide{
+			Kind: sl.GetKind(), URL: sl.GetUrl(), Alt: sl.GetAlt(), PosterURL: sl.GetPosterUrl(), Caption: sl.GetCaption(),
+		})
 	}
 	return out
 }
@@ -49,6 +128,94 @@ func fromSiteSection(s *institutionv1.SiteSection) domain.SiteSection {
 	return out
 }
 
+func toSiteAnnouncementBar(b domain.SiteAnnouncementBar) *institutionv1.SiteAnnouncementBar {
+	out := &institutionv1.SiteAnnouncementBar{Enabled: b.Enabled, Items: make([]*institutionv1.SiteAnnouncementItem, 0, len(b.Items))}
+	for _, it := range b.Items {
+		slides := make([]*institutionv1.SiteAnnouncementSlide, 0, len(it.Slides))
+		for _, sl := range it.Slides {
+			slides = append(slides, &institutionv1.SiteAnnouncementSlide{
+				Source: sl.Source, Text: sl.Text, MobileText: sl.MobileText, CtaLabel: sl.CTALabel, CtaHref: sl.CTAHref,
+			})
+		}
+		out.Items = append(out.Items, &institutionv1.SiteAnnouncementItem{
+			Id: it.ID, Kind: it.Kind, Source: it.Source, Badge: it.Badge, Icon: it.Icon, Text: it.Text, MobileText: it.MobileText,
+			Cta:        &institutionv1.SiteAnnouncementCta{Label: it.CTA.Label, Href: it.CTA.Href, OpenInNewTab: it.CTA.OpenInNewTab, Style: it.CTA.Style},
+			CouponCode: it.CouponCode, ExpiredText: it.ExpiredText,
+			Progress:        &institutionv1.SiteAnnouncementProgress{Current: int32(it.Progress.Current), Target: int32(it.Progress.Target), Unit: it.Progress.Unit},
+			Slides:          slides,
+			Surface:         it.Surface,
+			SemanticTone:    it.SemanticTone,
+			BgColor:         it.BgColor,
+			TextColor:       it.TextColor,
+			Alignment:       it.Alignment,
+			ThemeMode:       it.ThemeMode,
+			Position:        it.Position,
+			ScrollBehavior:  it.ScrollBehavior,
+			Dismissible:     it.Dismissible,
+			DismissDuration: it.DismissDuration,
+			RotationSeconds: int32(it.RotationSeconds),
+			Status:          it.Status,
+			Priority:        int32(it.Priority),
+			StartAt:         it.StartAt,
+			EndAt:           it.EndAt,
+			Timezone:        it.Timezone,
+			IncludePaths:    it.IncludePaths,
+			ExcludePaths:    it.ExcludePaths,
+			Device:          it.Device,
+			Audience:        it.Audience,
+			UtmCampaign:     it.UtmCampaign,
+			AllowOnProtected: it.AllowOnProtected,
+		})
+	}
+	return out
+}
+
+func fromSiteAnnouncementBar(b *institutionv1.SiteAnnouncementBar) domain.SiteAnnouncementBar {
+	if b == nil {
+		return domain.SiteAnnouncementBar{Items: []domain.SiteAnnouncementItem{}}
+	}
+	out := domain.SiteAnnouncementBar{Enabled: b.GetEnabled(), Items: make([]domain.SiteAnnouncementItem, 0, len(b.GetItems()))}
+	for _, it := range b.GetItems() {
+		slides := make([]domain.SiteAnnouncementSlide, 0, len(it.GetSlides()))
+		for _, sl := range it.GetSlides() {
+			slides = append(slides, domain.SiteAnnouncementSlide{
+				Source: sl.GetSource(), Text: sl.GetText(), MobileText: sl.GetMobileText(), CTALabel: sl.GetCtaLabel(), CTAHref: sl.GetCtaHref(),
+			})
+		}
+		cta, prog := it.GetCta(), it.GetProgress()
+		out.Items = append(out.Items, domain.SiteAnnouncementItem{
+			ID: it.GetId(), Kind: it.GetKind(), Source: it.GetSource(), Badge: it.GetBadge(), Icon: it.GetIcon(), Text: it.GetText(), MobileText: it.GetMobileText(),
+			CTA:        domain.SiteAnnouncementCTA{Label: cta.GetLabel(), Href: cta.GetHref(), OpenInNewTab: cta.GetOpenInNewTab(), Style: cta.GetStyle()},
+			CouponCode: it.GetCouponCode(), ExpiredText: it.GetExpiredText(),
+			Progress:         domain.SiteAnnouncementProgress{Current: int(prog.GetCurrent()), Target: int(prog.GetTarget()), Unit: prog.GetUnit()},
+			Slides:           slides,
+			Surface:          it.GetSurface(),
+			SemanticTone:     it.GetSemanticTone(),
+			BgColor:          it.GetBgColor(),
+			TextColor:        it.GetTextColor(),
+			Alignment:        it.GetAlignment(),
+			ThemeMode:        it.GetThemeMode(),
+			Position:         it.GetPosition(),
+			ScrollBehavior:   it.GetScrollBehavior(),
+			Dismissible:      it.GetDismissible(),
+			DismissDuration:  it.GetDismissDuration(),
+			RotationSeconds:  int(it.GetRotationSeconds()),
+			Status:           it.GetStatus(),
+			Priority:         int(it.GetPriority()),
+			StartAt:          it.GetStartAt(),
+			EndAt:            it.GetEndAt(),
+			Timezone:         it.GetTimezone(),
+			IncludePaths:     it.GetIncludePaths(),
+			ExcludePaths:     it.GetExcludePaths(),
+			Device:           it.GetDevice(),
+			Audience:         it.GetAudience(),
+			UtmCampaign:      it.GetUtmCampaign(),
+			AllowOnProtected: it.GetAllowOnProtected(),
+		})
+	}
+	return out
+}
+
 func fromSite(s *institutionv1.Site) domain.InstitutionSite {
 	out := domain.InstitutionSite{
 		DisplayName: s.GetDisplayName(), Tagline: s.GetTagline(), Description: s.GetDescription(), LogoURL: s.GetLogoUrl(),
@@ -58,7 +225,7 @@ func fromSite(s *institutionv1.Site) domain.InstitutionSite {
 		MapsURL: s.GetMapsUrl(), HeroBadge: s.GetHeroBadge(), HeroTitle: s.GetHeroTitle(), HeroSubtitle: s.GetHeroSubtitle(),
 	}
 	for _, h := range s.GetHighlights() {
-		out.Highlights = append(out.Highlights, domain.SiteHighlight{Title: h.GetTitle(), Text: h.GetText()})
+		out.Highlights = append(out.Highlights, domain.SiteHighlight{Title: h.GetTitle(), Text: h.GetText(), Icon: h.GetIcon()})
 	}
 	// Left out: the stored sections stay as they are
 	if sec := s.GetSections(); sec != nil {
@@ -67,7 +234,17 @@ func fromSite(s *institutionv1.Site) domain.InstitutionSite {
 			FAQ: fromSiteSection(sec.GetFaq()), CTA: fromSiteSection(sec.GetCta())}
 	}
 	if d := s.GetDesign(); d != nil {
-		out.Design = &domain.SiteDesign{Style: d.GetStyle(), Order: d.GetOrder(), Variants: d.GetVariants()}
+		out.Design = &domain.SiteDesign{
+			Style:           d.GetStyle(),
+			Order:           d.GetOrder(),
+			Variants:        d.GetVariants(),
+			AnnouncementBar: fromSiteAnnouncementBar(d.GetAnnouncementBar()),
+			SectionRadius:   d.GetSectionRadius(),
+		}
+	}
+	// Left out (older panels): the stored split-cover content stays as it is
+	if h := s.GetHero(); h != nil {
+		out.Hero = fromSiteHero(h)
 	}
 	return out
 }

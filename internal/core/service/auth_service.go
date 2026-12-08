@@ -56,6 +56,8 @@ type AuthService struct {
 	// Verified against unknown emails so a missing account costs the same time as a wrong password
 	dummyHash string
 	now       func() time.Time
+	// Sign-in history for Configuración › Auditoría › Accesos; nil records nothing (seeds and tests)
+	access port.AccessRecorder
 }
 
 func NewAuthService(repo port.AuthRepository, hasher port.PasswordHasher, captcha port.CaptchaVerifier, secrets port.SecretBox, mailer port.Mailer, google port.GoogleOAuth, cfg AuthConfig, logger zerolog.Logger) (*AuthService, error) {
@@ -68,6 +70,31 @@ func NewAuthService(repo port.AuthRepository, hasher port.PasswordHasher, captch
 	}
 	cfg.SiteURL = strings.TrimSuffix(cfg.SiteURL, "/")
 	return &AuthService{repo: repo, hasher: hasher, captcha: captcha, secrets: secrets, mailer: mailer, google: google, cfg: cfg, logger: logger, dummyHash: dummy, now: time.Now}, nil
+}
+
+// SetAccessRecorder makes the service record sign-ins, failures, lockouts and sign-outs (the server sets it)
+func (s *AuthService) SetAccessRecorder(r port.AccessRecorder) { s.access = r }
+
+// recordAccess hands one access event to the audit log. It never changes the answer of the flow that calls it
+func (s *AuthService) recordAccess(ctx context.Context, e domain.AccessEvent, meta domain.RequestMeta) {
+	if s.access == nil || e.UserID == "" {
+		return
+	}
+	e.IP, e.UserAgent = meta.IP, meta.UserAgent
+	s.access.RecordAccess(ctx, e)
+}
+
+// signInSummaries name each way in for the audit log
+var signInSummaries = map[string]string{
+	domain.MFAPassword:     "Inició sesión con contraseña",
+	domain.MFAGoogle:       "Inició sesión con Google",
+	domain.MFATOTP:         "Inició sesión con verificación en dos pasos",
+	domain.MFARecoveryCode: "Inició sesión con un código de recuperación",
+}
+
+func (s *AuthService) recordFailure(ctx context.Context, userID, method, reason, summary string, meta domain.RequestMeta) {
+	s.recordAccess(ctx, domain.AccessEvent{UserID: userID, Action: domain.AuditSignInFailed, Entity: domain.AccessEntityAccount, EntityID: userID,
+		Summary: summary, Method: method, Reason: reason}, meta)
 }
 
 // --- Sign-in ---------------------------------------------------------------------------------------------------
@@ -121,6 +148,7 @@ func (s *AuthService) SignIn(ctx context.Context, in SignInInput, meta domain.Re
 	}
 	if user.PasswordHash == "" {
 		_, _ = s.hasher.Verify(in.Password, s.dummyHash)
+		s.recordFailure(ctx, user.ID, domain.MFAPassword, domain.AccessPasswordNotSet, "Intento fallido: la cuenta no tiene contraseña", meta)
 		return SignInResult{}, domain.ErrInvalidCredentials
 	}
 	ok, err := s.hasher.Verify(in.Password, user.PasswordHash)
@@ -128,13 +156,23 @@ func (s *AuthService) SignIn(ctx context.Context, in SignInInput, meta domain.Re
 		return SignInResult{}, err
 	}
 	if !ok {
-		if err := s.repo.RecordFailedSignIn(ctx, user.ID, maxFailedSignIns, lockoutDuration); err != nil {
+		streak, err := s.repo.RecordFailedSignIn(ctx, user.ID, maxFailedSignIns, lockoutDuration)
+		if err != nil {
 			return SignInResult{}, err
+		}
+		s.recordAccess(ctx, domain.AccessEvent{UserID: user.ID, Action: domain.AuditSignInFailed, Entity: domain.AccessEntityAccount, EntityID: user.ID,
+			Summary: fmt.Sprintf("Intento fallido: contraseña incorrecta (%d de %d)", min(streak.Attempts, maxFailedSignIns), maxFailedSignIns),
+			Method:  domain.MFAPassword, Reason: domain.AccessInvalidPassword, Attempts: streak.Attempts}, meta)
+		if streak.LockedNow {
+			s.recordAccess(ctx, domain.AccessEvent{UserID: user.ID, Action: domain.AuditLockout, Entity: domain.AccessEntityAccount, EntityID: user.ID,
+				Summary:  fmt.Sprintf("Cuenta bloqueada %d min tras %d intentos fallidos", int(lockoutDuration/time.Minute), maxFailedSignIns),
+				Attempts: streak.Attempts, LockedUntil: streak.LockedUntil}, meta)
 		}
 		return SignInResult{}, domain.ErrInvalidCredentials
 	}
 	// Only after the right password, so a suspended account is not revealed to someone guessing
 	if user.Status != domain.UserActive {
+		s.recordFailure(ctx, user.ID, domain.MFAPassword, domain.AccessAccountSuspended, "Intento fallido: cuenta suspendida", meta)
 		return SignInResult{}, domain.ErrInvalidCredentials
 	}
 	return s.afterFirstFactor(ctx, user, domain.MFAPassword, meta)
@@ -192,9 +230,18 @@ func (s *AuthService) VerifySignIn(ctx context.Context, challengeToken, code str
 	}
 	if attempts > maxCodeAttempts {
 		_, _ = s.repo.ConsumeChallenge(ctx, challenge.ID)
+		s.recordFailure(ctx, challenge.UserID, domain.MFATOTP, domain.AccessTooManyCodes, "Intento fallido: demasiados códigos incorrectos", meta)
 		return NewSessionResult{}, domain.ErrChallengeExpired
 	}
-	method, err := s.checkSecondFactor(ctx, challenge.UserID, strings.TrimSpace(code))
+	code = strings.TrimSpace(code)
+	method, err := s.checkSecondFactor(ctx, challenge.UserID, code)
+	if errors.Is(err, domain.ErrInvalidCode) {
+		tried := domain.MFARecoveryCode
+		if len(code) == totpDigits {
+			tried = domain.MFATOTP
+		}
+		s.recordFailure(ctx, challenge.UserID, tried, domain.AccessInvalidCode, "Intento fallido: código de verificación incorrecto", meta)
+	}
 	if err != nil {
 		return NewSessionResult{}, err
 	}
@@ -259,9 +306,16 @@ func (s *AuthService) startSession(ctx context.Context, userID, method string, m
 	}
 	token := randomToken()
 	expires := s.now().Add(s.cfg.SessionTTL)
-	if _, err := s.repo.CompleteSignIn(ctx, port.NewSession{UserID: userID, TokenHash: hashToken(token), ActiveUserRoleID: active, MFAMethod: method, IP: meta.IP, UserAgent: meta.UserAgent, ExpiresAt: expires}); err != nil {
+	sessionID, err := s.repo.CompleteSignIn(ctx, port.NewSession{UserID: userID, TokenHash: hashToken(token), ActiveUserRoleID: active, MFAMethod: method, IP: meta.IP, UserAgent: meta.UserAgent, ExpiresAt: expires})
+	if err != nil {
 		return NewSessionResult{}, err
 	}
+	summary, ok := signInSummaries[method]
+	if !ok {
+		summary = "Inició sesión"
+	}
+	s.recordAccess(ctx, domain.AccessEvent{UserID: userID, Action: domain.AuditSignIn, Entity: domain.AccessEntitySession, EntityID: sessionID,
+		Summary: summary, Method: method}, meta)
 	return NewSessionResult{Token: token, ExpiresAt: expires}, nil
 }
 
@@ -327,6 +381,7 @@ func (s *AuthService) GoogleCallback(ctx context.Context, code, codeVerifier str
 		return GoogleResult{}, err
 	}
 	if user.Status != domain.UserActive {
+		s.recordFailure(ctx, user.ID, domain.MFAGoogle, domain.AccessAccountSuspended, "Intento fallido: cuenta suspendida", meta)
 		return GoogleResult{}, domain.ErrGoogleFailed
 	}
 
@@ -558,7 +613,8 @@ func (s *AuthService) SetActiveRole(ctx context.Context, token, userRoleID strin
 	return s.repo.SetActiveRole(ctx, session.ID, userRoleID)
 }
 
-func (s *AuthService) SignOut(ctx context.Context, token string) error {
+// SignOut ends the session of token. An unknown or ended session is not an error and leaves no trace in the log
+func (s *AuthService) SignOut(ctx context.Context, token string, meta domain.RequestMeta) error {
 	session, err := s.authenticate(ctx, token)
 	if errors.Is(err, domain.ErrUnauthenticated) {
 		return nil
@@ -566,7 +622,12 @@ func (s *AuthService) SignOut(ctx context.Context, token string) error {
 	if err != nil {
 		return err
 	}
-	return s.repo.RevokeSession(ctx, session.ID)
+	if err := s.repo.RevokeSession(ctx, session.ID); err != nil {
+		return err
+	}
+	s.recordAccess(ctx, domain.AccessEvent{UserID: session.UserID, Action: domain.AuditSignOut, Entity: domain.AccessEntitySession, EntityID: session.ID,
+		Summary: "Cerró sesión"}, meta)
+	return nil
 }
 
 // --- Two-step verification (authenticator app) ---------------------------------------------------------------

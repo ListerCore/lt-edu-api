@@ -4575,7 +4575,7 @@
             "type": "object",
             "$ref": "#/definitions/v1SiteHighlight"
           },
-          "title": "Up to three"
+          "title": "Up to four (the full-screen cover shows the first three)"
         },
         "updated_by_name": {
           "type": "string",
@@ -4591,9 +4591,217 @@
         "design": {
           "$ref": "#/definitions/v1SiteDesign",
           "title": "Look of the site. Always set when read. Only the platform superadmin changes it, together with logo_url,\nprimary_color and accent_color: for anyone else the stored ones stay. Leaving it out on save keeps it"
+        },
+        "hero": {
+          "$ref": "#/definitions/v1SiteHero",
+          "title": "25–29 are taken by feat/site-vivid (hero_video and the social links): keep them free until it is merged\nOptional content of the split cover (design.variants.hero = split_showcase). Always set when read; dirección edits it\nlike the rest of the content. Empty parts fall back to the cover texts, the highlights, the cover image and the logo.\nLeaving it out on save keeps the stored one"
         }
       },
       "title": "Every empty field means \"keep the platform's own value\""
+    },
+    "v1SiteAnnouncementBar": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SiteAnnouncementItem"
+          },
+          "title": "Up to 8 configured campaigns; at most 1 renders at any moment"
+        }
+      }
+    },
+    "v1SiteAnnouncementCta": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "href": {
+          "type": "string"
+        },
+        "open_in_new_tab": {
+          "type": "boolean"
+        },
+        "style": {
+          "type": "string",
+          "title": "link | pill | outline"
+        }
+      }
+    },
+    "v1SiteAnnouncementItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "Block 1: Content & Data Binding"
+        },
+        "kind": {
+          "type": "string",
+          "title": "static | cta | countdown | coupon | carousel | marquee | progress | status | floating_bottom"
+        },
+        "source": {
+          "type": "string",
+          "title": "manual | institution.identity | academic.levels | academic.attention_modes | section.enrollment | section.hero_promo | contact.whatsapp | news.latest"
+        },
+        "badge": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string",
+          "title": "megaphone | sparkles | bell | clock | tag | info | check | alert | flame | calendar | graduation | shield"
+        },
+        "text": {
+          "type": "string"
+        },
+        "mobile_text": {
+          "type": "string"
+        },
+        "cta": {
+          "$ref": "#/definitions/v1SiteAnnouncementCta"
+        },
+        "coupon_code": {
+          "type": "string"
+        },
+        "expired_text": {
+          "type": "string"
+        },
+        "progress": {
+          "$ref": "#/definitions/v1SiteAnnouncementProgress"
+        },
+        "slides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SiteAnnouncementSlide"
+          }
+        },
+        "surface": {
+          "type": "string",
+          "title": "Block 2: Appearance & Contrast\nbrand | solid | gradient | semantic"
+        },
+        "semantic_tone": {
+          "type": "string",
+          "title": "info | success | warning | danger"
+        },
+        "bg_color": {
+          "type": "string"
+        },
+        "text_color": {
+          "type": "string"
+        },
+        "alignment": {
+          "type": "string",
+          "title": "center | split"
+        },
+        "theme_mode": {
+          "type": "string",
+          "title": "adaptive | high_contrast"
+        },
+        "position": {
+          "type": "string",
+          "title": "Block 3: Behavior & Position\nabove_header | below_header | bottom (forced to bottom when kind=floating_bottom)"
+        },
+        "scroll_behavior": {
+          "type": "string",
+          "title": "static | sticky"
+        },
+        "dismissible": {
+          "type": "boolean"
+        },
+        "dismiss_duration": {
+          "type": "string",
+          "title": "session | 24h | 7d | permanent"
+        },
+        "rotation_seconds": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "status": {
+          "type": "string",
+          "title": "Block 4: Scheduling & Segmentation\nactive | inactive | scheduled"
+        },
+        "priority": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "start_at": {
+          "type": "string"
+        },
+        "end_at": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "include_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exclude_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "device": {
+          "type": "string",
+          "title": "all | mobile | desktop"
+        },
+        "audience": {
+          "type": "string",
+          "title": "all | anonymous | authenticated"
+        },
+        "utm_campaign": {
+          "type": "string"
+        },
+        "allow_on_protected": {
+          "type": "boolean",
+          "title": "honored only when kind = status"
+        }
+      }
+    },
+    "v1SiteAnnouncementProgress": {
+      "type": "object",
+      "properties": {
+        "current": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "target": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "unit": {
+          "type": "string"
+        }
+      }
+    },
+    "v1SiteAnnouncementSlide": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "mobile_text": {
+          "type": "string"
+        },
+        "cta_label": {
+          "type": "string"
+        },
+        "cta_href": {
+          "type": "string"
+        }
+      }
     },
     "v1SiteDesign": {
       "type": "object",
@@ -4614,7 +4822,240 @@
           "additionalProperties": {
             "type": "string"
           },
-          "title": "Layout of each block: benefits mosaic | grid · modalities cards | list · structure timeline | cards ·\nenrollment timeline | cards · faq split | simple · cta gradient | simple. Missing: the first one"
+          "title": "Layout of each block: benefits mosaic | grid · modalities cards | list · structure timeline | cards ·\nenrollment timeline | cards · faq split | simple · cta gradient | simple · hero cover | split_showcase. Missing: the\nfirst one (the hero is the full-screen cover unless the platform picks the split one)"
+        },
+        "announcement_bar": {
+          "$ref": "#/definitions/v1SiteAnnouncementBar",
+          "title": "Web configuration engine — Module 1: prioritized announcement bars (stored in iam.institution_sites.design JSONB)"
+        },
+        "section_radius": {
+          "type": "string",
+          "title": "Section & card corner rounding: none | sm | md | lg | xl, or empty (follows style)"
+        }
+      }
+    },
+    "v1SiteHero": {
+      "type": "object",
+      "properties": {
+        "promo": {
+          "$ref": "#/definitions/v1SiteHeroPromo"
+        },
+        "primary_cta": {
+          "$ref": "#/definitions/v1SiteHeroCta"
+        },
+        "slides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SiteHeroSlide"
+          },
+          "title": "Up to three images or videos for the media panel; none shows the cover image (or the logo on the brand colors)"
+        },
+        "layout": {
+          "$ref": "#/definitions/v1SiteHeroLayout"
+        },
+        "feature_line": {
+          "$ref": "#/definitions/v1SiteHeroLine"
+        },
+        "trust_line": {
+          "$ref": "#/definitions/v1SiteHeroLine"
+        },
+        "secondary_cta": {
+          "$ref": "#/definitions/v1SiteHeroSecondaryCta"
+        },
+        "media": {
+          "$ref": "#/definitions/v1SiteHeroMediaConfig"
+        }
+      },
+      "title": "Optional blocks of the split cover; every part may stay empty"
+    },
+    "v1SiteHeroCta": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "title": "Up to 40 characters"
+        },
+        "href": {
+          "type": "string",
+          "title": "https://… address, an inner path (/contact) or an anchor of the home page (#matricula)"
+        },
+        "icon": {
+          "type": "string",
+          "title": "send | log-in | pen | calendar | phone | graduation | arrow-right | sparkles | message, or empty"
+        }
+      },
+      "title": "Main button; empty label and href take the defaults of the institution's kind"
+    },
+    "v1SiteHeroLayout": {
+      "type": "object",
+      "properties": {
+        "align": {
+          "type": "string",
+          "title": "left | center, or empty (left)"
+        },
+        "title_gradient": {
+          "type": "string",
+          "title": "asterisks | full, or empty (asterisks)"
+        },
+        "hide_badge": {
+          "type": "boolean"
+        },
+        "hide_subtitle": {
+          "type": "boolean"
+        },
+        "hide_highlights": {
+          "type": "boolean"
+        },
+        "highlight_style": {
+          "type": "string",
+          "title": "soft | solid, or empty (soft)"
+        },
+        "hide_primary_cta": {
+          "type": "boolean"
+        },
+        "title_size": {
+          "type": "string",
+          "title": "compact | default | large | display, or empty (default)"
+        },
+        "subtitle_size": {
+          "type": "string",
+          "title": "sm | md | lg, or empty (md)"
+        },
+        "font_style": {
+          "type": "string",
+          "title": "modern | editorial | geometric | humanist | tech, or empty (modern)"
+        },
+        "cta_size": {
+          "type": "string",
+          "title": "md | lg, or empty (md)"
+        }
+      }
+    },
+    "v1SiteHeroLine": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "v1SiteHeroMediaConfig": {
+      "type": "object",
+      "properties": {
+        "controls_mode": {
+          "type": "string",
+          "title": "dock | overlay | minimal, or empty (dock)"
+        },
+        "logo_position": {
+          "type": "string",
+          "title": "top_right | top_left | none, or empty (top_right)"
+        },
+        "hide_counter": {
+          "type": "boolean"
+        },
+        "hide_center_play": {
+          "type": "boolean"
+        },
+        "disable_autoplay": {
+          "type": "boolean"
+        },
+        "radius": {
+          "type": "string",
+          "title": "none | sm | md | lg | xl, or empty (md)"
+        }
+      }
+    },
+    "v1SiteHeroPromo": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string",
+          "title": "Up to 40 characters, e.g. PROMOCIÓN MATRÍCULA"
+        },
+        "old_value": {
+          "type": "string",
+          "title": "Previous price or text, shown struck through; up to 30"
+        },
+        "value": {
+          "type": "string",
+          "title": "Main value, required when enabled; up to 30"
+        },
+        "note": {
+          "type": "string",
+          "title": "Urgency note, e.g. Reserva hoy; up to 60"
+        },
+        "icon": {
+          "type": "string",
+          "title": "tag | flame | sparkles | award | percent | clock, or empty"
+        },
+        "tone": {
+          "type": "string",
+          "title": "warm | brand | accent, or empty"
+        },
+        "note_style": {
+          "type": "string",
+          "title": "pill | text, or empty"
+        }
+      },
+      "title": "Promotional band under the subtitle; hidden while disabled or without a value"
+    },
+    "v1SiteHeroSecondaryCta": {
+      "type": "object",
+      "properties": {
+        "hide": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string",
+          "title": "whatsapp | custom, or empty (whatsapp)"
+        },
+        "label": {
+          "type": "string"
+        },
+        "href": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "style": {
+          "type": "string",
+          "title": "whatsapp | outline | soft, or empty (whatsapp)"
+        }
+      }
+    },
+    "v1SiteHeroSlide": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "title": "image | video | youtube"
+        },
+        "url": {
+          "type": "string",
+          "title": "https address of the file (or YouTube watch/share/embed URL when kind=youtube)"
+        },
+        "alt": {
+          "type": "string",
+          "title": "Description of the image (required for images); up to 120 characters"
+        },
+        "poster_url": {
+          "type": "string",
+          "title": "Optional https image shown before a video plays"
+        },
+        "caption": {
+          "type": "string",
+          "title": "Optional visible caption/title overlay; up to 80 characters"
         }
       }
     },
@@ -4626,6 +5067,10 @@
         },
         "text": {
           "type": "string"
+        },
+        "icon": {
+          "type": "string",
+          "title": "Optional icon of the split cover's card, one of the benefit icons (award | clock | … | calendar)"
         }
       }
     },
