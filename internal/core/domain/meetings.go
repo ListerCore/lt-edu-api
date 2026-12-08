@@ -58,7 +58,9 @@ func (t LiveTarget) CanJoinAt(now time.Time) bool {
 	return !now.Before(t.StartsAt.Add(-JoinEarly)) && !now.After(t.Ends().Add(JoinLate))
 }
 
-// LiveJoin is one person who entered a call
+// LiveJoin is one person who entered a call. FirstAt, LastAt and Joins count the clicks on "Unirse" (the platform
+// handing out the token or the external link); the Verified fields come from LiveKit's signed webhooks: the time the
+// person really spent in the room
 type LiveJoin struct {
 	UserID      string
 	StudentID   string
@@ -66,7 +68,83 @@ type LiveJoin struct {
 	FirstAt     time.Time
 	LastAt      time.Time
 	Joins       int
+
+	// Kind: AttendanceVerified when LiveKit confirmed at least one connection, AttendanceLinkClick otherwise
+	Kind string
+	// VerifiedSeconds is the time in the room, overlapping connections counted once (open ones up to now)
+	VerifiedSeconds int
+	// Connections are the LiveKit connections of the person (reconnections included)
+	Connections     int
+	VerifiedFirstAt *time.Time
+	VerifiedLastAt  *time.Time
+	// InRoom: a connection is open right now · ExitEstimated: a connection never reported its exit and its time is
+	// counted only up to the planned end plus JoinLate
+	InRoom        bool
+	ExitEstimated bool
 }
+
+// Attendance kinds of a live join
+const (
+	// AttendanceVerified is time in the room confirmed by LiveKit (signed webhooks)
+	AttendanceVerified = "verified_livekit"
+	// AttendanceLinkClick is only the click on "Unirse": Google Meet, or a platform call with no confirmed connection
+	AttendanceLinkClick = "link_click"
+)
+
+// LiveKit webhook events the platform reads
+const (
+	LiveKitParticipantJoined  = "participant_joined"
+	LiveKitParticipantLeft    = "participant_left"
+	LiveKitParticipantAborted = "participant_connection_aborted"
+	LiveKitRoomFinished       = "room_finished"
+)
+
+// LiveSessionMaxStay caps one LiveKit connection (the longest a platform token lives)
+const LiveSessionMaxStay = 6 * time.Hour
+
+// Why a LiveKit connection ended
+const (
+	SessionEndLeft         = "left"
+	SessionEndAborted      = "aborted"
+	SessionEndRoomFinished = "room_finished"
+	SessionEndCapped       = "capped"
+)
+
+// LiveKitEvent is a verified LiveKit webhook, reduced to what the platform keeps. Room and participant come from
+// LiveKit, which only lets people into the room their platform token names
+type LiveKitEvent struct {
+	ID        string
+	Event     string
+	CreatedAt time.Time
+	RoomName  string
+	RoomSID   string
+	// Participant (participant events only)
+	ParticipantSID string
+	Identity       string
+	JoinedAt       time.Time
+}
+
+// LiveRoomEvent is a LiveKit event already tied to a session: the source and id come from the room name the API
+// gave the token, the user from the identity
+type LiveRoomEvent struct {
+	EventID        string
+	Event          string
+	At             time.Time
+	Source         string
+	SourceID       string
+	RoomName       string
+	RoomSID        string
+	UserID         string
+	ParticipantSID string
+	JoinedAt       time.Time
+}
+
+// Results of handling a LiveKit webhook
+const (
+	WebhookApplied   = "ok"
+	WebhookDuplicate = "duplicate"
+	WebhookIgnored   = "ignored"
+)
 
 // PsychAppointment is a scheduled psychology session with the student of a case
 type PsychAppointment struct {
@@ -91,4 +169,8 @@ var (
 	ErrLiveCancelled     = newError(KindLocked, "live_cancelled", "Esta sesión fue cancelada.")
 	ErrLiveNotVirtual    = newError(KindLocked, "live_not_virtual", "Esta sesión no es virtual.")
 	ErrLiveNoLink        = newError(KindLocked, "live_no_link", "El anfitrión aún no agregó el enlace de la videollamada.")
+	// ErrLiveKitSignature: the webhook does not carry a valid LiveKit signature for this body
+	ErrLiveKitSignature = newError(KindUnauthenticated, "invalid_signature", "Firma de webhook no válida.")
+	// ErrLiveKitPayload: signed, but the body is not a LiveKit event
+	ErrLiveKitPayload = newError(KindInvalid, "invalid_body", "El cuerpo del webhook no es válido.")
 )

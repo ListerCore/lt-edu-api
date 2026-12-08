@@ -132,7 +132,69 @@ func (s *MeetingService) Attendance(ctx context.Context, token, slug, source, id
 	if !t.IsHost {
 		return nil, domain.ErrLiveForbidden
 	}
-	return s.repo.Joins(ctx, t.InstitutionID, t.Source, t.ID)
+	return s.attendanceOf(ctx, t)
+}
+
+// attendanceOf reads the joins of a session the person hosts and tells verified time from clicks
+func (s *MeetingService) attendanceOf(ctx context.Context, t domain.LiveTarget) ([]domain.LiveJoin, error) {
+	list, err := s.repo.Joins(ctx, t.InstitutionID, t.Source, t.ID, s.now(), t.Ends().Add(domain.JoinLate), domain.JoinLate)
+	if err != nil {
+		return nil, err
+	}
+	for i := range list {
+		list[i].Kind = domain.AttendanceLinkClick
+		if list[i].Connections > 0 {
+			list[i].Kind = domain.AttendanceVerified
+		}
+	}
+	return list, nil
+}
+
+// liveWebhookFutureSkew: an event stamped further ahead than this is taken as received now
+const liveWebhookFutureSkew = 5 * time.Minute
+
+// HandleLiveKitWebhook verifies and stores one LiveKit webhook (raw body and its Authorization header). It answers
+// domain.ErrLiveNotConfigured without LiveKit, domain.ErrLiveKitSignature for a bad signature and
+// domain.ErrLiveKitPayload for an unreadable body; otherwise WebhookApplied, WebhookDuplicate or WebhookIgnored.
+// Events that are not about a platform room (another room name, an identity that is not a user, events the
+// platform does not read) are ignored, so LiveKit does not retry them
+func (s *MeetingService) HandleLiveKitWebhook(ctx context.Context, authHeader string, body []byte) (string, error) {
+	if !s.livekit.Available() {
+		return "", domain.ErrLiveNotConfigured
+	}
+	now := s.now()
+	if err := VerifyLiveKitWebhook(s.livekit, authHeader, body, now); err != nil {
+		return "", err
+	}
+	ev, err := ParseLiveKitEvent(body)
+	if err != nil {
+		return "", domain.ErrLiveKitPayload
+	}
+	switch ev.Event {
+	case domain.LiveKitParticipantJoined, domain.LiveKitParticipantLeft, domain.LiveKitParticipantAborted, domain.LiveKitRoomFinished:
+	default:
+		return domain.WebhookIgnored, nil
+	}
+	source, sourceID, ok := ParseRoomName(ev.RoomName)
+	if !ok {
+		return domain.WebhookIgnored, nil
+	}
+	at := ev.CreatedAt
+	if at.IsZero() || at.After(now.Add(liveWebhookFutureSkew)) {
+		at = now
+	}
+	re := domain.LiveRoomEvent{EventID: ev.ID, Event: ev.Event, At: at, Source: source, SourceID: sourceID, RoomName: ev.RoomName, RoomSID: ev.RoomSID}
+	if ev.Event != domain.LiveKitRoomFinished {
+		if ev.ParticipantSID == "" || !isUUID(ev.Identity) {
+			return domain.WebhookIgnored, nil
+		}
+		re.UserID, re.ParticipantSID = strings.ToLower(ev.Identity), ev.ParticipantSID
+		re.JoinedAt = ev.JoinedAt
+		if re.JoinedAt.IsZero() || re.JoinedAt.After(now.Add(liveWebhookFutureSkew)) {
+			re.JoinedAt = at
+		}
+	}
+	return s.repo.ApplyLiveKitEvent(ctx, re)
 }
 
 // Agenda is every live session of the person between from and to (at most 62 days), soonest first: their live

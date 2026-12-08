@@ -25,6 +25,8 @@ type AuditService struct {
 	repo   port.AuditRepository
 	auth   *AuthService
 	logger zerolog.Logger
+	// Tests write access events inline to check them deterministically
+	syncAccess bool
 }
 
 func NewAuditService(repo port.AuditRepository, auth *AuthService, logger zerolog.Logger) *AuditService {
@@ -56,6 +58,35 @@ func (s *AuditService) Record(ctx context.Context, sc institutionScope, e AuditE
 	if err != nil {
 		s.logger.Error().Err(err).Str("module", e.Module).Str("entity", e.Entity).Msg("audit event not recorded")
 	}
+}
+
+// accessWriteTimeout bounds the background write of one access event
+const accessWriteTimeout = 5 * time.Second
+
+// RecordAccess stores a sign-in, failed attempt, lockout or sign-out (port.AccessRecorder). It runs in the
+// background: the answer to the browser never waits for it, never depends on it and never fails because of it, and
+// the time it takes cannot tell whether an account exists. Errors and panics are only logged, without IP or agent
+func (s *AuditService) RecordAccess(ctx context.Context, e domain.AccessEvent) {
+	if s == nil || e.UserID == "" {
+		return
+	}
+	write := func() {
+		defer func() {
+			if r := recover(); r != nil {
+				s.logger.Error().Interface("panic", r).Str("action", e.Action).Str("user_id", e.UserID).Msg("access event not recorded")
+			}
+		}()
+		c, cancel := context.WithTimeout(context.WithoutCancel(ctx), accessWriteTimeout)
+		defer cancel()
+		if err := s.repo.RecordAccess(c, e); err != nil {
+			s.logger.Error().Err(err).Str("action", e.Action).Str("user_id", e.UserID).Msg("access event not recorded")
+		}
+	}
+	if s.syncAccess {
+		write()
+		return
+	}
+	go write()
 }
 
 // AuditPage is one page of the log and the cursor of the next one (empty when there is none)

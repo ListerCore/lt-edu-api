@@ -355,3 +355,219 @@ func TestClassroomForumSQL(t *testing.T) {
 		t.Fatal("forum not closed")
 	}
 }
+
+// TestCopyRoomCopiesAssessmentsAndForums: copying a room into another period's brings its quizzes, tasks and forums
+// with their settings and questions, so they open and can be edited, and never the students' work
+func TestCopyRoomCopiesAssessmentsAndForums(t *testing.T) {
+	f := newClassroomFixture(t)
+	ctx := context.Background()
+	r := f.repo
+	pool := r.c.pool
+	if _, err := r.EnsureRooms(ctx, f.inst, f.period); err != nil {
+		t.Fatal(err)
+	}
+	rooms, _ := r.Rooms(ctx, f.inst, domain.RoomFilter{PeriodID: f.period})
+	from := rooms[0]
+	q := func(dest any, sql string, args ...any) {
+		t.Helper()
+		if err := pool.QueryRow(ctx, sql, args...).Scan(dest); err != nil {
+			t.Fatalf("%s: %v", sql, err)
+		}
+	}
+	var comp, nextPeriod, to, otherSubject, otherRoom string
+	q(&comp, `INSERT INTO academic.competencies (curriculum_id, subject_id, kind, name, position)
+		SELECT curriculum_id, id, 'competency', 'Resuelve problemas de cantidad', 0 FROM academic.subjects WHERE id = $1 RETURNING id`, f.subject)
+	q(&nextPeriod, `INSERT INTO academic.periods (institution_id, kind, name, starts_on, ends_on, term_scheme, status)
+		VALUES ($1, 'promotional', 'PP 2027', '2027-03-15', '2027-12-10', 'bimester', 'planning') RETURNING id`, f.inst)
+	q(&to, `INSERT INTO classroom.rooms (institution_id, period_id, subject_id, grade_id) VALUES ($1, $2, $3, $4) RETURNING id`, f.inst, nextPeriod, f.subject, f.grade)
+	q(&otherSubject, `INSERT INTO academic.subjects (curriculum_id, kind, code, name, position)
+		SELECT curriculum_id, 'area', 'comunicacion', 'Comunicación', 1 FROM academic.subjects WHERE id = $1 RETURNING id`, f.subject)
+	q(&otherRoom, `INSERT INTO classroom.rooms (institution_id, period_id, subject_id, grade_id) VALUES ($1, $2, $3, $4) RETURNING id`, f.inst, nextPeriod, otherSubject, f.grade)
+
+	// Source: a unit with a reading, a quiz with the four kinds of question, a task and a closed forum
+	unit, _ := r.SaveUnit(ctx, f.inst, domain.Unit{RoomID: from.ID, Title: "Unidad 1", Published: true})
+	add := func(kind, title string) domain.Item {
+		t.Helper()
+		it, err := r.SaveItem(ctx, f.inst, "", domain.Item{UnitID: unit.ID, Kind: kind, Title: title, Body: "Consigna de " + title, Published: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return it
+	}
+	add("reading", "Lectura")
+	quiz, task, forum := add("quiz", "Cuestionario"), add("task", "Tarea"), add("forum", "Foro")
+	for _, id := range []string{quiz.ID, task.ID} {
+		if err := r.EnsureAssessment(ctx, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := r.EnsureForum(ctx, forum.ID); err != nil {
+		t.Fatal(err)
+	}
+	opens, closes := time.Date(2026, 5, 4, 8, 0, 0, 0, time.UTC), time.Date(2026, 5, 11, 23, 0, 0, 0, time.UTC)
+	questions := []domain.QuizQuestion{
+		{Kind: "single", Prompt: "¿1/2 de 10?", Options: []string{"5", "2"}, Correct: []int{0}, Points: 2},
+		{Kind: "multiple", Prompt: "¿Cuáles son pares?", Options: []string{"2", "3", "4"}, Correct: []int{0, 2}, Points: 3},
+		{Kind: "short", Prompt: "Escribe 0,5 como fracción", Accepted: []string{"1/2", "un medio"}, Points: 1},
+		{Kind: "open", Prompt: "Explica tu procedimiento", Points: 4},
+	}
+	src, err := r.SaveAssessment(ctx, f.inst, domain.Assessment{ItemID: quiz.ID, OpensAt: &opens, ClosesAt: &closes, MaxAttempts: 3, CompetencyIDs: []string{comp}}, questions)
+	if err != nil || len(src.Questions) != 4 || src.ShowAnswers {
+		t.Fatalf("source quiz: %+v %v", src, err)
+	}
+	if _, err := r.SaveAssessment(ctx, f.inst, domain.Assessment{ItemID: task.ID, OpensAt: &opens, ClosesAt: &closes, MaxAttempts: 2, CompetencyIDs: []string{comp}, ShowAnswers: true}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.SaveForum(ctx, f.inst, domain.Forum{ItemID: forum.ID, Kind: "questions", Closed: true, ClosedByName: "Docente"}); err != nil {
+		t.Fatal(err)
+	}
+	// Students' work of the source period: an attempt handed in and graded, an extension, a view, a post and a read
+	sub, err := r.CreateAttempt(ctx, quiz.ID, f.virtualStudent, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `UPDATE classroom.submissions SET status = 'graded', submitted_at = now(), graded_at = now(), levels = jsonb_build_object($2::text, 'A'), feedback = 'Bien'
+		WHERE id = $1`, sub.ID, comp); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.SetExtension(ctx, task.ID, f.virtualStudent, &closes, "Trabaja", "Tutor"); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.RecordView(ctx, quiz.ID, f.virtualStudent, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.CreatePost(ctx, domain.ForumPost{ItemID: forum.ID, AuthorStudentID: f.virtualStudent, AuthorName: "Ana", AuthorRole: "student", Body: "Mi duda"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `INSERT INTO classroom.forum_reads (item_id, user_id) SELECT $1, id FROM iam.users LIMIT 1`, forum.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	// The copy
+	n, err := r.CopyUnits(ctx, f.inst, from.ID, to)
+	if err != nil || n != 1 {
+		t.Fatalf("copy: %d %v", n, err)
+	}
+	copiedID := func(room, kind string) string {
+		t.Helper()
+		var id string
+		var published bool
+		if err := pool.QueryRow(ctx, `SELECT id, published FROM classroom.items WHERE room_id = $1 AND kind = $2`, room, kind).Scan(&id, &published); err != nil {
+			t.Fatalf("copied %s: %v", kind, err)
+		}
+		if published {
+			t.Fatalf("copied %s is published", kind)
+		}
+		return id
+	}
+	cQuiz, cTask, cForum := copiedID(to, "quiz"), copiedID(to, "task"), copiedID(to, "forum")
+
+	// The quiz opens with its questions and settings; the dates of the previous period are cleared
+	a, err := r.Assessment(ctx, f.inst, cQuiz)
+	if err != nil {
+		t.Fatalf("copied quiz does not open: %v", err)
+	}
+	if a.OpensAt != nil || a.ClosesAt != nil || a.MaxAttempts != 3 || a.ShowAnswers || len(a.CompetencyIDs) != 1 || a.CompetencyIDs[0] != comp || a.Instructions != "Consigna de Cuestionario" {
+		t.Fatalf("copied quiz settings: %+v", a)
+	}
+	if len(a.Questions) != 4 {
+		t.Fatalf("copied questions: %+v", a.Questions)
+	}
+	for i, cq := range a.Questions {
+		sq := src.Questions[i]
+		if cq.ID == sq.ID || cq.Position != sq.Position || cq.Kind != sq.Kind || cq.Prompt != sq.Prompt || cq.Points != sq.Points ||
+			len(cq.Options) != len(sq.Options) || len(cq.Correct) != len(sq.Correct) || len(cq.Accepted) != len(sq.Accepted) {
+			t.Fatalf("question %d: %+v vs %+v", i, cq, sq)
+		}
+		for j := range sq.Correct {
+			if cq.Correct[j] != sq.Correct[j] {
+				t.Fatalf("question %d correct: %v vs %v", i, cq.Correct, sq.Correct)
+			}
+		}
+		for j := range sq.Accepted {
+			if cq.Accepted[j] != sq.Accepted[j] {
+				t.Fatalf("question %d accepted: %v vs %v", i, cq.Accepted, sq.Accepted)
+			}
+		}
+	}
+	// ... and can be edited
+	edited, err := r.SaveAssessment(ctx, f.inst, domain.Assessment{ItemID: cQuiz, MaxAttempts: 2, CompetencyIDs: []string{comp}, ShowAnswers: true}, questions[:2])
+	if err != nil || edited.MaxAttempts != 2 || len(edited.Questions) != 2 {
+		t.Fatalf("edit copied quiz: %+v %v", edited, err)
+	}
+	// The task too
+	ta, err := r.Assessment(ctx, f.inst, cTask)
+	if err != nil || ta.MaxAttempts != 2 || !ta.ShowAnswers || ta.OpensAt != nil || len(ta.Questions) != 0 {
+		t.Fatalf("copied task: %+v %v", ta, err)
+	}
+	if _, err := r.SaveAssessment(ctx, f.inst, domain.Assessment{ItemID: cTask, MaxAttempts: 1, CompetencyIDs: []string{comp}}, nil); err != nil {
+		t.Fatalf("edit copied task: %v", err)
+	}
+	// The forum keeps its kind and opens again
+	fo, err := r.Forum(ctx, f.inst, cForum)
+	if err != nil || fo.Kind != "questions" || fo.Closed || fo.ClosedByName != "" || fo.Prompt != "Consigna de Foro" {
+		t.Fatalf("copied forum: %+v %v", fo, err)
+	}
+	if err := r.SaveForum(ctx, f.inst, domain.Forum{ItemID: cForum, Kind: "debate"}); err != nil {
+		t.Fatalf("edit copied forum: %v", err)
+	}
+
+	// No students' work went along
+	var leaked int
+	q(&leaked, `SELECT (SELECT count(*) FROM classroom.submissions s JOIN classroom.items i ON i.id = s.item_id WHERE i.room_id = $1)
+		+ (SELECT count(*) FROM classroom.extensions e JOIN classroom.items i ON i.id = e.item_id WHERE i.room_id = $1)
+		+ (SELECT count(*) FROM classroom.posts p JOIN classroom.items i ON i.id = p.item_id WHERE i.room_id = $1)
+		+ (SELECT count(*) FROM classroom.forum_reads fr JOIN classroom.items i ON i.id = fr.item_id WHERE i.room_id = $1)
+		+ (SELECT count(*) FROM classroom.item_views v JOIN classroom.items i ON i.id = v.item_id WHERE i.room_id = $1)`, to)
+	if leaked != 0 {
+		t.Fatalf("students' work copied: %d rows", leaked)
+	}
+	// The source stays as it was
+	if s, err := r.Assessment(ctx, f.inst, quiz.ID); err != nil || len(s.Questions) != 4 || s.OpensAt == nil || s.MaxAttempts != 3 {
+		t.Fatalf("source quiz changed: %+v %v", s, err)
+	}
+	if subs, _ := r.HandedIn(ctx, quiz.ID); subs != 1 {
+		t.Fatalf("source submissions: %d", subs)
+	}
+	if fs, err := r.Forum(ctx, f.inst, forum.ID); err != nil || !fs.Closed {
+		t.Fatalf("source forum changed: %+v %v", fs, err)
+	}
+
+	// Into a room of another area the competencies are dropped, so the quiz can still be saved there
+	if _, err := r.CopyUnits(ctx, f.inst, from.ID, otherRoom); err != nil {
+		t.Fatal(err)
+	}
+	oa, err := r.Assessment(ctx, f.inst, copiedID(otherRoom, "quiz"))
+	if err != nil || len(oa.CompetencyIDs) != 0 || len(oa.Questions) != 4 {
+		t.Fatalf("copy to another area: %+v %v", oa, err)
+	}
+	if _, err := r.SaveAssessment(ctx, f.inst, domain.Assessment{ItemID: oa.ItemID, MaxAttempts: 1, CompetencyIDs: []string{}}, nil); err != nil {
+		t.Fatalf("edit quiz copied to another area: %v", err)
+	}
+
+	// A source broken by a copy made before the fix (no settings row) gives a copy with the defaults
+	var brokenRoom, thirdRoom string
+	q(&brokenRoom, `INSERT INTO classroom.rooms (institution_id, period_id, subject_id, grade_id)
+		SELECT $1, id, $2, $3 FROM academic.periods WHERE id = $4 RETURNING id`, f.inst, f.subject, nil, nextPeriod)
+	bu, _ := r.SaveUnit(ctx, f.inst, domain.Unit{RoomID: brokenRoom, Title: "Unidad rota"})
+	broken, err := r.SaveItem(ctx, f.inst, "", domain.Item{UnitID: bu.ID, Kind: "quiz", Title: "Copiado sin configuración"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Assessment(ctx, f.inst, broken.ID); !errors.Is(err, domain.ErrNotFound) {
+		t.Fatalf("broken source should not open: %v", err)
+	}
+	q(&thirdRoom, `INSERT INTO classroom.rooms (institution_id, period_id, subject_id, grade_id) VALUES ($1, $2, $3, NULL) RETURNING id`, f.inst, f.period, f.subject)
+	if _, err := r.CopyUnits(ctx, f.inst, brokenRoom, thirdRoom); err != nil {
+		t.Fatal(err)
+	}
+	healed, err := r.Assessment(ctx, f.inst, copiedID(thirdRoom, "quiz"))
+	if err != nil || healed.MaxAttempts != 1 || !healed.ShowAnswers || len(healed.Questions) != 0 {
+		t.Fatalf("copy of a broken source: %+v %v", healed, err)
+	}
+
+	// Copying into a room with material is still refused
+	if _, err := r.CopyUnits(ctx, f.inst, from.ID, to); !errors.Is(err, domain.ErrRoomHasMaterial) {
+		t.Fatalf("copy into a room with material: %v", err)
+	}
+}

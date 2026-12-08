@@ -244,7 +244,7 @@ func (h *AuthHandler) SetActiveRole(c fiber.Ctx) error {
 }
 
 func (h *AuthHandler) SignOut(c fiber.Ctx) error {
-	if err := h.auth.SignOut(c.Context(), bearer(c)); err != nil {
+	if err := h.auth.SignOut(c.Context(), bearer(c), meta(c)); err != nil {
 		return fail(c, h.logger, err)
 	}
 	return c.SendStatus(fiber.StatusNoContent)

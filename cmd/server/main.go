@@ -105,6 +105,8 @@ func main() {
 	attachmentHandler := handler.NewAttachmentHandler(attachmentService, logger)
 	academicService := service.NewAcademicService(postgres.NewAcademicRepository(dbClient), authService, liveService, logger)
 	auditService := service.NewAuditService(postgres.NewAuditRepository(dbClient), authService, logger)
+	// Sign-in history (Configuración › Auditoría › Accesos)
+	authService.SetAccessRecorder(auditService)
 	academicService.SetAudit(auditService)
 	curriculumRepo := postgres.NewCurriculumRepository(dbClient)
 	curriculumService := service.NewCurriculumService(curriculumRepo, academicService)
@@ -183,6 +185,7 @@ func main() {
 		Sites:            handler.NewSiteHandler(institutionService, logger),
 		Live:             liveHandler,
 		Attention:        handler.NewAttentionHandler(attentionService, logger),
+		LiveKit:          handler.NewLiveKitWebhookHandler(meetingsService, logger),
 		WebSocketOrigins: cfg.WSOrigins,
 		Development:      !production,
 		REST:             restGateway,

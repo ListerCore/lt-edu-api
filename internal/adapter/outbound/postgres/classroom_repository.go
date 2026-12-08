@@ -350,32 +350,64 @@ func (r *ClassroomRepository) CopyUnits(ctx context.Context, institutionID, from
 		if has {
 			return domain.ErrRoomHasMaterial
 		}
-		// Units keep their order and title; opening dates and publication are set again for the new period
-		rows, err := tx.Query(ctx, `INSERT INTO classroom.units (room_id, position, title, summary)
-			SELECT $2, position, title, summary FROM classroom.units WHERE room_id = $1 ORDER BY position
-			RETURNING id, position`, fromRoomID, toRoomID)
+		// The competencies a copied quiz or task keeps must be of the target room's area (SaveAssessment refuses others)
+		var toSubject string
+		if err := tx.QueryRow(ctx, `SELECT subject_id FROM classroom.rooms WHERE id = $1`, toRoomID).Scan(&toSubject); err != nil {
+			return err
+		}
+		// Units keep their order and title; opening dates and publication are set again for the new period.
+		// Copied one by one, so each item lands in the copy of its own unit (positions are not unique)
+		type unitRow struct {
+			id, title, summary string
+			position           int16
+		}
+		rows, err := tx.Query(ctx, `SELECT id, position, title, summary FROM classroom.units WHERE room_id = $1 ORDER BY position, id`, fromRoomID)
 		if err != nil {
 			return err
 		}
-		newByPos := map[int16]string{}
-		for rows.Next() {
+		units, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (unitRow, error) {
+			var u unitRow
+			err := row.Scan(&u.id, &u.position, &u.title, &u.summary)
+			return u, err
+		})
+		if err != nil {
+			return err
+		}
+		newUnit := make(map[string]string, len(units))
+		for _, u := range units {
 			var id string
-			var pos int16
-			if err := rows.Scan(&id, &pos); err != nil {
-				rows.Close()
+			if err := tx.QueryRow(ctx, `INSERT INTO classroom.units (room_id, position, title, summary) VALUES ($1, $2, $3, $4) RETURNING id`,
+				toRoomID, u.position, u.title, u.summary).Scan(&id); err != nil {
 				return err
 			}
-			newByPos[pos] = id
-			copied++
+			newUnit[u.id] = id
 		}
-		rows.Close()
+		copied = len(units)
+
 		// Items keep their content and library link (live sessions keep their link; dates are edited later)
-		for pos, id := range newByPos {
-			if _, err := tx.Exec(ctx, `INSERT INTO classroom.items (room_id, unit_id, position, kind, title, body, url, complementary, starts_at,
+		type itemRow struct{ id, unitID, kind string }
+		rows, err = tx.Query(ctx, `SELECT i.id, i.unit_id, i.kind FROM classroom.items i JOIN classroom.units u ON u.id = i.unit_id
+			WHERE u.room_id = $1 ORDER BY u.position, u.id, i.position, i.id`, fromRoomID)
+		if err != nil {
+			return err
+		}
+		items, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (itemRow, error) {
+			var it itemRow
+			err := row.Scan(&it.id, &it.unitID, &it.kind)
+			return it, err
+		})
+		if err != nil {
+			return err
+		}
+		for _, it := range items {
+			var id string
+			if err := tx.QueryRow(ctx, `INSERT INTO classroom.items (room_id, unit_id, position, kind, title, body, url, complementary, starts_at,
 				duration_minutes, recording_url, library_item_id, published, created_by, provider)
 				SELECT $2, $3, i.position, i.kind, i.title, i.body, i.url, i.complementary, i.starts_at, i.duration_minutes, '', i.library_item_id, false, i.created_by, i.provider
-				FROM classroom.items i JOIN classroom.units u ON u.id = i.unit_id WHERE u.room_id = $1 AND u.position = $4`,
-				fromRoomID, toRoomID, id, pos); err != nil {
+				FROM classroom.items i WHERE i.id = $1 RETURNING id`, it.id, toRoomID, newUnit[it.unitID]).Scan(&id); err != nil {
+				return err
+			}
+			if err := copyItemSettings(ctx, tx, it.kind, it.id, id, toSubject); err != nil {
 				return err
 			}
 		}
@@ -385,6 +417,38 @@ func (r *ClassroomRepository) CopyUnits(ctx context.Context, institutionID, from
 		return 0, err
 	}
 	return copied, academicErr(err)
+}
+
+// copyItemSettings copies what hangs on a quiz, task or forum besides the item itself: the settings and questions of
+// an assessment (dates cleared: they were the previous period's) and the kind of a forum (open again). Students' work
+// (attempts, grades, extensions, posts, reads) never goes along. A source without its settings row (copied before
+// this was fixed) gets the defaults, so the copy can always be opened and edited
+func copyItemSettings(ctx context.Context, tx pgx.Tx, kind, fromItemID, toItemID, toSubjectID string) error {
+	switch kind {
+	case domain.ItemQuiz, domain.ItemTask:
+		if _, err := tx.Exec(ctx, `INSERT INTO classroom.assessments (item_id, opens_at, closes_at, max_attempts, competency_ids, show_answers)
+			SELECT $2, NULL, NULL, s.max_attempts,
+				ARRAY(SELECT x.c FROM unnest(s.competency_ids) WITH ORDINALITY AS x(c, n)
+					WHERE x.c IN (SELECT id FROM academic.competencies WHERE subject_id = $3) ORDER BY x.n),
+				s.show_answers
+			FROM classroom.assessments s WHERE s.item_id = $1`, fromItemID, toItemID, toSubjectID); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO classroom.assessments (item_id) VALUES ($1) ON CONFLICT DO NOTHING`, toItemID); err != nil {
+			return err
+		}
+		_, err := tx.Exec(ctx, `INSERT INTO classroom.questions (item_id, position, kind, prompt, options, correct, accepted, points)
+			SELECT $2, position, kind, prompt, options, correct, accepted, points FROM classroom.questions WHERE item_id = $1 ORDER BY position, id`,
+			fromItemID, toItemID)
+		return err
+	case domain.ItemForum:
+		if _, err := tx.Exec(ctx, `INSERT INTO classroom.forums (item_id, kind) SELECT $2, kind FROM classroom.forums WHERE item_id = $1`, fromItemID, toItemID); err != nil {
+			return err
+		}
+		_, err := tx.Exec(ctx, `INSERT INTO classroom.forums (item_id) VALUES ($1) ON CONFLICT DO NOTHING`, toItemID)
+		return err
+	}
+	return nil
 }
 
 func (r *ClassroomRepository) Item(ctx context.Context, institutionID, itemID string) (domain.Item, error) {

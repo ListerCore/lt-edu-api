@@ -53,6 +53,9 @@ func (r *AuditRepository) Events(ctx context.Context, institutionID string, f do
 	}
 	if f.Module != "" {
 		add("module =", f.Module)
+	} else {
+		// Sign-ins have their own view (Accesos): "all modules" means every change (index idx_audit_events_changes)
+		where += " AND module <> '" + domain.ModuleAccess + "'"
 	}
 	if f.UserID != "" {
 		add("user_id =", f.UserID)
@@ -91,4 +94,39 @@ func (r *AuditRepository) Events(ctx context.Context, institutionID string, f do
 		out = []domain.AuditEvent{}
 	}
 	return out, academicErr(err)
+}
+
+// RecordAccess fans the event out in one statement: a row per active institution where the account holds a role, with
+// the first role it holds there (the order of AuthRepository.Roles); platform roles only give one row without
+// institution. The institutions come from user_id alone, never from the request
+func (r *AuditRepository) RecordAccess(ctx context.Context, e domain.AccessEvent) error {
+	changes, err := json.Marshal(e.Changes())
+	if err != nil {
+		return err
+	}
+	_, err = r.c.pool.Exec(ctx, `
+		INSERT INTO audit.events (institution_id, user_id, user_name, role, module, action, entity, entity_id, summary, changes)
+		SELECT t.institution_id, u.id, u.full_name, t.role, $2, $3, $4, $5, $6, $7
+		FROM iam.users u
+		CROSS JOIN LATERAL (
+			(SELECT DISTINCT ON (ur.institution_id) ur.institution_id, ro.code AS role
+			 FROM iam.user_roles ur
+			 JOIN iam.roles ro ON ro.id = ur.role_id
+			 JOIN iam.institutions i ON i.id = ur.institution_id AND i.is_active
+			 WHERE ur.user_id = u.id
+			 ORDER BY ur.institution_id, ro.id)
+			UNION ALL
+			(SELECT NULL::uuid, ro.code
+			 FROM iam.user_roles ur
+			 JOIN iam.roles ro ON ro.id = ur.role_id
+			 WHERE ur.user_id = u.id AND ur.institution_id IS NULL
+			   AND NOT EXISTS (SELECT 1 FROM iam.user_roles x
+			                   JOIN iam.institutions i ON i.id = x.institution_id AND i.is_active
+			                   WHERE x.user_id = u.id)
+			 ORDER BY ro.id
+			 LIMIT 1)
+		) t
+		WHERE u.id = $1::uuid`,
+		e.UserID, domain.ModuleAccess, e.Action, e.Entity, e.EntityID, e.Summary, changes)
+	return err
 }
