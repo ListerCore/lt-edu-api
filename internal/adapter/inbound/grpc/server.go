@@ -20,6 +20,7 @@ import (
 	"api/internal/adapter/inbound/grpc/gen/apafav1"
 	"api/internal/adapter/inbound/grpc/gen/assessmentv1"
 	"api/internal/adapter/inbound/grpc/gen/attendancev1"
+	"api/internal/adapter/inbound/grpc/gen/attentionv1"
 	"api/internal/adapter/inbound/grpc/gen/classroomv1"
 	"api/internal/adapter/inbound/grpc/gen/compliancev1"
 	"api/internal/adapter/inbound/grpc/gen/documentsv1"
@@ -69,6 +70,7 @@ type Services struct {
 	Audit         *service.AuditService
 	Classroom     *service.ClassroomService
 	Meetings      *service.MeetingService
+	Attention     *service.AttentionService
 }
 
 // limits brakes methods per client IP. Register a method here when it takes a password or costs a lot, e.g.
@@ -126,6 +128,8 @@ func New(services Services, cfg Config, logger zerolog.Logger) *gogrpc.Server {
 	healthServer.SetServingStatus(wellbeingv1.WellbeingService_ServiceDesc.ServiceName, healthpb.HealthCheckResponse_SERVING)
 	wellbeingv1.RegisterTutoringServiceServer(server, &tutoringServer{wellbeing: services.Wellbeing, logger: logger})
 	compliancev1.RegisterComplianceServiceServer(server, &complianceServer{compliance: services.Compliance, logger: logger})
+	attentionv1.RegisterAttentionServiceServer(server, &attentionServer{attention: services.Attention, logger: logger})
+	healthServer.SetServingStatus(attentionv1.AttentionService_ServiceDesc.ServiceName, healthpb.HealthCheckResponse_SERVING)
 	healthServer.SetServingStatus(compliancev1.ComplianceService_ServiceDesc.ServiceName, healthpb.HealthCheckResponse_SERVING)
 	healthServer.SetServingStatus(wellbeingv1.TutoringService_ServiceDesc.ServiceName, healthpb.HealthCheckResponse_SERVING)
 	reportsv1.RegisterReportsServiceServer(server, &reportsServer{reports: services.Reports, logger: logger})

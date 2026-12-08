@@ -150,6 +150,8 @@ func main() {
 		Staff: staffRepo, SiteURL: cfg.SiteURL}, assessmentService, closingService, teachingService, financeService)
 	documentService.SetPeople(peopleService)
 	documentService.SetParticipation(participationService)
+	// Public attention (M01 C3 contact, M01 C5 Libro de Reclamaciones): the site's forms and their inboxes in the panel
+	attentionService := service.NewAttentionService(postgres.NewAttentionRepository(dbClient), captcha, mail, authService, auditService, logger)
 
 	app := fiber.New(fiber.Config{
 		AppName: cfg.AppName,
@@ -180,6 +182,7 @@ func main() {
 		Attachments:      attachmentHandler,
 		Sites:            handler.NewSiteHandler(institutionService, logger),
 		Live:             liveHandler,
+		Attention:        handler.NewAttentionHandler(attentionService, logger),
 		WebSocketOrigins: cfg.WSOrigins,
 		Development:      !production,
 		REST:             restGateway,
@@ -192,7 +195,7 @@ func main() {
 	if err != nil {
 		logger.Fatal().Err(err).Str("port", cfg.GRPCPort).Msg("failed to open grpc port")
 	}
-	grpcServer := inboundgrpc.New(inboundgrpc.Services{Health: healthService, Announcements: announcementService, Academic: academicService, Curricula: curriculumService, People: peopleService, Staff: staffService, Teaching: teachingService, Attendance: attendanceService, Assessment: assessmentService, Closing: closingService, Exams: examsService, Programs: programsService, Finance: financeService, Wellbeing: wellbeingService, Reports: reportsService, Documents: documentService, Apafa: apafaService, Institution: institutionService, Audit: auditService, Classroom: classroomService, Meetings: meetingsService, Participation: participationService, Compliance: complianceService}, inboundgrpc.Config{TrustedProxies: cfg.TrustedProxies, Development: !production}, logger)
+	grpcServer := inboundgrpc.New(inboundgrpc.Services{Health: healthService, Announcements: announcementService, Academic: academicService, Curricula: curriculumService, People: peopleService, Staff: staffService, Teaching: teachingService, Attendance: attendanceService, Assessment: assessmentService, Closing: closingService, Exams: examsService, Programs: programsService, Finance: financeService, Wellbeing: wellbeingService, Reports: reportsService, Documents: documentService, Apafa: apafaService, Institution: institutionService, Audit: auditService, Classroom: classroomService, Meetings: meetingsService, Participation: participationService, Compliance: complianceService, Attention: attentionService}, inboundgrpc.Config{TrustedProxies: cfg.TrustedProxies, Development: !production}, logger)
 	defer grpcServer.GracefulStop()
 	go func() {
 		logger.Info().Str("port", cfg.GRPCPort).Msg("starting grpc server")

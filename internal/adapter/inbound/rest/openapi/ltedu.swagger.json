@@ -23,6 +23,10 @@
       "description": "The office (dirección, coordinación, secretaría, auxiliares) scans and marks anyone; tutors mark their sections;\nteachers take their classes; families see their children and send justifications"
     },
     {
+      "name": "AttentionService",
+      "description": "Dirección, secretaría and the platform superadmin only. Every row belongs to the institution of the request: an id\nof another institution is not found"
+    },
+    {
       "name": "FinanceService",
       "description": "Tesorería and dirección charge and collect; secretaría and coordinación consult; families see their own account"
     },
@@ -288,6 +292,37 @@
         ]
       }
     },
+    "/api/v1/institutions/{institution_slug}/attention/summary": {
+      "get": {
+        "summary": "Badges of the sidebar: new inquiries, pending, due soon and overdue sheets",
+        "operationId": "AttentionService_GetAttentionSummary",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetAttentionSummaryResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "institution_slug",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AttentionService"
+        ]
+      }
+    },
     "/api/v1/institutions/{institution_slug}/audit-events": {
       "get": {
         "summary": "Audit log (Configuración › Auditoría), dirección only. Newest first, paged with the cursor of the last page",
@@ -361,6 +396,400 @@
         ],
         "tags": [
           "InstitutionService"
+        ]
+      }
+    },
+    "/api/v1/institutions/{institution_slug}/complaints": {
+      "get": {
+        "summary": "Libro de Reclamaciones, newest first",
+        "operationId": "AttentionService_ListComplaints",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListComplaintsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "institution_slug",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "year",
+            "description": "0: every year",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "status",
+            "description": "pending | answered; empty: both",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "due",
+            "description": "any | open | due_soon | overdue",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "before_at",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "before_id",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "AttentionService"
+        ]
+      }
+    },
+    "/api/v1/institutions/{institution_slug}/complaints/export": {
+      "get": {
+        "summary": "The book of a year as CSV (UTF-8 with BOM)",
+        "operationId": "AttentionService_ExportComplaints",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ExportComplaintsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "institution_slug",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "year",
+            "description": "0: the current year",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "AttentionService"
+        ]
+      }
+    },
+    "/api/v1/institutions/{institution_slug}/complaints/{id}": {
+      "get": {
+        "operationId": "AttentionService_GetComplaint",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetComplaintResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "institution_slug",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AttentionService"
+        ]
+      }
+    },
+    "/api/v1/institutions/{institution_slug}/complaints/{id}/answer": {
+      "post": {
+        "summary": "The provider's official answer: written once, mailed to the consumer",
+        "operationId": "AttentionService_AnswerComplaint",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1AnswerComplaintResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "institution_slug",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AttentionServiceAnswerComplaintBody"
+            }
+          }
+        ],
+        "tags": [
+          "AttentionService"
+        ]
+      }
+    },
+    "/api/v1/institutions/{institution_slug}/complaints/{id}/resend": {
+      "post": {
+        "summary": "Mails the sheet copy again (and the answer, when it exists and its mail did not go out)",
+        "operationId": "AttentionService_ResendComplaintMail",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ResendComplaintMailResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "institution_slug",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AttentionServiceResendComplaintMailBody"
+            }
+          }
+        ],
+        "tags": [
+          "AttentionService"
+        ]
+      }
+    },
+    "/api/v1/institutions/{institution_slug}/contact-requests": {
+      "get": {
+        "summary": "Contact inbox, newest first, paged with the cursor of the last page",
+        "operationId": "AttentionService_ListContactRequests",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListContactRequestsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "institution_slug",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "description": "Optional filters; from / to are YYYY-MM-DD, to included",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "topic",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "before_at",
+            "description": "Cursor from the previous page (both or neither)",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "before_id",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "AttentionService"
+        ]
+      }
+    },
+    "/api/v1/institutions/{institution_slug}/contact-requests/{id}": {
+      "get": {
+        "operationId": "AttentionService_GetContactRequest",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetContactRequestResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "institution_slug",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AttentionService"
+        ]
+      }
+    },
+    "/api/v1/institutions/{institution_slug}/contact-requests/{id}/status": {
+      "patch": {
+        "summary": "new | in_progress | answered | archived, with an optional note",
+        "operationId": "AttentionService_SetContactRequestStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SetContactRequestStatusResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "institution_slug",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AttentionServiceSetContactRequestStatusBody"
+            }
+          }
+        ],
+        "tags": [
+          "AttentionService"
         ]
       }
     },
@@ -1897,6 +2326,28 @@
         }
       }
     },
+    "AttentionServiceAnswerComplaintBody": {
+      "type": "object",
+      "properties": {
+        "response": {
+          "type": "string"
+        }
+      }
+    },
+    "AttentionServiceResendComplaintMailBody": {
+      "type": "object"
+    },
+    "AttentionServiceSetContactRequestStatusBody": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
     "ClosingServiceConfirmSectionBody": {
       "type": "object"
     },
@@ -2195,6 +2646,14 @@
         },
         "last_reminder": {
           "type": "string"
+        }
+      }
+    },
+    "v1AnswerComplaintResponse": {
+      "type": "object",
+      "properties": {
+        "complaint": {
+          "$ref": "#/definitions/v1Complaint"
         }
       }
     },
@@ -2520,6 +2979,107 @@
         }
       }
     },
+    "v1Complaint": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "title": "LR-2026-00001"
+        },
+        "year": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "number": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "provider_name": {
+          "type": "string"
+        },
+        "provider_address": {
+          "type": "string"
+        },
+        "full_name": {
+          "type": "string"
+        },
+        "document_type": {
+          "type": "string",
+          "title": "dni | ce | passport | ruc"
+        },
+        "document_number": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "guardian_name": {
+          "type": "string"
+        },
+        "service_description": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "string",
+          "title": "Soles with 2 decimals (\"350.00\"); empty when no amount was claimed"
+        },
+        "kind": {
+          "type": "string",
+          "title": "claim (reclamo) | complaint (queja)"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "request": {
+          "type": "string"
+        },
+        "accepted_at": {
+          "type": "string"
+        },
+        "filed_at": {
+          "type": "string"
+        },
+        "due_on": {
+          "type": "string",
+          "title": "YYYY-MM-DD, America/Lima"
+        },
+        "status": {
+          "type": "string",
+          "title": "pending | answered"
+        },
+        "response": {
+          "type": "string"
+        },
+        "answered_at": {
+          "type": "string"
+        },
+        "answered_by_name": {
+          "type": "string"
+        },
+        "mail_status": {
+          "type": "string",
+          "title": "Copy of the sheet: pending | sent | failed | skipped"
+        },
+        "response_mail_status": {
+          "type": "string",
+          "title": "Answer by mail: none | pending | sent | failed"
+        },
+        "business_days_left": {
+          "type": "integer",
+          "format": "int32",
+          "title": "Pending only: business days left until due_on (negative when overdue)"
+        }
+      }
+    },
     "v1ConductMark": {
       "type": "object",
       "properties": {
@@ -2540,6 +3100,64 @@
       "properties": {
         "closing": {
           "$ref": "#/definitions/v1SectionClosing"
+        }
+      }
+    },
+    "v1ContactRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "full_name": {
+          "type": "string"
+        },
+        "relation": {
+          "type": "string",
+          "title": "applicant | guardian | other"
+        },
+        "email": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "topic": {
+          "type": "string",
+          "title": "admission | academic | payments | documents | platform | other"
+        },
+        "interest": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "consent_at": {
+          "type": "string",
+          "title": "RFC 3339: what the browser declared and when the server recorded it"
+        },
+        "consent_recorded_at": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "title": "new | in_progress | answered | archived"
+        },
+        "status_note": {
+          "type": "string"
+        },
+        "handled_by_name": {
+          "type": "string"
+        },
+        "handled_at": {
+          "type": "string"
+        },
+        "mail_status": {
+          "type": "string",
+          "title": "pending | sent | failed | skipped"
+        },
+        "created_at": {
+          "type": "string"
         }
       }
     },
@@ -2749,6 +3367,18 @@
         }
       }
     },
+    "v1ExportComplaintsResponse": {
+      "type": "object",
+      "properties": {
+        "file_name": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string",
+          "format": "byte"
+        }
+      }
+    },
     "v1FamilyCard": {
       "type": "object",
       "properties": {
@@ -2823,6 +3453,27 @@
         }
       }
     },
+    "v1GetAttentionSummaryResponse": {
+      "type": "object",
+      "properties": {
+        "new_contact_requests": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "pending_complaints": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "due_soon_complaints": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "overdue_complaints": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
     "v1GetClosingResponse": {
       "type": "object",
       "properties": {
@@ -2866,6 +3517,22 @@
             "type": "object",
             "$ref": "#/definitions/v1RecordInfo"
           }
+        }
+      }
+    },
+    "v1GetComplaintResponse": {
+      "type": "object",
+      "properties": {
+        "complaint": {
+          "$ref": "#/definitions/v1Complaint"
+        }
+      }
+    },
+    "v1GetContactRequestResponse": {
+      "type": "object",
+      "properties": {
+        "request": {
+          "$ref": "#/definitions/v1ContactRequest"
         }
       }
     },
@@ -3489,6 +4156,48 @@
         }
       }
     },
+    "v1ListComplaintsResponse": {
+      "type": "object",
+      "properties": {
+        "complaints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Complaint"
+          }
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_before_at": {
+          "type": "string"
+        },
+        "next_before_id": {
+          "type": "string"
+        }
+      }
+    },
+    "v1ListContactRequestsResponse": {
+      "type": "object",
+      "properties": {
+        "requests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ContactRequest"
+          }
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_before_at": {
+          "type": "string"
+        },
+        "next_before_id": {
+          "type": "string"
+        }
+      }
+    },
     "v1ListMembersResponse": {
       "type": "object",
       "properties": {
@@ -3983,6 +4692,14 @@
         }
       }
     },
+    "v1ResendComplaintMailResponse": {
+      "type": "object",
+      "properties": {
+        "complaint": {
+          "$ref": "#/definitions/v1Complaint"
+        }
+      }
+    },
     "v1RosterRow": {
       "type": "object",
       "properties": {
@@ -4271,6 +4988,14 @@
         "capacity": {
           "type": "integer",
           "format": "int32"
+        }
+      }
+    },
+    "v1SetContactRequestStatusResponse": {
+      "type": "object",
+      "properties": {
+        "request": {
+          "$ref": "#/definitions/v1ContactRequest"
         }
       }
     },

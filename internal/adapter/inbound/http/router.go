@@ -21,6 +21,8 @@ type Handlers struct {
 	// Sites: the cover image of an institution's public site (upload from the panel, public file)
 	Sites *handler.SiteHandler
 	Live  *handler.LiveHandler
+	// Public forms of an institution's site: contact requests and the Libro de Reclamaciones (behind Turnstile)
+	Attention *handler.AttentionHandler
 	// REST: the grpc-gateway of rest/http.yaml (/api/v1/institutions/...), its OpenAPI document and Swagger UI page
 	REST      http.Handler
 	OpenAPI   []byte
@@ -89,6 +91,11 @@ func RegisterRoutes(app *fiber.App, h Handlers) {
 	v1.Post("/panel/sites/:slug/video", credentialLimit, h.Sites.UploadVideo)
 	v1.Delete("/panel/sites/:slug/video", credentialLimit, h.Sites.RemoveVideo)
 	v1.Get("/sites/:slug/video/:file", h.Sites.Video)
+
+	// Public forms of an institution's site (M01 C3 contact, M01 C5 Libro de Reclamaciones): Turnstile in the service,
+	// the same per-IP brake as the credential forms
+	v1.Post("/contact-requests", credentialLimit, h.Attention.CreateContactRequest)
+	v1.Post("/complaints", credentialLimit, h.Attention.CreateComplaint)
 
 	// Live events for open pages (lt-edu-app relays /ws/live here); events carry ids only
 	v1.Get("/live", h.Live.Stream(h.WebSocketOrigins))
