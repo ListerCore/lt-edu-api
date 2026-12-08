@@ -431,6 +431,13 @@ func (s *CurriculumService) validateSubject(sc academicScope, plan domain.Curric
 	if utf8.RuneCountInString(in.Description) > 1000 {
 		fields["description"] = "Máximo 1000 caracteres."
 	}
+	if in.GroupName != nil {
+		group := strings.Join(strings.Fields(*in.GroupName), " ")
+		in.GroupName = &group
+		if utf8.RuneCountInString(group) > 80 {
+			fields["groupName"] = "Máximo 80 caracteres."
+		}
+	}
 	if in.WeeklyHours != nil && (*in.WeeklyHours < 0 || *in.WeeklyHours > 60) {
 		fields["weeklyHours"] = "Las horas semanales van de 0 a 60."
 	}

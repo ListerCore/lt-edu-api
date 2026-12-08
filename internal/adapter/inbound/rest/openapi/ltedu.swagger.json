@@ -4988,6 +4988,10 @@
             "type": "object",
             "$ref": "#/definitions/lteduAcademicV1Competency"
           }
+        },
+        "group_name": {
+          "type": "string",
+          "title": "Free text each institution chooses (campo del conocimiento in EBA); empty: no group"
         }
       }
     },

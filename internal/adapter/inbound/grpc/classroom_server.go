@@ -28,7 +28,7 @@ func (s *classroomServer) fail(method string, err error) error {
 }
 
 func toRoom(r domain.Room) *classroomv1.Room {
-	return &classroomv1.Room{Id: r.ID, PeriodId: r.PeriodID, PeriodName: r.PeriodName, SubjectId: r.SubjectID, SubjectName: r.SubjectName, SubjectCode: r.SubjectCode,
+	return &classroomv1.Room{Id: r.ID, PeriodId: r.PeriodID, PeriodName: r.PeriodName, SubjectId: r.SubjectID, SubjectName: r.SubjectName, SubjectCode: r.SubjectCode, SubjectGroup: r.SubjectGroup,
 		LevelId: r.LevelID, LevelName: r.LevelName, GradeId: r.GradeID, GradeName: r.GradeName, GradeShort: r.GradeShort, Description: r.Description,
 		StaffId: r.StaffID, StaffName: r.StaffName, Status: r.Status, Units: int32(r.Units), Items: int32(r.Items), Students: int32(r.Students),
 		UpdatedAt: r.UpdatedAt.UTC().Format(time.RFC3339)}

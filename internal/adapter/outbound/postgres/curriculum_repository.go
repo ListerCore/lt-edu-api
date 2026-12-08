@@ -74,7 +74,7 @@ func (r *CurriculumRepository) Curriculum(ctx context.Context, institutionID, id
 	}
 
 	subjectRows, err := r.c.pool.Query(ctx, `SELECT s.id, coalesce(s.module_id::text, ''), s.kind, coalesce(s.component, ''), s.code, s.name, s.description,
-			s.weekly_hours, s.theory_credits, s.practice_credits, s.position,
+			s.weekly_hours, s.theory_credits, s.practice_credits, s.position, s.group_name,
 			coalesce((SELECT array_agg(sg.grade_id::text ORDER BY g.position) FROM academic.subject_grades sg JOIN academic.grades g ON g.id = sg.grade_id WHERE sg.subject_id = s.id), '{}')
 		FROM academic.subjects s WHERE s.curriculum_id = $1 ORDER BY s.position, s.name`, id)
 	if err != nil {
@@ -84,7 +84,7 @@ func (r *CurriculumRepository) Curriculum(ctx context.Context, institutionID, id
 		var s domain.Subject
 		var hours, theory, practice *int16
 		var pos int16
-		err := row.Scan(&s.ID, &s.ModuleID, &s.Kind, &s.Component, &s.Code, &s.Name, &s.Description, &hours, &theory, &practice, &pos, &s.GradeIDs)
+		err := row.Scan(&s.ID, &s.ModuleID, &s.Kind, &s.Component, &s.Code, &s.Name, &s.Description, &hours, &theory, &practice, &pos, &s.GroupName, &s.GradeIDs)
 		s.CurriculumID, s.Position = id, int(pos)
 		s.WeeklyHours, s.TheoryCredits, s.PracticeCredits = smallPtr(hours), smallPtr(theory), smallPtr(practice)
 		s.Competencies = []domain.Competency{}
@@ -147,9 +147,9 @@ func (r *CurriculumRepository) CreateCurriculum(ctx context.Context, institution
 		}
 		for i, s := range c.Subjects {
 			var sid string
-			if err := tx.QueryRow(ctx, `INSERT INTO academic.subjects (curriculum_id, module_id, kind, component, code, name, description, weekly_hours, theory_credits, practice_credits, position)
-				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
-				id, nilIfEmpty(moduleID[s.ModuleID]), s.Kind, nilIfEmpty(s.Component), s.Code, s.Name, s.Description, s.WeeklyHours, s.TheoryCredits, s.PracticeCredits, i).Scan(&sid); err != nil {
+			if err := tx.QueryRow(ctx, `INSERT INTO academic.subjects (curriculum_id, module_id, kind, component, code, name, description, weekly_hours, theory_credits, practice_credits, position, group_name)
+				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
+				id, nilIfEmpty(moduleID[s.ModuleID]), s.Kind, nilIfEmpty(s.Component), s.Code, s.Name, s.Description, s.WeeklyHours, s.TheoryCredits, s.PracticeCredits, i, s.GroupName).Scan(&sid); err != nil {
 				return err
 			}
 			if err := insertSubjectGrades(ctx, tx, institutionID, sid, s.GradeIDs); err != nil {
@@ -303,10 +303,10 @@ func (r *CurriculumRepository) subject(ctx context.Context, institutionID, id st
 func (r *CurriculumRepository) CreateSubject(ctx context.Context, institutionID, curriculumID string, in domain.SubjectInput) (domain.Subject, error) {
 	var id string
 	err := pgx.BeginFunc(ctx, r.c.pool, func(tx pgx.Tx) error {
-		if err := tx.QueryRow(ctx, `INSERT INTO academic.subjects (curriculum_id, module_id, kind, component, code, name, description, weekly_hours, theory_credits, practice_credits, position)
-			SELECT c.id, $3, $4, $5, $6, $7, $8, $9, $10, $11, (SELECT coalesce(max(position) + 1, 0) FROM academic.subjects WHERE curriculum_id = c.id)
+		if err := tx.QueryRow(ctx, `INSERT INTO academic.subjects (curriculum_id, module_id, kind, component, code, name, description, weekly_hours, theory_credits, practice_credits, position, group_name)
+			SELECT c.id, $3, $4, $5, $6, $7, $8, $9, $10, $11, (SELECT coalesce(max(position) + 1, 0) FROM academic.subjects WHERE curriculum_id = c.id), coalesce($12::text, '')
 			FROM academic.curricula c WHERE c.institution_id = $1 AND c.id = $2 RETURNING id`,
-			institutionID, curriculumID, nilIfEmpty(in.ModuleID), in.Kind, nilIfEmpty(in.Component), in.Code, in.Name, in.Description, in.WeeklyHours, in.TheoryCredits, in.PracticeCredits).Scan(&id); err != nil {
+			institutionID, curriculumID, nilIfEmpty(in.ModuleID), in.Kind, nilIfEmpty(in.Component), in.Code, in.Name, in.Description, in.WeeklyHours, in.TheoryCredits, in.PracticeCredits, in.GroupName).Scan(&id); err != nil {
 			return err
 		}
 		return insertSubjectGrades(ctx, tx, institutionID, id, in.GradeIDs)
@@ -320,9 +320,9 @@ func (r *CurriculumRepository) CreateSubject(ctx context.Context, institutionID,
 func (r *CurriculumRepository) UpdateSubject(ctx context.Context, institutionID, id string, in domain.SubjectInput) (domain.Subject, error) {
 	err := pgx.BeginFunc(ctx, r.c.pool, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, `UPDATE academic.subjects s SET module_id = $3, kind = $4, component = $5, code = $6, name = $7, description = $8,
-				weekly_hours = $9, theory_credits = $10, practice_credits = $11
+				weekly_hours = $9, theory_credits = $10, practice_credits = $11, group_name = coalesce($12::text, s.group_name)
 			FROM academic.curricula c WHERE c.id = s.curriculum_id AND c.institution_id = $1 AND s.id = $2`,
-			institutionID, id, nilIfEmpty(in.ModuleID), in.Kind, nilIfEmpty(in.Component), in.Code, in.Name, in.Description, in.WeeklyHours, in.TheoryCredits, in.PracticeCredits)
+			institutionID, id, nilIfEmpty(in.ModuleID), in.Kind, nilIfEmpty(in.Component), in.Code, in.Name, in.Description, in.WeeklyHours, in.TheoryCredits, in.PracticeCredits, in.GroupName)
 		if err != nil {
 			return err
 		}

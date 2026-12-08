@@ -103,11 +103,13 @@ type Room struct {
 	StaffId     string                 `protobuf:"bytes,13,opt,name=staff_id,json=staffId,proto3" json:"staff_id,omitempty"`
 	StaffName   string                 `protobuf:"bytes,14,opt,name=staff_name,json=staffName,proto3" json:"staff_name,omitempty"`
 	// draft | published
-	Status        string `protobuf:"bytes,15,opt,name=status,proto3" json:"status,omitempty"`
-	Units         int32  `protobuf:"varint,16,opt,name=units,proto3" json:"units,omitempty"`
-	Items         int32  `protobuf:"varint,17,opt,name=items,proto3" json:"items,omitempty"`
-	Students      int32  `protobuf:"varint,18,opt,name=students,proto3" json:"students,omitempty"`
-	UpdatedAt     string `protobuf:"bytes,19,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Status    string `protobuf:"bytes,15,opt,name=status,proto3" json:"status,omitempty"`
+	Units     int32  `protobuf:"varint,16,opt,name=units,proto3" json:"units,omitempty"`
+	Items     int32  `protobuf:"varint,17,opt,name=items,proto3" json:"items,omitempty"`
+	Students  int32  `protobuf:"varint,18,opt,name=students,proto3" json:"students,omitempty"`
+	UpdatedAt string `protobuf:"bytes,19,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Group of the subject in its plan; empty: no group
+	SubjectGroup  string `protobuf:"bytes,20,opt,name=subject_group,json=subjectGroup,proto3" json:"subject_group,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -271,6 +273,13 @@ func (x *Room) GetStudents() int32 {
 func (x *Room) GetUpdatedAt() string {
 	if x != nil {
 		return x.UpdatedAt
+	}
+	return ""
+}
+
+func (x *Room) GetSubjectGroup() string {
+	if x != nil {
+		return x.SubjectGroup
 	}
 	return ""
 }
@@ -5108,7 +5117,7 @@ const file_ltedu_classroom_v1_classroom_proto_rawDesc = "" +
 	"\x06Period\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
-	"\x06status\x18\x03 \x01(\tR\x06status\"\xa9\x04\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\"\xce\x04\n" +
 	"\x04Room\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tperiod_id\x18\x02 \x01(\tR\bperiodId\x12\x1f\n" +
@@ -5136,7 +5145,8 @@ const file_ltedu_classroom_v1_classroom_proto_rawDesc = "" +
 	"\x05items\x18\x11 \x01(\x05R\x05items\x12\x1a\n" +
 	"\bstudents\x18\x12 \x01(\x05R\bstudents\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\x13 \x01(\tR\tupdatedAt\"\xd2\x03\n" +
+	"updated_at\x18\x13 \x01(\tR\tupdatedAt\x12#\n" +
+	"\rsubject_group\x18\x14 \x01(\tR\fsubjectGroup\"\xd2\x03\n" +
 	"\x04Item\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\aunit_id\x18\x02 \x01(\tR\x06unitId\x12\x12\n" +

@@ -355,3 +355,60 @@ func TestClassroomForumSQL(t *testing.T) {
 		t.Fatal("forum not closed")
 	}
 }
+
+// The group of a subject reaches its room, and a client that does not send it never clears it
+func TestSubjectGroupSQL(t *testing.T) {
+	f := newClassroomFixture(t)
+	ctx := context.Background()
+	plans := NewCurriculumRepository(f.repo.c)
+	if _, err := f.repo.EnsureRooms(ctx, f.inst, f.period); err != nil {
+		t.Fatal(err)
+	}
+	groupInRoom := func() string {
+		t.Helper()
+		rooms, err := f.repo.Rooms(ctx, f.inst, domain.RoomFilter{PeriodID: f.period})
+		if err != nil || len(rooms) != 1 {
+			t.Fatalf("rooms: %+v %v", rooms, err)
+		}
+		return rooms[0].SubjectGroup
+	}
+	if got := groupInRoom(); got != "" {
+		t.Fatalf("group by default: %q", got)
+	}
+
+	science, none := "Ciencias", ""
+	in := domain.SubjectInput{Kind: domain.SubjectArea, Code: "matematica", Name: "Matemática", GradeIDs: []string{f.grade}}
+	for _, step := range []struct {
+		send *string
+		want string
+	}{{&science, "Ciencias"}, {nil, "Ciencias"}, {&none, ""}, {&science, "Ciencias"}} {
+		in.GroupName = step.send
+		s, err := plans.UpdateSubject(ctx, f.inst, f.subject, in)
+		if err != nil || s.GroupName != step.want || groupInRoom() != step.want {
+			t.Fatalf("update: %+v %v, want %q", s, err, step.want)
+		}
+	}
+
+	// New subjects with and without a group, and a copy of the plan (as «Nueva versión» does) that keeps them
+	curriculumID, err := plans.SubjectCurriculum(ctx, f.inst, f.subject)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in.Code, in.Name, in.GroupName = "cts", "Ciencia, Tecnología y Salud", &science
+	if s, err := plans.CreateSubject(ctx, f.inst, curriculumID, in); err != nil || s.GroupName != "Ciencias" {
+		t.Fatalf("create: %+v %v", s, err)
+	}
+	in.Code, in.Name, in.GroupName = "ingles", "Inglés", nil
+	if s, err := plans.CreateSubject(ctx, f.inst, curriculumID, in); err != nil || s.GroupName != "" {
+		t.Fatalf("create without group: %+v %v", s, err)
+	}
+	plan, err := plans.Curriculum(ctx, f.inst, curriculumID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan.Name, plan.Status = "Plan EBA 2", domain.CurriculumDraft
+	version, err := plans.CreateCurriculum(ctx, f.inst, plan)
+	if err != nil || len(version.Subjects) != 3 || version.Subjects[0].GroupName != "Ciencias" || version.Subjects[2].GroupName != "" {
+		t.Fatalf("copy: %+v %v", version, err)
+	}
+}

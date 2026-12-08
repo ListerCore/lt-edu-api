@@ -84,7 +84,7 @@ func (r *ClassroomRepository) Periods(ctx context.Context, institutionID string)
 
 // ---------- rooms ----------
 
-const roomColumns = `r.id, r.institution_id, r.period_id, p.name, r.subject_id, s.name, s.code, l.id, l.name,
+const roomColumns = `r.id, r.institution_id, r.period_id, p.name, r.subject_id, s.name, s.code, s.group_name, l.id, l.name,
 	coalesce(r.grade_id::text, ''), coalesce(g.name, ''), coalesce(g.short_name, ''), r.description,
 	coalesce(r.staff_id::text, ''), coalesce(st.given_names || ' ' || st.surnames, ''), r.status, r.updated_at,
 	(SELECT count(*) FROM classroom.units u WHERE u.room_id = r.id),
@@ -105,7 +105,7 @@ func scanRoom(row pgx.Row) (domain.Room, error) {
 	var x domain.Room
 	var units, items, students int64
 	var lp, gp, sp int16
-	err := row.Scan(&x.ID, &x.InstitutionID, &x.PeriodID, &x.PeriodName, &x.SubjectID, &x.SubjectName, &x.SubjectCode, &x.LevelID, &x.LevelName,
+	err := row.Scan(&x.ID, &x.InstitutionID, &x.PeriodID, &x.PeriodName, &x.SubjectID, &x.SubjectName, &x.SubjectCode, &x.SubjectGroup, &x.LevelID, &x.LevelName,
 		&x.GradeID, &x.GradeName, &x.GradeShort, &x.Description, &x.StaffID, &x.StaffName, &x.Status, &x.UpdatedAt, &units, &items, &students, &lp, &gp, &sp)
 	x.Units, x.Items, x.Students = int(units), int(items), int(students)
 	x.LevelPosition, x.GradePosition, x.SubjectPosition = int(lp), int(gp), int(sp)
