@@ -11,10 +11,12 @@ import (
 func toSite(s domain.InstitutionSite) *institutionv1.Site {
 	out := &institutionv1.Site{
 		DisplayName: s.DisplayName, Tagline: s.Tagline, Description: s.Description, LogoUrl: s.LogoURL, HeroImage: s.HeroImage,
+		HeroVideo:    s.HeroVideo,
 		PrimaryColor: s.PrimaryColor, AccentColor: s.AccentColor, Phone: s.Phone, WhatsappNumber: s.WhatsAppNumber,
 		WhatsappMessage: s.WhatsAppMessage, EmailInfo: s.EmailInfo, EmailSupport: s.EmailSupport, EmailPrivacy: s.EmailPrivacy,
 		Address: s.Address, City: s.City, MapsUrl: s.MapsURL, HeroBadge: s.HeroBadge, HeroTitle: s.HeroTitle,
 		HeroSubtitle: s.HeroSubtitle, UpdatedByName: s.UpdatedByName,
+		FacebookUrl: s.FacebookURL, InstagramUrl: s.InstagramURL, YoutubeUrl: s.YouTubeURL, TiktokUrl: s.TikTokURL,
 	}
 	if !s.UpdatedAt.IsZero() {
 		out.UpdatedAt = s.UpdatedAt.UTC().Format(time.RFC3339)
@@ -23,7 +25,7 @@ func toSite(s domain.InstitutionSite) *institutionv1.Site {
 		out.Highlights = append(out.Highlights, &institutionv1.SiteHighlight{Title: h.Title, Text: h.Text, Icon: h.Icon})
 	}
 	if s.Sections != nil {
-		out.Sections = &institutionv1.SiteSections{Saved: s.Sections.Saved, Benefits: toSiteSection(s.Sections.Benefits),
+		out.Sections = &institutionv1.SiteSections{Saved: s.Sections.Saved, Platform: toSiteSection(s.Sections.Platform), Benefits: toSiteSection(s.Sections.Benefits),
 			Modalities: toSiteSection(s.Sections.Modalities), Structure: toSiteSection(s.Sections.Structure),
 			Enrollment: toSiteSection(s.Sections.Enrollment), Faq: toSiteSection(s.Sections.FAQ), Cta: toSiteSection(s.Sections.CTA)}
 	}
@@ -56,6 +58,9 @@ func toSiteHero(h domain.SiteHero) *institutionv1.SiteHero {
 			HidePrimaryCta: h.Layout.HidePrimaryCTA,
 			TitleSize:      h.Layout.TitleSize, SubtitleSize: h.Layout.SubtitleSize,
 			FontStyle: h.Layout.FontStyle, CtaSize: h.Layout.CTASize,
+			MediaPosition: h.Layout.MediaPosition, FrameStyle: h.Layout.FrameStyle,
+			SectionSize: h.Layout.SectionSize, MediaSize: h.Layout.MediaSize,
+			ContentOrder: h.Layout.ContentOrder,
 		},
 		FeatureLine: &institutionv1.SiteHeroLine{Enabled: h.FeatureLine.Enabled, Icon: h.FeatureLine.Icon, Text: h.FeatureLine.Text},
 		TrustLine:   &institutionv1.SiteHeroLine{Enabled: h.TrustLine.Enabled, Icon: h.TrustLine.Icon, Text: h.TrustLine.Text},
@@ -91,6 +96,9 @@ func fromSiteHero(h *institutionv1.SiteHero) *domain.SiteHero {
 			HidePrimaryCTA: ly.GetHidePrimaryCta(),
 			TitleSize:      ly.GetTitleSize(), SubtitleSize: ly.GetSubtitleSize(),
 			FontStyle: ly.GetFontStyle(), CTASize: ly.GetCtaSize(),
+			MediaPosition: ly.GetMediaPosition(), FrameStyle: ly.GetFrameStyle(),
+			SectionSize: ly.GetSectionSize(), MediaSize: ly.GetMediaSize(),
+			ContentOrder: ly.GetContentOrder(),
 		},
 		FeatureLine: domain.SiteHeroLine{Enabled: fl.GetEnabled(), Icon: fl.GetIcon(), Text: fl.GetText()},
 		TrustLine:   domain.SiteHeroLine{Enabled: tl.GetEnabled(), Icon: tl.GetIcon(), Text: tl.GetText()},
@@ -223,13 +231,14 @@ func fromSite(s *institutionv1.Site) domain.InstitutionSite {
 		WhatsAppNumber: s.GetWhatsappNumber(), WhatsAppMessage: s.GetWhatsappMessage(), EmailInfo: s.GetEmailInfo(),
 		EmailSupport: s.GetEmailSupport(), EmailPrivacy: s.GetEmailPrivacy(), Address: s.GetAddress(), City: s.GetCity(),
 		MapsURL: s.GetMapsUrl(), HeroBadge: s.GetHeroBadge(), HeroTitle: s.GetHeroTitle(), HeroSubtitle: s.GetHeroSubtitle(),
+		FacebookURL: s.GetFacebookUrl(), InstagramURL: s.GetInstagramUrl(), YouTubeURL: s.GetYoutubeUrl(), TikTokURL: s.GetTiktokUrl(),
 	}
 	for _, h := range s.GetHighlights() {
 		out.Highlights = append(out.Highlights, domain.SiteHighlight{Title: h.GetTitle(), Text: h.GetText(), Icon: h.GetIcon()})
 	}
 	// Left out: the stored sections stay as they are
 	if sec := s.GetSections(); sec != nil {
-		out.Sections = &domain.SiteSections{Benefits: fromSiteSection(sec.GetBenefits()), Modalities: fromSiteSection(sec.GetModalities()),
+		out.Sections = &domain.SiteSections{Platform: fromSiteSection(sec.GetPlatform()), Benefits: fromSiteSection(sec.GetBenefits()), Modalities: fromSiteSection(sec.GetModalities()),
 			Structure: fromSiteSection(sec.GetStructure()), Enrollment: fromSiteSection(sec.GetEnrollment()),
 			FAQ: fromSiteSection(sec.GetFaq()), CTA: fromSiteSection(sec.GetCta())}
 	}

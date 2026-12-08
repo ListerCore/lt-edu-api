@@ -194,6 +194,7 @@ func validateSite(p *domain.InstitutionSite) map[string]string {
 		{"logoUrl", &p.LogoURL, 500}, {"phone", &p.Phone, 40},
 		{"whatsappMessage", &p.WhatsAppMessage, 200}, {"emailInfo", &p.EmailInfo, 160}, {"emailSupport", &p.EmailSupport, 160},
 		{"emailPrivacy", &p.EmailPrivacy, 160}, {"address", &p.Address, 200}, {"city", &p.City, 120}, {"mapsUrl", &p.MapsURL, 500},
+		{"facebookUrl", &p.FacebookURL, 300}, {"instagramUrl", &p.InstagramURL, 300}, {"youtubeUrl", &p.YouTubeURL, 300}, {"tiktokUrl", &p.TikTokURL, 300},
 		{"heroBadge", &p.HeroBadge, 80}, {"heroTitle", &p.HeroTitle, 120}, {"heroSubtitle", &p.HeroSubtitle, 300},
 	}
 	for _, l := range limits {
@@ -212,6 +213,11 @@ func validateSite(p *domain.InstitutionSite) map[string]string {
 	for field, url := range map[string]string{"logoUrl": p.LogoURL, "mapsUrl": p.MapsURL} {
 		if url != "" && !siteURLPattern.MatchString(url) {
 			fields[field] = "Escribe la dirección completa, con https://."
+		}
+	}
+	for field, link := range map[string]string{"facebookUrl": p.FacebookURL, "instagramUrl": p.InstagramURL, "youtubeUrl": p.YouTubeURL, "tiktokUrl": p.TikTokURL} {
+		if link != "" && !isSocialLink(link, domain.SiteSocialHosts[field]) {
+			fields[field] = "Pega el enlace completo del perfil en esa red, con https://."
 		}
 	}
 	for field, color := range map[string]*string{"primaryColor": &p.PrimaryColor, "accentColor": &p.AccentColor} {
@@ -321,13 +327,47 @@ func validateHero(h *domain.SiteHero, fields map[string]string) {
 	ly.SubtitleSize = strings.TrimSpace(ly.SubtitleSize)
 	ly.FontStyle = strings.TrimSpace(ly.FontStyle)
 	ly.CTASize = strings.TrimSpace(ly.CTASize)
+	ly.MediaPosition = strings.TrimSpace(ly.MediaPosition)
+	ly.FrameStyle = strings.TrimSpace(ly.FrameStyle)
+	ly.SectionSize = strings.TrimSpace(ly.SectionSize)
+	ly.MediaSize = strings.TrimSpace(ly.MediaSize)
 	if (ly.Align != "" && !slices.Contains(domain.SiteHeroAlignments, ly.Align)) ||
 		(ly.TitleGradient != "" && !slices.Contains(domain.SiteHeroTitleGradients, ly.TitleGradient)) ||
 		(ly.HighlightStyle != "" && !slices.Contains(domain.SiteHeroHighlightStyles, ly.HighlightStyle)) ||
 		(ly.TitleSize != "" && !slices.Contains(domain.SiteHeroTitleSizes, ly.TitleSize)) ||
 		(ly.SubtitleSize != "" && !slices.Contains(domain.SiteHeroSubtitleSizes, ly.SubtitleSize)) ||
 		(ly.FontStyle != "" && !slices.Contains(domain.SiteHeroFontStyles, ly.FontStyle)) ||
-		(ly.CTASize != "" && !slices.Contains(domain.SiteHeroCTASizes, ly.CTASize)) {
+		(ly.CTASize != "" && !slices.Contains(domain.SiteHeroCTASizes, ly.CTASize)) ||
+		(ly.MediaPosition != "" && !slices.Contains(domain.SiteHeroMediaPositions, ly.MediaPosition)) ||
+		(ly.FrameStyle != "" && !slices.Contains(domain.SiteHeroFrameStyles, ly.FrameStyle)) ||
+		(ly.SectionSize != "" && !slices.Contains(domain.SiteHeroBlockSizes, ly.SectionSize)) ||
+		(ly.MediaSize != "" && !slices.Contains(domain.SiteHeroBlockSizes, ly.MediaSize)) {
+		fields["hero.layout"] = "La configuración de diseño o tipografía de la portada dividida no es válida."
+	}
+	if len(ly.ContentOrder) > 0 {
+		order := make([]string, 0, len(domain.SiteHeroContentBlocks))
+		for _, raw := range ly.ContentOrder {
+			block := strings.TrimSpace(raw)
+			if block == "" {
+				continue
+			}
+			if !slices.Contains(domain.SiteHeroContentBlocks, block) {
+				fields["hero.layout"] = "La configuración de diseño o tipografía de la portada dividida no es válida."
+				break
+			}
+			if !slices.Contains(order, block) {
+				order = append(order, block)
+			}
+		}
+		if len(order) > 0 {
+			for _, block := range domain.SiteHeroContentBlocks {
+				if !slices.Contains(order, block) {
+					order = append(order, block)
+				}
+			}
+		}
+		ly.ContentOrder = order
+	}
 		fields["hero.layout"] = "La configuración de diseño o tipografía de la portada dividida no es válida."
 	}
 
@@ -441,8 +481,18 @@ func validateHero(h *domain.SiteHero, fields map[string]string) {
 	h.Slides = slides
 }
 
-// normalizeDesign keeps the known blocks of the order once each and appends the missing ones in their default place,
-// and drops the variants of unknown blocks; a style or a variant that does not exist is an error
+// isSocialLink tells whether the link is https and lives on one of the hosts or a subdomain of them
+func isSocialLink(link string, hosts []string) bool {
+	u, err := url.Parse(link)
+	if err != nil || !siteURLPattern.MatchString(link) || u.User != nil {
+		return false
+	}
+	host := strings.ToLower(u.Hostname())
+	return slices.ContainsFunc(hosts, func(h string) bool { return host == h || strings.HasSuffix(host, "."+h) })
+}
+
+// normalizeDesign keeps the known blocks of the order once each and appends the missing ones (platform goes first: it
+// follows the cover, and orders saved before it existed do not name it), and drops the variants of unknown blocks; a style or a variant that does not exist is an error
 func normalizeDesign(d *domain.SiteDesign, fields map[string]string) {
 	d.Style = strings.TrimSpace(d.Style)
 	if d.Style != "" && !slices.Contains(domain.SiteStyles, d.Style) {
@@ -457,6 +507,9 @@ func normalizeDesign(d *domain.SiteDesign, fields map[string]string) {
 		if slices.Contains(domain.SiteOrderedBlocks, b) && !slices.Contains(order, b) {
 			order = append(order, b)
 		}
+	}
+	if !slices.Contains(order, "platform") {
+		order = slices.Insert(order, 0, "platform")
 	}
 	for _, b := range domain.SiteOrderedBlocks {
 		if !slices.Contains(order, b) {
@@ -489,6 +542,7 @@ type sectionRule struct {
 }
 
 var sectionRules = map[string]sectionRule{
+	"platform":   {maxItems: 4, keys: domain.SitePlatformScreens, title: -60, text: 200},
 	"benefits":   {maxItems: 6, keys: domain.SiteBenefitIcons, title: -60, text: 200},
 	"modalities": {maxItems: 3, keys: []string{"in_person", "blended", "distance"}, title: 60, text: 300},
 	"structure":  {},
@@ -501,7 +555,7 @@ var sectionRules = map[string]sectionRule{
 // under "sections.<block>"
 func validateSections(p *domain.SiteSections, fields map[string]string) {
 	clean := func(v string) string { return strings.Join(strings.Fields(v), " ") }
-	for name, sec := range map[string]*domain.SiteSection{"benefits": &p.Benefits, "modalities": &p.Modalities, "structure": &p.Structure,
+	for name, sec := range map[string]*domain.SiteSection{"platform": &p.Platform, "benefits": &p.Benefits, "modalities": &p.Modalities, "structure": &p.Structure,
 		"enrollment": &p.Enrollment, "faq": &p.FAQ, "cta": &p.CTA} {
 		rule, field := sectionRules[name], "sections."+name
 		sec.Kicker, sec.Title, sec.Subtitle = clean(sec.Kicker), clean(sec.Title), clean(sec.Subtitle)

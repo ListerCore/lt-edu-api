@@ -4592,9 +4592,26 @@
           "$ref": "#/definitions/v1SiteDesign",
           "title": "Look of the site. Always set when read. Only the platform superadmin changes it, together with logo_url,\nprimary_color and accent_color: for anyone else the stored ones stay. Leaving it out on save keeps it"
         },
+        "hero_video": {
+          "type": "string",
+          "title": "Read-only: file name of the cover video (MP4) uploaded with POST /api/v1/panel/sites/{slug}/video, served at\nGET /api/v1/sites/{slug}/video/{hero_video}; empty without one. Saving the site keeps it"
+        },
+        "facebook_url": {
+          "type": "string",
+          "title": "https address of each social profile, on that network's own domain; empty shows no button"
+        },
+        "instagram_url": {
+          "type": "string"
+        },
+        "youtube_url": {
+          "type": "string"
+        },
+        "tiktok_url": {
+          "type": "string"
+        },
         "hero": {
           "$ref": "#/definitions/v1SiteHero",
-          "title": "25–29 are taken by feat/site-vivid (hero_video and the social links): keep them free until it is merged\nOptional content of the split cover (design.variants.hero = split_showcase). Always set when read; dirección edits it\nlike the rest of the content. Empty parts fall back to the cover texts, the highlights, the cover image and the logo.\nLeaving it out on save keeps the stored one"
+          "title": "Optional content of the split cover (design.variants.hero = split_showcase). Always set when read; dirección edits it\nlike the rest of the content. Empty parts fall back to the cover texts, the highlights, the cover image and the logo.\nLeaving it out on save keeps the stored one"
         }
       },
       "title": "Every empty field means \"keep the platform's own value\""
@@ -4638,7 +4655,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "title": "Block 1: Content & Data Binding"
+          "title": "Block 1: Content \u0026 Data Binding"
         },
         "kind": {
           "type": "string",
@@ -4682,7 +4699,7 @@
         },
         "surface": {
           "type": "string",
-          "title": "Block 2: Appearance & Contrast\nbrand | solid | gradient | semantic"
+          "title": "Block 2: Appearance \u0026 Contrast\nbrand | solid | gradient | semantic"
         },
         "semantic_tone": {
           "type": "string",
@@ -4704,7 +4721,7 @@
         },
         "position": {
           "type": "string",
-          "title": "Block 3: Behavior & Position\nabove_header | below_header | bottom (forced to bottom when kind=floating_bottom)"
+          "title": "Block 3: Behavior \u0026 Position\nabove_header | below_header | bottom (forced to bottom when kind=floating_bottom)"
         },
         "scroll_behavior": {
           "type": "string",
@@ -4723,7 +4740,7 @@
         },
         "status": {
           "type": "string",
-          "title": "Block 4: Scheduling & Segmentation\nactive | inactive | scheduled"
+          "title": "Block 4: Scheduling \u0026 Segmentation\nactive | inactive | scheduled"
         },
         "priority": {
           "type": "integer",
@@ -4808,14 +4825,14 @@
       "properties": {
         "style": {
           "type": "string",
-          "title": "modern | institutional | minimal; empty is modern"
+          "title": "modern | institutional | minimal | vivid; empty is modern"
         },
         "order": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "title": "Order of benefits, modalities, structure, enrollment and faq (cta always closes); missing blocks keep their place"
+          "title": "Order of platform, benefits, modalities, structure, enrollment and faq (cta always closes); missing blocks keep their place"
         },
         "variants": {
           "type": "object",
@@ -4830,7 +4847,7 @@
         },
         "section_radius": {
           "type": "string",
-          "title": "Section & card corner rounding: none | sm | md | lg | xl, or empty (follows style)"
+          "title": "Section \u0026 card corner rounding: none | sm | md | lg | xl, or empty (follows style)"
         }
       }
     },
@@ -4855,16 +4872,20 @@
           "$ref": "#/definitions/v1SiteHeroLayout"
         },
         "feature_line": {
-          "$ref": "#/definitions/v1SiteHeroLine"
+          "$ref": "#/definitions/v1SiteHeroLine",
+          "title": "Featured bold line with icon under the subtitle, e.g. Estudia *100% virtual* desde cualquier país"
         },
         "trust_line": {
-          "$ref": "#/definitions/v1SiteHeroLine"
+          "$ref": "#/definitions/v1SiteHeroLine",
+          "title": "Official authorization / backing line under the feature line"
         },
         "secondary_cta": {
-          "$ref": "#/definitions/v1SiteHeroSecondaryCta"
+          "$ref": "#/definitions/v1SiteHeroSecondaryCta",
+          "title": "Editable WhatsApp or secondary CTA button"
         },
         "media": {
-          "$ref": "#/definitions/v1SiteHeroMediaConfig"
+          "$ref": "#/definitions/v1SiteHeroMediaConfig",
+          "title": "Multimedia player controls and overlay configuration"
         }
       },
       "title": "Optional blocks of the split cover; every part may stay empty"
@@ -4928,7 +4949,30 @@
         },
         "cta_size": {
           "type": "string",
-          "title": "md | lg, or empty (md)"
+          "title": "sm | md | lg, or empty (md)"
+        },
+        "media_position": {
+          "type": "string",
+          "title": "right | left | bottom | top, or empty (right)"
+        },
+        "frame_style": {
+          "type": "string",
+          "title": "none | subtle | card | media_only, or empty (none)"
+        },
+        "section_size": {
+          "type": "string",
+          "title": "sm | md | lg, or empty (md)"
+        },
+        "media_size": {
+          "type": "string",
+          "title": "sm | md | lg, or empty (md)"
+        },
+        "content_order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "Order of badge, title, subtitle, lines, promo, highlights, ctas; missing blocks append in default order"
         }
       }
     },
@@ -5144,6 +5188,10 @@
         "cta": {
           "$ref": "#/definitions/v1SiteSection",
           "title": "Closing call to action; no items"
+        },
+        "platform": {
+          "$ref": "#/definitions/v1SiteSection",
+          "title": "What the platform looks like, only in the vivid style: up to four cards, each with a sample screen (key: class |\nassignments | grades | attendance), a title and a text"
         }
       },
       "title": "Blocks of the home page below the cover, in the order the page shows them"
@@ -5412,6 +5460,10 @@
             "type": "object",
             "$ref": "#/definitions/lteduAcademicV1Competency"
           }
+        },
+        "group_name": {
+          "type": "string",
+          "title": "Free text each institution chooses (campo del conocimiento in EBA); empty: no group"
         }
       }
     },

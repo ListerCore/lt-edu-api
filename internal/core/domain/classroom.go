@@ -27,6 +27,7 @@ type Room struct {
 	SubjectID     string
 	SubjectName   string
 	SubjectCode   string
+	SubjectGroup  string
 	LevelID       string
 	LevelName     string
 	GradeID       string

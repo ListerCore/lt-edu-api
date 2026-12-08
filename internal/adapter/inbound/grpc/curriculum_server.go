@@ -47,7 +47,7 @@ func toSubject(s domain.Subject) *academicv1.Subject {
 	return &academicv1.Subject{
 		Id: s.ID, ModuleId: s.ModuleID, Kind: s.Kind, Component: s.Component, Code: s.Code, Name: s.Name, Description: s.Description,
 		WeeklyHours: int32Ptr(s.WeeklyHours), TheoryCredits: int32Ptr(s.TheoryCredits), PracticeCredits: int32Ptr(s.PracticeCredits),
-		Position: int32(s.Position), GradeIds: grades, Competencies: toCompetencies(s.Competencies),
+		Position: int32(s.Position), GradeIds: grades, Competencies: toCompetencies(s.Competencies), GroupName: s.GroupName,
 	}
 }
 
@@ -77,6 +77,7 @@ func subjectInput(in *academicv1.SubjectInput) domain.SubjectInput {
 	return domain.SubjectInput{
 		ModuleID: in.GetModuleId(), Kind: in.GetKind(), Component: in.GetComponent(), Code: in.GetCode(), Name: in.GetName(), Description: in.GetDescription(),
 		WeeklyHours: intPtr(in.WeeklyHours), TheoryCredits: intPtr(in.TheoryCredits), PracticeCredits: intPtr(in.PracticeCredits), GradeIDs: in.GetGradeIds(),
+		GroupName: in.GroupName,
 	}
 }
 

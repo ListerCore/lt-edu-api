@@ -4,6 +4,11 @@
 // 	protoc        (unknown)
 // source: ltedu/institution/v1/institution.proto
 
+// Institution file (Configuración › Institución): the resolutions that authorize the institution (creation, each
+// form of attention per cycle in a CEBA, expansions) and the technical sheet of its e-learning platform, which a
+// CEBA presents to the DRE (RSG N.° 613-2014-MINEDU, numeral 6.2.1). Same metadata and institution scoping as
+// ltedu.academic.v1
+
 package institutionv1
 
 import (
@@ -22,20 +27,24 @@ const (
 )
 
 type Authorization struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Kind          string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
-	LevelId       string                 `protobuf:"bytes,3,opt,name=level_id,json=levelId,proto3" json:"level_id,omitempty"`
-	LevelName     string                 `protobuf:"bytes,4,opt,name=level_name,json=levelName,proto3" json:"level_name,omitempty"`
-	AttentionMode string                 `protobuf:"bytes,5,opt,name=attention_mode,json=attentionMode,proto3" json:"attention_mode,omitempty"`
-	Resolution    string                 `protobuf:"bytes,6,opt,name=resolution,proto3" json:"resolution,omitempty"`
-	IssuedBy      string                 `protobuf:"bytes,7,opt,name=issued_by,json=issuedBy,proto3" json:"issued_by,omitempty"`
-	IssuedOn      string                 `protobuf:"bytes,8,opt,name=issued_on,json=issuedOn,proto3" json:"issued_on,omitempty"`
-	ExpiresOn     string                 `protobuf:"bytes,9,opt,name=expires_on,json=expiresOn,proto3" json:"expires_on,omitempty"`
-	FileNumber    string                 `protobuf:"bytes,10,opt,name=file_number,json=fileNumber,proto3" json:"file_number,omitempty"`
-	Notes         string                 `protobuf:"bytes,11,opt,name=notes,proto3" json:"notes,omitempty"`
-	InForce       bool                   `protobuf:"varint,12,opt,name=in_force,json=inForce,proto3" json:"in_force,omitempty"`
-	Files         int32                  `protobuf:"varint,13,opt,name=files,proto3" json:"files,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// creation | attention_mode | expansion | other
+	Kind string `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	// attention_mode only: the cycle (empty = every cycle) and the form it authorizes
+	LevelId       string `protobuf:"bytes,3,opt,name=level_id,json=levelId,proto3" json:"level_id,omitempty"`
+	LevelName     string `protobuf:"bytes,4,opt,name=level_name,json=levelName,proto3" json:"level_name,omitempty"`
+	AttentionMode string `protobuf:"bytes,5,opt,name=attention_mode,json=attentionMode,proto3" json:"attention_mode,omitempty"`
+	Resolution    string `protobuf:"bytes,6,opt,name=resolution,proto3" json:"resolution,omitempty"`
+	IssuedBy      string `protobuf:"bytes,7,opt,name=issued_by,json=issuedBy,proto3" json:"issued_by,omitempty"`
+	// YYYY-MM-DD; expires_on empty when it has no term
+	IssuedOn   string `protobuf:"bytes,8,opt,name=issued_on,json=issuedOn,proto3" json:"issued_on,omitempty"`
+	ExpiresOn  string `protobuf:"bytes,9,opt,name=expires_on,json=expiresOn,proto3" json:"expires_on,omitempty"`
+	FileNumber string `protobuf:"bytes,10,opt,name=file_number,json=fileNumber,proto3" json:"file_number,omitempty"`
+	Notes      string `protobuf:"bytes,11,opt,name=notes,proto3" json:"notes,omitempty"`
+	// In force today
+	InForce       bool  `protobuf:"varint,12,opt,name=in_force,json=inForce,proto3" json:"in_force,omitempty"`
+	Files         int32 `protobuf:"varint,13,opt,name=files,proto3" json:"files,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -162,27 +171,30 @@ func (x *Authorization) GetFiles() int32 {
 }
 
 type PlatformSheet struct {
-	state                  protoimpl.MessageState `protogen:"open.v1"`
-	PlatformName           string                 `protobuf:"bytes,1,opt,name=platform_name,json=platformName,proto3" json:"platform_name,omitempty"`
-	Url                    string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
-	Technology             string                 `protobuf:"bytes,3,opt,name=technology,proto3" json:"technology,omitempty"`
-	Administrator          string                 `protobuf:"bytes,4,opt,name=administrator,proto3" json:"administrator,omitempty"`
-	AccessProfiles         string                 `protobuf:"bytes,5,opt,name=access_profiles,json=accessProfiles,proto3" json:"access_profiles,omitempty"`
-	HostingKind            string                 `protobuf:"bytes,6,opt,name=hosting_kind,json=hostingKind,proto3" json:"hosting_kind,omitempty"`
-	HostingOther           string                 `protobuf:"bytes,7,opt,name=hosting_other,json=hostingOther,proto3" json:"hosting_other,omitempty"`
-	Provider               string                 `protobuf:"bytes,8,opt,name=provider,proto3" json:"provider,omitempty"`
-	Instance               string                 `protobuf:"bytes,9,opt,name=instance,proto3" json:"instance,omitempty"`
-	ContractReference      string                 `protobuf:"bytes,10,opt,name=contract_reference,json=contractReference,proto3" json:"contract_reference,omitempty"`
-	ServiceStatus          string                 `protobuf:"bytes,11,opt,name=service_status,json=serviceStatus,proto3" json:"service_status,omitempty"`
-	ValidUntil             string                 `protobuf:"bytes,12,opt,name=valid_until,json=validUntil,proto3" json:"valid_until,omitempty"`
-	TechnicalLead          string                 `protobuf:"bytes,13,opt,name=technical_lead,json=technicalLead,proto3" json:"technical_lead,omitempty"`
-	TechnicalLeadSpecialty string                 `protobuf:"bytes,14,opt,name=technical_lead_specialty,json=technicalLeadSpecialty,proto3" json:"technical_lead_specialty,omitempty"`
-	TechnicalLeadCip       string                 `protobuf:"bytes,15,opt,name=technical_lead_cip,json=technicalLeadCip,proto3" json:"technical_lead_cip,omitempty"`
-	UpdatedByName          string                 `protobuf:"bytes,16,opt,name=updated_by_name,json=updatedByName,proto3" json:"updated_by_name,omitempty"`
-	UpdatedAt              string                 `protobuf:"bytes,17,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	Files                  int32                  `protobuf:"varint,18,opt,name=files,proto3" json:"files,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PlatformName   string                 `protobuf:"bytes,1,opt,name=platform_name,json=platformName,proto3" json:"platform_name,omitempty"`
+	Url            string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
+	Technology     string                 `protobuf:"bytes,3,opt,name=technology,proto3" json:"technology,omitempty"`
+	Administrator  string                 `protobuf:"bytes,4,opt,name=administrator,proto3" json:"administrator,omitempty"`
+	AccessProfiles string                 `protobuf:"bytes,5,opt,name=access_profiles,json=accessProfiles,proto3" json:"access_profiles,omitempty"`
+	// hosting | own_server | other
+	HostingKind       string `protobuf:"bytes,6,opt,name=hosting_kind,json=hostingKind,proto3" json:"hosting_kind,omitempty"`
+	HostingOther      string `protobuf:"bytes,7,opt,name=hosting_other,json=hostingOther,proto3" json:"hosting_other,omitempty"`
+	Provider          string `protobuf:"bytes,8,opt,name=provider,proto3" json:"provider,omitempty"`
+	Instance          string `protobuf:"bytes,9,opt,name=instance,proto3" json:"instance,omitempty"`
+	ContractReference string `protobuf:"bytes,10,opt,name=contract_reference,json=contractReference,proto3" json:"contract_reference,omitempty"`
+	ServiceStatus     string `protobuf:"bytes,11,opt,name=service_status,json=serviceStatus,proto3" json:"service_status,omitempty"`
+	// YYYY-MM-DD or empty
+	ValidUntil             string `protobuf:"bytes,12,opt,name=valid_until,json=validUntil,proto3" json:"valid_until,omitempty"`
+	TechnicalLead          string `protobuf:"bytes,13,opt,name=technical_lead,json=technicalLead,proto3" json:"technical_lead,omitempty"`
+	TechnicalLeadSpecialty string `protobuf:"bytes,14,opt,name=technical_lead_specialty,json=technicalLeadSpecialty,proto3" json:"technical_lead_specialty,omitempty"`
+	TechnicalLeadCip       string `protobuf:"bytes,15,opt,name=technical_lead_cip,json=technicalLeadCip,proto3" json:"technical_lead_cip,omitempty"`
+	// Read-only
+	UpdatedByName string `protobuf:"bytes,16,opt,name=updated_by_name,json=updatedByName,proto3" json:"updated_by_name,omitempty"`
+	UpdatedAt     string `protobuf:"bytes,17,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Files         int32  `protobuf:"varint,18,opt,name=files,proto3" json:"files,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PlatformSheet) Reset() {
@@ -386,14 +398,15 @@ func (x *GetInstitutionFileRequest) GetInstitutionSlug() string {
 }
 
 type GetInstitutionFileResponse struct {
-	state                   protoimpl.MessageState `protogen:"open.v1"`
-	InstitutionId           string                 `protobuf:"bytes,1,opt,name=institution_id,json=institutionId,proto3" json:"institution_id,omitempty"`
-	InstitutionName         string                 `protobuf:"bytes,2,opt,name=institution_name,json=institutionName,proto3" json:"institution_name,omitempty"`
-	InstitutionKind         string                 `protobuf:"bytes,3,opt,name=institution_kind,json=institutionKind,proto3" json:"institution_kind,omitempty"`
-	Authorizations          []*Authorization       `protobuf:"bytes,4,rep,name=authorizations,proto3" json:"authorizations,omitempty"`
-	Platform                *PlatformSheet         `protobuf:"bytes,5,opt,name=platform,proto3" json:"platform,omitempty"`
-	CanManageAuthorizations bool                   `protobuf:"varint,6,opt,name=can_manage_authorizations,json=canManageAuthorizations,proto3" json:"can_manage_authorizations,omitempty"`
-	CanEditPlatform         bool                   `protobuf:"varint,7,opt,name=can_edit_platform,json=canEditPlatform,proto3" json:"can_edit_platform,omitempty"`
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	InstitutionId   string                 `protobuf:"bytes,1,opt,name=institution_id,json=institutionId,proto3" json:"institution_id,omitempty"`
+	InstitutionName string                 `protobuf:"bytes,2,opt,name=institution_name,json=institutionName,proto3" json:"institution_name,omitempty"`
+	// ebr | eba | ebe | cepre | institute
+	InstitutionKind         string           `protobuf:"bytes,3,opt,name=institution_kind,json=institutionKind,proto3" json:"institution_kind,omitempty"`
+	Authorizations          []*Authorization `protobuf:"bytes,4,rep,name=authorizations,proto3" json:"authorizations,omitempty"`
+	Platform                *PlatformSheet   `protobuf:"bytes,5,opt,name=platform,proto3" json:"platform,omitempty"`
+	CanManageAuthorizations bool             `protobuf:"varint,6,opt,name=can_manage_authorizations,json=canManageAuthorizations,proto3" json:"can_manage_authorizations,omitempty"`
+	CanEditPlatform         bool             `protobuf:"varint,7,opt,name=can_edit_platform,json=canEditPlatform,proto3" json:"can_edit_platform,omitempty"`
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
 }
@@ -480,9 +493,10 @@ func (x *GetInstitutionFileResponse) GetCanEditPlatform() bool {
 type SaveAuthorizationRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	InstitutionSlug string                 `protobuf:"bytes,1,opt,name=institution_slug,json=institutionSlug,proto3" json:"institution_slug,omitempty"`
-	Authorization   *Authorization         `protobuf:"bytes,2,opt,name=authorization,proto3" json:"authorization,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Empty id creates
+	Authorization *Authorization `protobuf:"bytes,2,opt,name=authorization,proto3" json:"authorization,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SaveAuthorizationRequest) Reset() {
@@ -758,18 +772,22 @@ func (x *SavePlatformSheetResponse) GetPlatform() *PlatformSheet {
 }
 
 type AuditEvent struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	UserName      string                 `protobuf:"bytes,3,opt,name=user_name,json=userName,proto3" json:"user_name,omitempty"`
-	Role          string                 `protobuf:"bytes,4,opt,name=role,proto3" json:"role,omitempty"`
-	Module        string                 `protobuf:"bytes,5,opt,name=module,proto3" json:"module,omitempty"`
-	Action        string                 `protobuf:"bytes,6,opt,name=action,proto3" json:"action,omitempty"`
-	Entity        string                 `protobuf:"bytes,7,opt,name=entity,proto3" json:"entity,omitempty"`
-	EntityId      string                 `protobuf:"bytes,8,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
-	Summary       string                 `protobuf:"bytes,9,opt,name=summary,proto3" json:"summary,omitempty"`
-	ChangesJson   string                 `protobuf:"bytes,10,opt,name=changes_json,json=changesJson,proto3" json:"changes_json,omitempty"`
-	CreatedAt     string                 `protobuf:"bytes,11,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Id       string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId   string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	UserName string                 `protobuf:"bytes,3,opt,name=user_name,json=userName,proto3" json:"user_name,omitempty"`
+	Role     string                 `protobuf:"bytes,4,opt,name=role,proto3" json:"role,omitempty"`
+	// Panel module (institution, structure, periods, users…)
+	Module string `protobuf:"bytes,5,opt,name=module,proto3" json:"module,omitempty"`
+	// create | update | delete | status | grant | revoke | other
+	Action   string `protobuf:"bytes,6,opt,name=action,proto3" json:"action,omitempty"`
+	Entity   string `protobuf:"bytes,7,opt,name=entity,proto3" json:"entity,omitempty"`
+	EntityId string `protobuf:"bytes,8,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
+	Summary  string `protobuf:"bytes,9,opt,name=summary,proto3" json:"summary,omitempty"`
+	// Detail as JSON ({"field": [before, after]}), "{}" when none
+	ChangesJson string `protobuf:"bytes,10,opt,name=changes_json,json=changesJson,proto3" json:"changes_json,omitempty"`
+	// RFC 3339
+	CreatedAt     string `protobuf:"bytes,11,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -884,15 +902,17 @@ func (x *AuditEvent) GetCreatedAt() string {
 type ListAuditEventsRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	InstitutionSlug string                 `protobuf:"bytes,1,opt,name=institution_slug,json=institutionSlug,proto3" json:"institution_slug,omitempty"`
-	Module          string                 `protobuf:"bytes,2,opt,name=module,proto3" json:"module,omitempty"`
-	UserId          string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	From            string                 `protobuf:"bytes,4,opt,name=from,proto3" json:"from,omitempty"`
-	To              string                 `protobuf:"bytes,5,opt,name=to,proto3" json:"to,omitempty"`
-	BeforeAt        string                 `protobuf:"bytes,6,opt,name=before_at,json=beforeAt,proto3" json:"before_at,omitempty"`
-	BeforeId        string                 `protobuf:"bytes,7,opt,name=before_id,json=beforeId,proto3" json:"before_id,omitempty"`
-	Limit           int32                  `protobuf:"varint,8,opt,name=limit,proto3" json:"limit,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Optional filters; from / to are YYYY-MM-DD, to included
+	Module string `protobuf:"bytes,2,opt,name=module,proto3" json:"module,omitempty"`
+	UserId string `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	From   string `protobuf:"bytes,4,opt,name=from,proto3" json:"from,omitempty"`
+	To     string `protobuf:"bytes,5,opt,name=to,proto3" json:"to,omitempty"`
+	// Cursor from the previous page (both or neither)
+	BeforeAt      string `protobuf:"bytes,6,opt,name=before_at,json=beforeAt,proto3" json:"before_at,omitempty"`
+	BeforeId      string `protobuf:"bytes,7,opt,name=before_id,json=beforeId,proto3" json:"before_id,omitempty"`
+	Limit         int32  `protobuf:"varint,8,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListAuditEventsRequest) Reset() {
@@ -1050,15 +1070,17 @@ func (x *ListAuditEventsResponse) GetNextBeforeId() string {
 }
 
 type Member struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Pending       bool                   `protobuf:"varint,2,opt,name=pending,proto3" json:"pending,omitempty"`
-	UserId        string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Email         string                 `protobuf:"bytes,4,opt,name=email,proto3" json:"email,omitempty"`
-	FullName      string                 `protobuf:"bytes,5,opt,name=full_name,json=fullName,proto3" json:"full_name,omitempty"`
-	Role          string                 `protobuf:"bytes,6,opt,name=role,proto3" json:"role,omitempty"`
-	Since         string                 `protobuf:"bytes,7,opt,name=since,proto3" json:"since,omitempty"`
-	LastSignInAt  string                 `protobuf:"bytes,8,opt,name=last_sign_in_at,json=lastSignInAt,proto3" json:"last_sign_in_at,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Role assignment id, or invitation id when pending
+	Id       string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Pending  bool   `protobuf:"varint,2,opt,name=pending,proto3" json:"pending,omitempty"`
+	UserId   string `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Email    string `protobuf:"bytes,4,opt,name=email,proto3" json:"email,omitempty"`
+	FullName string `protobuf:"bytes,5,opt,name=full_name,json=fullName,proto3" json:"full_name,omitempty"`
+	Role     string `protobuf:"bytes,6,opt,name=role,proto3" json:"role,omitempty"`
+	// RFC 3339: granted or invited at; last sign-in empty when never
+	Since         string `protobuf:"bytes,7,opt,name=since,proto3" json:"since,omitempty"`
+	LastSignInAt  string `protobuf:"bytes,8,opt,name=last_sign_in_at,json=lastSignInAt,proto3" json:"last_sign_in_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1194,12 +1216,14 @@ func (x *ListMembersRequest) GetInstitutionSlug() string {
 }
 
 type ListMembersResponse struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	Members        []*Member              `protobuf:"bytes,1,rep,name=members,proto3" json:"members,omitempty"`
-	GrantableRoles []string               `protobuf:"bytes,2,rep,name=grantable_roles,json=grantableRoles,proto3" json:"grantable_roles,omitempty"`
-	SelfUserId     string                 `protobuf:"bytes,3,opt,name=self_user_id,json=selfUserId,proto3" json:"self_user_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Members []*Member              `protobuf:"bytes,1,rep,name=members,proto3" json:"members,omitempty"`
+	// Role codes this page can give in the institution's kind
+	GrantableRoles []string `protobuf:"bytes,2,rep,name=grantable_roles,json=grantableRoles,proto3" json:"grantable_roles,omitempty"`
+	// The person asking, who cannot revoke their own access
+	SelfUserId    string `protobuf:"bytes,3,opt,name=self_user_id,json=selfUserId,proto3" json:"self_user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListMembersResponse) Reset() {
@@ -1314,8 +1338,9 @@ func (x *GrantMemberRequest) GetRole() string {
 }
 
 type GrantMemberResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Pending       bool                   `protobuf:"varint,1,opt,name=pending,proto3" json:"pending,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// true: no account yet, an invitation was left
+	Pending       bool `protobuf:"varint,1,opt,name=pending,proto3" json:"pending,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1446,10 +1471,11 @@ func (*RevokeMemberResponse) Descriptor() ([]byte, []int) {
 }
 
 type Module struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Enabled       bool                   `protobuf:"varint,3,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Panel module key (payments, classroom, mock-exams, compliance, apafa)
+	Key           string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Enabled       bool   `protobuf:"varint,3,opt,name=enabled,proto3" json:"enabled,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1705,35 +1731,57 @@ func (x *SetModuleResponse) GetModule() *Module {
 	return nil
 }
 
+// Every empty field means "keep the platform's own value"
 type Site struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	DisplayName     string                 `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Tagline         string                 `protobuf:"bytes,2,opt,name=tagline,proto3" json:"tagline,omitempty"`
-	Description     string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	LogoUrl         string                 `protobuf:"bytes,4,opt,name=logo_url,json=logoUrl,proto3" json:"logo_url,omitempty"`
-	HeroImage       string                 `protobuf:"bytes,5,opt,name=hero_image,json=heroImage,proto3" json:"hero_image,omitempty"`
-	PrimaryColor    string                 `protobuf:"bytes,6,opt,name=primary_color,json=primaryColor,proto3" json:"primary_color,omitempty"`
-	AccentColor     string                 `protobuf:"bytes,7,opt,name=accent_color,json=accentColor,proto3" json:"accent_color,omitempty"`
-	Phone           string                 `protobuf:"bytes,8,opt,name=phone,proto3" json:"phone,omitempty"`
-	WhatsappNumber  string                 `protobuf:"bytes,9,opt,name=whatsapp_number,json=whatsappNumber,proto3" json:"whatsapp_number,omitempty"`
-	WhatsappMessage string                 `protobuf:"bytes,10,opt,name=whatsapp_message,json=whatsappMessage,proto3" json:"whatsapp_message,omitempty"`
-	EmailInfo       string                 `protobuf:"bytes,11,opt,name=email_info,json=emailInfo,proto3" json:"email_info,omitempty"`
-	EmailSupport    string                 `protobuf:"bytes,12,opt,name=email_support,json=emailSupport,proto3" json:"email_support,omitempty"`
-	EmailPrivacy    string                 `protobuf:"bytes,13,opt,name=email_privacy,json=emailPrivacy,proto3" json:"email_privacy,omitempty"`
-	Address         string                 `protobuf:"bytes,14,opt,name=address,proto3" json:"address,omitempty"`
-	City            string                 `protobuf:"bytes,15,opt,name=city,proto3" json:"city,omitempty"`
-	MapsUrl         string                 `protobuf:"bytes,16,opt,name=maps_url,json=mapsUrl,proto3" json:"maps_url,omitempty"`
-	HeroBadge       string                 `protobuf:"bytes,17,opt,name=hero_badge,json=heroBadge,proto3" json:"hero_badge,omitempty"`
-	HeroTitle       string                 `protobuf:"bytes,18,opt,name=hero_title,json=heroTitle,proto3" json:"hero_title,omitempty"`
-	HeroSubtitle    string                 `protobuf:"bytes,19,opt,name=hero_subtitle,json=heroSubtitle,proto3" json:"hero_subtitle,omitempty"`
-	Highlights      []*SiteHighlight       `protobuf:"bytes,20,rep,name=highlights,proto3" json:"highlights,omitempty"`
-	UpdatedByName   string                 `protobuf:"bytes,21,opt,name=updated_by_name,json=updatedByName,proto3" json:"updated_by_name,omitempty"`
-	UpdatedAt       string                 `protobuf:"bytes,22,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	Sections        *SiteSections          `protobuf:"bytes,23,opt,name=sections,proto3" json:"sections,omitempty"`
-	Design          *SiteDesign            `protobuf:"bytes,24,opt,name=design,proto3" json:"design,omitempty"`
-	Hero            *SiteHero              `protobuf:"bytes,30,opt,name=hero,proto3" json:"hero,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	DisplayName string                 `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Tagline     string                 `protobuf:"bytes,2,opt,name=tagline,proto3" json:"tagline,omitempty"`
+	Description string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	// https URL of the logo (square, transparent background), usually on a CDN
+	LogoUrl string `protobuf:"bytes,4,opt,name=logo_url,json=logoUrl,proto3" json:"logo_url,omitempty"`
+	// Read-only: file name of the cover uploaded from the panel (POST /api/v1/panel/sites/{slug}/hero), served at
+	// GET /api/v1/sites/{slug}/hero/{hero_image}; empty without one. Saving the site keeps it
+	HeroImage string `protobuf:"bytes,5,opt,name=hero_image,json=heroImage,proto3" json:"hero_image,omitempty"`
+	// #rrggbb
+	PrimaryColor string `protobuf:"bytes,6,opt,name=primary_color,json=primaryColor,proto3" json:"primary_color,omitempty"`
+	AccentColor  string `protobuf:"bytes,7,opt,name=accent_color,json=accentColor,proto3" json:"accent_color,omitempty"`
+	Phone        string `protobuf:"bytes,8,opt,name=phone,proto3" json:"phone,omitempty"`
+	// Digits only, with country code
+	WhatsappNumber  string `protobuf:"bytes,9,opt,name=whatsapp_number,json=whatsappNumber,proto3" json:"whatsapp_number,omitempty"`
+	WhatsappMessage string `protobuf:"bytes,10,opt,name=whatsapp_message,json=whatsappMessage,proto3" json:"whatsapp_message,omitempty"`
+	EmailInfo       string `protobuf:"bytes,11,opt,name=email_info,json=emailInfo,proto3" json:"email_info,omitempty"`
+	EmailSupport    string `protobuf:"bytes,12,opt,name=email_support,json=emailSupport,proto3" json:"email_support,omitempty"`
+	EmailPrivacy    string `protobuf:"bytes,13,opt,name=email_privacy,json=emailPrivacy,proto3" json:"email_privacy,omitempty"`
+	Address         string `protobuf:"bytes,14,opt,name=address,proto3" json:"address,omitempty"`
+	City            string `protobuf:"bytes,15,opt,name=city,proto3" json:"city,omitempty"`
+	MapsUrl         string `protobuf:"bytes,16,opt,name=maps_url,json=mapsUrl,proto3" json:"maps_url,omitempty"`
+	HeroBadge       string `protobuf:"bytes,17,opt,name=hero_badge,json=heroBadge,proto3" json:"hero_badge,omitempty"`
+	HeroTitle       string `protobuf:"bytes,18,opt,name=hero_title,json=heroTitle,proto3" json:"hero_title,omitempty"`
+	HeroSubtitle    string `protobuf:"bytes,19,opt,name=hero_subtitle,json=heroSubtitle,proto3" json:"hero_subtitle,omitempty"`
+	// Up to four (the full-screen cover shows the first three)
+	Highlights []*SiteHighlight `protobuf:"bytes,20,rep,name=highlights,proto3" json:"highlights,omitempty"`
+	// Read-only; updated_at empty while the institution has not saved its site
+	UpdatedByName string `protobuf:"bytes,21,opt,name=updated_by_name,json=updatedByName,proto3" json:"updated_by_name,omitempty"`
+	UpdatedAt     string `protobuf:"bytes,22,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Blocks of the home page below the cover. Always set when read; leaving it out on save keeps the stored ones
+	Sections *SiteSections `protobuf:"bytes,23,opt,name=sections,proto3" json:"sections,omitempty"`
+	// Look of the site. Always set when read. Only the platform superadmin changes it, together with logo_url,
+	// primary_color and accent_color: for anyone else the stored ones stay. Leaving it out on save keeps it
+	Design *SiteDesign `protobuf:"bytes,24,opt,name=design,proto3" json:"design,omitempty"`
+	// Read-only: file name of the cover video (MP4) uploaded with POST /api/v1/panel/sites/{slug}/video, served at
+	// GET /api/v1/sites/{slug}/video/{hero_video}; empty without one. Saving the site keeps it
+	HeroVideo string `protobuf:"bytes,25,opt,name=hero_video,json=heroVideo,proto3" json:"hero_video,omitempty"`
+	// https address of each social profile, on that network's own domain; empty shows no button
+	FacebookUrl  string `protobuf:"bytes,26,opt,name=facebook_url,json=facebookUrl,proto3" json:"facebook_url,omitempty"`
+	InstagramUrl string `protobuf:"bytes,27,opt,name=instagram_url,json=instagramUrl,proto3" json:"instagram_url,omitempty"`
+	YoutubeUrl   string `protobuf:"bytes,28,opt,name=youtube_url,json=youtubeUrl,proto3" json:"youtube_url,omitempty"`
+	TiktokUrl    string `protobuf:"bytes,29,opt,name=tiktok_url,json=tiktokUrl,proto3" json:"tiktok_url,omitempty"`
+	// Optional content of the split cover (design.variants.hero = split_showcase). Always set when read; dirección edits it
+	// like the rest of the content. Empty parts fall back to the cover texts, the highlights, the cover image and the logo.
+	// Leaving it out on save keeps the stored one
+	Hero          *SiteHero `protobuf:"bytes,30,opt,name=hero,proto3" json:"hero,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Site) Reset() {
@@ -1934,6 +1982,41 @@ func (x *Site) GetDesign() *SiteDesign {
 	return nil
 }
 
+func (x *Site) GetHeroVideo() string {
+	if x != nil {
+		return x.HeroVideo
+	}
+	return ""
+}
+
+func (x *Site) GetFacebookUrl() string {
+	if x != nil {
+		return x.FacebookUrl
+	}
+	return ""
+}
+
+func (x *Site) GetInstagramUrl() string {
+	if x != nil {
+		return x.InstagramUrl
+	}
+	return ""
+}
+
+func (x *Site) GetYoutubeUrl() string {
+	if x != nil {
+		return x.YoutubeUrl
+	}
+	return ""
+}
+
+func (x *Site) GetTiktokUrl() string {
+	if x != nil {
+		return x.TiktokUrl
+	}
+	return ""
+}
+
 func (x *Site) GetHero() *SiteHero {
 	if x != nil {
 		return x.Hero
@@ -1941,16 +2024,22 @@ func (x *Site) GetHero() *SiteHero {
 	return nil
 }
 
+// Optional blocks of the split cover; every part may stay empty
 type SiteHero struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Promo         *SiteHeroPromo         `protobuf:"bytes,1,opt,name=promo,proto3" json:"promo,omitempty"`
-	PrimaryCta    *SiteHeroCta           `protobuf:"bytes,2,opt,name=primary_cta,json=primaryCta,proto3" json:"primary_cta,omitempty"`
-	Slides        []*SiteHeroSlide       `protobuf:"bytes,3,rep,name=slides,proto3" json:"slides,omitempty"`
-	Layout        *SiteHeroLayout        `protobuf:"bytes,4,opt,name=layout,proto3" json:"layout,omitempty"`
-	FeatureLine   *SiteHeroLine          `protobuf:"bytes,5,opt,name=feature_line,json=featureLine,proto3" json:"feature_line,omitempty"`
-	TrustLine     *SiteHeroLine          `protobuf:"bytes,6,opt,name=trust_line,json=trustLine,proto3" json:"trust_line,omitempty"`
-	SecondaryCta  *SiteHeroSecondaryCta  `protobuf:"bytes,7,opt,name=secondary_cta,json=secondaryCta,proto3" json:"secondary_cta,omitempty"`
-	Media         *SiteHeroMediaConfig   `protobuf:"bytes,8,opt,name=media,proto3" json:"media,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Promo      *SiteHeroPromo         `protobuf:"bytes,1,opt,name=promo,proto3" json:"promo,omitempty"`
+	PrimaryCta *SiteHeroCta           `protobuf:"bytes,2,opt,name=primary_cta,json=primaryCta,proto3" json:"primary_cta,omitempty"`
+	// Up to three images or videos for the media panel; none shows the cover image (or the logo on the brand colors)
+	Slides []*SiteHeroSlide `protobuf:"bytes,3,rep,name=slides,proto3" json:"slides,omitempty"`
+	Layout *SiteHeroLayout  `protobuf:"bytes,4,opt,name=layout,proto3" json:"layout,omitempty"`
+	// Featured bold line with icon under the subtitle, e.g. Estudia *100% virtual* desde cualquier país
+	FeatureLine *SiteHeroLine `protobuf:"bytes,5,opt,name=feature_line,json=featureLine,proto3" json:"feature_line,omitempty"`
+	// Official authorization / backing line under the feature line
+	TrustLine *SiteHeroLine `protobuf:"bytes,6,opt,name=trust_line,json=trustLine,proto3" json:"trust_line,omitempty"`
+	// Editable WhatsApp or secondary CTA button
+	SecondaryCta *SiteHeroSecondaryCta `protobuf:"bytes,7,opt,name=secondary_cta,json=secondaryCta,proto3" json:"secondary_cta,omitempty"`
+	// Multimedia player controls and overlay configuration
+	Media         *SiteHeroMediaConfig `protobuf:"bytes,8,opt,name=media,proto3" json:"media,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2041,16 +2130,24 @@ func (x *SiteHero) GetMedia() *SiteHeroMediaConfig {
 	return nil
 }
 
+// Promotional band under the subtitle; hidden while disabled or without a value
 type SiteHeroPromo struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Enabled       bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	Label         string                 `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"`
-	OldValue      string                 `protobuf:"bytes,3,opt,name=old_value,json=oldValue,proto3" json:"old_value,omitempty"`
-	Value         string                 `protobuf:"bytes,4,opt,name=value,proto3" json:"value,omitempty"`
-	Note          string                 `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
-	Icon          string                 `protobuf:"bytes,6,opt,name=icon,proto3" json:"icon,omitempty"`
-	Tone          string                 `protobuf:"bytes,7,opt,name=tone,proto3" json:"tone,omitempty"`
-	NoteStyle     string                 `protobuf:"bytes,8,opt,name=note_style,json=noteStyle,proto3" json:"note_style,omitempty"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Enabled bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// Up to 40 characters, e.g. PROMOCIÓN MATRÍCULA
+	Label string `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"`
+	// Previous price or text, shown struck through; up to 30
+	OldValue string `protobuf:"bytes,3,opt,name=old_value,json=oldValue,proto3" json:"old_value,omitempty"`
+	// Main value, required when enabled; up to 30
+	Value string `protobuf:"bytes,4,opt,name=value,proto3" json:"value,omitempty"`
+	// Urgency note, e.g. Reserva hoy; up to 60
+	Note string `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
+	// tag | flame | sparkles | award | percent | clock, or empty
+	Icon string `protobuf:"bytes,6,opt,name=icon,proto3" json:"icon,omitempty"`
+	// warm | brand | accent, or empty
+	Tone string `protobuf:"bytes,7,opt,name=tone,proto3" json:"tone,omitempty"`
+	// pill | text, or empty
+	NoteStyle     string `protobuf:"bytes,8,opt,name=note_style,json=noteStyle,proto3" json:"note_style,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2141,11 +2238,15 @@ func (x *SiteHeroPromo) GetNoteStyle() string {
 	return ""
 }
 
+// Main button; empty label and href take the defaults of the institution's kind
 type SiteHeroCta struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Label         string                 `protobuf:"bytes,1,opt,name=label,proto3" json:"label,omitempty"`
-	Href          string                 `protobuf:"bytes,2,opt,name=href,proto3" json:"href,omitempty"`
-	Icon          string                 `protobuf:"bytes,3,opt,name=icon,proto3" json:"icon,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Up to 40 characters
+	Label string `protobuf:"bytes,1,opt,name=label,proto3" json:"label,omitempty"`
+	// https://… address, an inner path (/contact) or an anchor of the home page (#matricula)
+	Href string `protobuf:"bytes,2,opt,name=href,proto3" json:"href,omitempty"`
+	// send | log-in | pen | calendar | phone | graduation | arrow-right | sparkles | message, or empty
+	Icon          string `protobuf:"bytes,3,opt,name=icon,proto3" json:"icon,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2202,12 +2303,17 @@ func (x *SiteHeroCta) GetIcon() string {
 }
 
 type SiteHeroSlide struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
-	Url           string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
-	Alt           string                 `protobuf:"bytes,3,opt,name=alt,proto3" json:"alt,omitempty"`
-	PosterUrl     string                 `protobuf:"bytes,4,opt,name=poster_url,json=posterUrl,proto3" json:"poster_url,omitempty"`
-	Caption       string                 `protobuf:"bytes,5,opt,name=caption,proto3" json:"caption,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// image | video | youtube
+	Kind string `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	// https address of the file (or YouTube watch/share/embed URL when kind=youtube)
+	Url string `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
+	// Description of the image (required for images); up to 120 characters
+	Alt string `protobuf:"bytes,3,opt,name=alt,proto3" json:"alt,omitempty"`
+	// Optional https image shown before a video plays
+	PosterUrl string `protobuf:"bytes,4,opt,name=poster_url,json=posterUrl,proto3" json:"poster_url,omitempty"`
+	// Optional visible caption/title overlay; up to 80 characters
+	Caption       string `protobuf:"bytes,5,opt,name=caption,proto3" json:"caption,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2277,20 +2383,436 @@ func (x *SiteHeroSlide) GetCaption() string {
 	return ""
 }
 
+type SiteHeroLayout struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// left | center, or empty (left)
+	Align string `protobuf:"bytes,1,opt,name=align,proto3" json:"align,omitempty"`
+	// asterisks | full, or empty (asterisks)
+	TitleGradient  string `protobuf:"bytes,2,opt,name=title_gradient,json=titleGradient,proto3" json:"title_gradient,omitempty"`
+	HideBadge      bool   `protobuf:"varint,3,opt,name=hide_badge,json=hideBadge,proto3" json:"hide_badge,omitempty"`
+	HideSubtitle   bool   `protobuf:"varint,4,opt,name=hide_subtitle,json=hideSubtitle,proto3" json:"hide_subtitle,omitempty"`
+	HideHighlights bool   `protobuf:"varint,5,opt,name=hide_highlights,json=hideHighlights,proto3" json:"hide_highlights,omitempty"`
+	// soft | solid, or empty (soft)
+	HighlightStyle string `protobuf:"bytes,6,opt,name=highlight_style,json=highlightStyle,proto3" json:"highlight_style,omitempty"`
+	HidePrimaryCta bool   `protobuf:"varint,7,opt,name=hide_primary_cta,json=hidePrimaryCta,proto3" json:"hide_primary_cta,omitempty"`
+	// compact | default | large | display, or empty (default)
+	TitleSize string `protobuf:"bytes,8,opt,name=title_size,json=titleSize,proto3" json:"title_size,omitempty"`
+	// sm | md | lg, or empty (md)
+	SubtitleSize string `protobuf:"bytes,9,opt,name=subtitle_size,json=subtitleSize,proto3" json:"subtitle_size,omitempty"`
+	// modern | editorial | geometric | humanist | tech, or empty (modern)
+	FontStyle string `protobuf:"bytes,10,opt,name=font_style,json=fontStyle,proto3" json:"font_style,omitempty"`
+	// sm | md | lg, or empty (md)
+	CtaSize string `protobuf:"bytes,11,opt,name=cta_size,json=ctaSize,proto3" json:"cta_size,omitempty"`
+	// right | left | bottom | top, or empty (right)
+	MediaPosition string `protobuf:"bytes,12,opt,name=media_position,json=mediaPosition,proto3" json:"media_position,omitempty"`
+	// none | subtle | card | media_only, or empty (none)
+	FrameStyle string `protobuf:"bytes,13,opt,name=frame_style,json=frameStyle,proto3" json:"frame_style,omitempty"`
+	// sm | md | lg, or empty (md)
+	SectionSize string `protobuf:"bytes,14,opt,name=section_size,json=sectionSize,proto3" json:"section_size,omitempty"`
+	// sm | md | lg, or empty (md)
+	MediaSize string `protobuf:"bytes,15,opt,name=media_size,json=mediaSize,proto3" json:"media_size,omitempty"`
+	// Order of badge, title, subtitle, lines, promo, highlights, ctas; missing blocks append in default order
+	ContentOrder  []string `protobuf:"bytes,16,rep,name=content_order,json=contentOrder,proto3" json:"content_order,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SiteHeroLayout) Reset() {
+	*x = SiteHeroLayout{}
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SiteHeroLayout) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SiteHeroLayout) ProtoMessage() {}
+
+func (x *SiteHeroLayout) ProtoReflect() protoreflect.Message {
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SiteHeroLayout.ProtoReflect.Descriptor instead.
+func (*SiteHeroLayout) Descriptor() ([]byte, []int) {
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *SiteHeroLayout) GetAlign() string {
+	if x != nil {
+		return x.Align
+	}
+	return ""
+}
+
+func (x *SiteHeroLayout) GetTitleGradient() string {
+	if x != nil {
+		return x.TitleGradient
+	}
+	return ""
+}
+
+func (x *SiteHeroLayout) GetHideBadge() bool {
+	if x != nil {
+		return x.HideBadge
+	}
+	return false
+}
+
+func (x *SiteHeroLayout) GetHideSubtitle() bool {
+	if x != nil {
+		return x.HideSubtitle
+	}
+	return false
+}
+
+func (x *SiteHeroLayout) GetHideHighlights() bool {
+	if x != nil {
+		return x.HideHighlights
+	}
+	return false
+}
+
+func (x *SiteHeroLayout) GetHighlightStyle() string {
+	if x != nil {
+		return x.HighlightStyle
+	}
+	return ""
+}
+
+func (x *SiteHeroLayout) GetHidePrimaryCta() bool {
+	if x != nil {
+		return x.HidePrimaryCta
+	}
+	return false
+}
+
+func (x *SiteHeroLayout) GetTitleSize() string {
+	if x != nil {
+		return x.TitleSize
+	}
+	return ""
+}
+
+func (x *SiteHeroLayout) GetSubtitleSize() string {
+	if x != nil {
+		return x.SubtitleSize
+	}
+	return ""
+}
+
+func (x *SiteHeroLayout) GetFontStyle() string {
+	if x != nil {
+		return x.FontStyle
+	}
+	return ""
+}
+
+func (x *SiteHeroLayout) GetCtaSize() string {
+	if x != nil {
+		return x.CtaSize
+	}
+	return ""
+}
+
+func (x *SiteHeroLayout) GetMediaPosition() string {
+	if x != nil {
+		return x.MediaPosition
+	}
+	return ""
+}
+
+func (x *SiteHeroLayout) GetFrameStyle() string {
+	if x != nil {
+		return x.FrameStyle
+	}
+	return ""
+}
+
+func (x *SiteHeroLayout) GetSectionSize() string {
+	if x != nil {
+		return x.SectionSize
+	}
+	return ""
+}
+
+func (x *SiteHeroLayout) GetMediaSize() string {
+	if x != nil {
+		return x.MediaSize
+	}
+	return ""
+}
+
+func (x *SiteHeroLayout) GetContentOrder() []string {
+	if x != nil {
+		return x.ContentOrder
+	}
+	return nil
+}
+
+type SiteHeroLine struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Enabled       bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	Icon          string                 `protobuf:"bytes,2,opt,name=icon,proto3" json:"icon,omitempty"`
+	Text          string                 `protobuf:"bytes,3,opt,name=text,proto3" json:"text,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SiteHeroLine) Reset() {
+	*x = SiteHeroLine{}
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SiteHeroLine) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SiteHeroLine) ProtoMessage() {}
+
+func (x *SiteHeroLine) ProtoReflect() protoreflect.Message {
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SiteHeroLine.ProtoReflect.Descriptor instead.
+func (*SiteHeroLine) Descriptor() ([]byte, []int) {
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *SiteHeroLine) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *SiteHeroLine) GetIcon() string {
+	if x != nil {
+		return x.Icon
+	}
+	return ""
+}
+
+func (x *SiteHeroLine) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+type SiteHeroSecondaryCta struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Hide  bool                   `protobuf:"varint,1,opt,name=hide,proto3" json:"hide,omitempty"`
+	// whatsapp | custom, or empty (whatsapp)
+	Kind  string `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	Label string `protobuf:"bytes,3,opt,name=label,proto3" json:"label,omitempty"`
+	Href  string `protobuf:"bytes,4,opt,name=href,proto3" json:"href,omitempty"`
+	Icon  string `protobuf:"bytes,5,opt,name=icon,proto3" json:"icon,omitempty"`
+	// whatsapp | outline | soft, or empty (whatsapp)
+	Style         string `protobuf:"bytes,6,opt,name=style,proto3" json:"style,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SiteHeroSecondaryCta) Reset() {
+	*x = SiteHeroSecondaryCta{}
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SiteHeroSecondaryCta) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SiteHeroSecondaryCta) ProtoMessage() {}
+
+func (x *SiteHeroSecondaryCta) ProtoReflect() protoreflect.Message {
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SiteHeroSecondaryCta.ProtoReflect.Descriptor instead.
+func (*SiteHeroSecondaryCta) Descriptor() ([]byte, []int) {
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *SiteHeroSecondaryCta) GetHide() bool {
+	if x != nil {
+		return x.Hide
+	}
+	return false
+}
+
+func (x *SiteHeroSecondaryCta) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *SiteHeroSecondaryCta) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *SiteHeroSecondaryCta) GetHref() string {
+	if x != nil {
+		return x.Href
+	}
+	return ""
+}
+
+func (x *SiteHeroSecondaryCta) GetIcon() string {
+	if x != nil {
+		return x.Icon
+	}
+	return ""
+}
+
+func (x *SiteHeroSecondaryCta) GetStyle() string {
+	if x != nil {
+		return x.Style
+	}
+	return ""
+}
+
+type SiteHeroMediaConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// dock | overlay | minimal, or empty (dock)
+	ControlsMode string `protobuf:"bytes,1,opt,name=controls_mode,json=controlsMode,proto3" json:"controls_mode,omitempty"`
+	// top_right | top_left | none, or empty (top_right)
+	LogoPosition    string `protobuf:"bytes,2,opt,name=logo_position,json=logoPosition,proto3" json:"logo_position,omitempty"`
+	HideCounter     bool   `protobuf:"varint,3,opt,name=hide_counter,json=hideCounter,proto3" json:"hide_counter,omitempty"`
+	HideCenterPlay  bool   `protobuf:"varint,4,opt,name=hide_center_play,json=hideCenterPlay,proto3" json:"hide_center_play,omitempty"`
+	DisableAutoplay bool   `protobuf:"varint,5,opt,name=disable_autoplay,json=disableAutoplay,proto3" json:"disable_autoplay,omitempty"`
+	// none | sm | md | lg | xl, or empty (md)
+	Radius        string `protobuf:"bytes,6,opt,name=radius,proto3" json:"radius,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SiteHeroMediaConfig) Reset() {
+	*x = SiteHeroMediaConfig{}
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SiteHeroMediaConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SiteHeroMediaConfig) ProtoMessage() {}
+
+func (x *SiteHeroMediaConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SiteHeroMediaConfig.ProtoReflect.Descriptor instead.
+func (*SiteHeroMediaConfig) Descriptor() ([]byte, []int) {
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *SiteHeroMediaConfig) GetControlsMode() string {
+	if x != nil {
+		return x.ControlsMode
+	}
+	return ""
+}
+
+func (x *SiteHeroMediaConfig) GetLogoPosition() string {
+	if x != nil {
+		return x.LogoPosition
+	}
+	return ""
+}
+
+func (x *SiteHeroMediaConfig) GetHideCounter() bool {
+	if x != nil {
+		return x.HideCounter
+	}
+	return false
+}
+
+func (x *SiteHeroMediaConfig) GetHideCenterPlay() bool {
+	if x != nil {
+		return x.HideCenterPlay
+	}
+	return false
+}
+
+func (x *SiteHeroMediaConfig) GetDisableAutoplay() bool {
+	if x != nil {
+		return x.DisableAutoplay
+	}
+	return false
+}
+
+func (x *SiteHeroMediaConfig) GetRadius() string {
+	if x != nil {
+		return x.Radius
+	}
+	return ""
+}
+
 type SiteDesign struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	Style           string                 `protobuf:"bytes,1,opt,name=style,proto3" json:"style,omitempty"`
-	Order           []string               `protobuf:"bytes,2,rep,name=order,proto3" json:"order,omitempty"`
-	Variants        map[string]string      `protobuf:"bytes,3,rep,name=variants,proto3" json:"variants,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	AnnouncementBar *SiteAnnouncementBar   `protobuf:"bytes,4,opt,name=announcement_bar,json=announcementBar,proto3" json:"announcement_bar,omitempty"`
-	SectionRadius   string                 `protobuf:"bytes,5,opt,name=section_radius,json=sectionRadius,proto3" json:"section_radius,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// modern | institutional | minimal | vivid; empty is modern
+	Style string `protobuf:"bytes,1,opt,name=style,proto3" json:"style,omitempty"`
+	// Order of platform, benefits, modalities, structure, enrollment and faq (cta always closes); missing blocks keep their place
+	Order []string `protobuf:"bytes,2,rep,name=order,proto3" json:"order,omitempty"`
+	// Layout of each block: benefits mosaic | grid · modalities cards | list · structure timeline | cards ·
+	// enrollment timeline | cards · faq split | simple · cta gradient | simple · hero cover | split_showcase. Missing: the
+	// first one (the hero is the full-screen cover unless the platform picks the split one)
+	Variants map[string]string `protobuf:"bytes,3,rep,name=variants,proto3" json:"variants,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Web configuration engine — Module 1: prioritized announcement bars (stored in iam.institution_sites.design JSONB)
+	AnnouncementBar *SiteAnnouncementBar `protobuf:"bytes,4,opt,name=announcement_bar,json=announcementBar,proto3" json:"announcement_bar,omitempty"`
+	// Section & card corner rounding: none | sm | md | lg | xl, or empty (follows style)
+	SectionRadius string `protobuf:"bytes,5,opt,name=section_radius,json=sectionRadius,proto3" json:"section_radius,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SiteDesign) Reset() {
 	*x = SiteDesign{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[30]
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2302,7 +2824,7 @@ func (x *SiteDesign) String() string {
 func (*SiteDesign) ProtoMessage() {}
 
 func (x *SiteDesign) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[30]
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2315,7 +2837,7 @@ func (x *SiteDesign) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteDesign.ProtoReflect.Descriptor instead.
 func (*SiteDesign) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{30}
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *SiteDesign) GetStyle() string {
@@ -2353,677 +2875,10 @@ func (x *SiteDesign) GetSectionRadius() string {
 	return ""
 }
 
-type SiteHighlight struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Title         string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
-	Text          string                 `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
-	Icon          string                 `protobuf:"bytes,3,opt,name=icon,proto3" json:"icon,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SiteHighlight) Reset() {
-	*x = SiteHighlight{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[31]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SiteHighlight) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SiteHighlight) ProtoMessage() {}
-
-func (x *SiteHighlight) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[31]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SiteHighlight.ProtoReflect.Descriptor instead.
-func (*SiteHighlight) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{31}
-}
-
-func (x *SiteHighlight) GetTitle() string {
-	if x != nil {
-		return x.Title
-	}
-	return ""
-}
-
-func (x *SiteHighlight) GetText() string {
-	if x != nil {
-		return x.Text
-	}
-	return ""
-}
-
-func (x *SiteHighlight) GetIcon() string {
-	if x != nil {
-		return x.Icon
-	}
-	return ""
-}
-
-type SiteSections struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Saved         bool                   `protobuf:"varint,1,opt,name=saved,proto3" json:"saved,omitempty"`
-	Benefits      *SiteSection           `protobuf:"bytes,2,opt,name=benefits,proto3" json:"benefits,omitempty"`
-	Modalities    *SiteSection           `protobuf:"bytes,3,opt,name=modalities,proto3" json:"modalities,omitempty"`
-	Structure     *SiteSection           `protobuf:"bytes,4,opt,name=structure,proto3" json:"structure,omitempty"`
-	Enrollment    *SiteSection           `protobuf:"bytes,5,opt,name=enrollment,proto3" json:"enrollment,omitempty"`
-	Faq           *SiteSection           `protobuf:"bytes,6,opt,name=faq,proto3" json:"faq,omitempty"`
-	Cta           *SiteSection           `protobuf:"bytes,7,opt,name=cta,proto3" json:"cta,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SiteSections) Reset() {
-	*x = SiteSections{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[32]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SiteSections) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SiteSections) ProtoMessage() {}
-
-func (x *SiteSections) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[32]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SiteSections.ProtoReflect.Descriptor instead.
-func (*SiteSections) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{32}
-}
-
-func (x *SiteSections) GetSaved() bool {
-	if x != nil {
-		return x.Saved
-	}
-	return false
-}
-
-func (x *SiteSections) GetBenefits() *SiteSection {
-	if x != nil {
-		return x.Benefits
-	}
-	return nil
-}
-
-func (x *SiteSections) GetModalities() *SiteSection {
-	if x != nil {
-		return x.Modalities
-	}
-	return nil
-}
-
-func (x *SiteSections) GetStructure() *SiteSection {
-	if x != nil {
-		return x.Structure
-	}
-	return nil
-}
-
-func (x *SiteSections) GetEnrollment() *SiteSection {
-	if x != nil {
-		return x.Enrollment
-	}
-	return nil
-}
-
-func (x *SiteSections) GetFaq() *SiteSection {
-	if x != nil {
-		return x.Faq
-	}
-	return nil
-}
-
-func (x *SiteSections) GetCta() *SiteSection {
-	if x != nil {
-		return x.Cta
-	}
-	return nil
-}
-
-type SiteSection struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Enabled       bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	Subtitle      string                 `protobuf:"bytes,3,opt,name=subtitle,proto3" json:"subtitle,omitempty"`
-	Items         []*SiteSectionItem     `protobuf:"bytes,4,rep,name=items,proto3" json:"items,omitempty"`
-	Kicker        string                 `protobuf:"bytes,5,opt,name=kicker,proto3" json:"kicker,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SiteSection) Reset() {
-	*x = SiteSection{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[33]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SiteSection) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SiteSection) ProtoMessage() {}
-
-func (x *SiteSection) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[33]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SiteSection.ProtoReflect.Descriptor instead.
-func (*SiteSection) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{33}
-}
-
-func (x *SiteSection) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-func (x *SiteSection) GetTitle() string {
-	if x != nil {
-		return x.Title
-	}
-	return ""
-}
-
-func (x *SiteSection) GetSubtitle() string {
-	if x != nil {
-		return x.Subtitle
-	}
-	return ""
-}
-
-func (x *SiteSection) GetItems() []*SiteSectionItem {
-	if x != nil {
-		return x.Items
-	}
-	return nil
-}
-
-func (x *SiteSection) GetKicker() string {
-	if x != nil {
-		return x.Kicker
-	}
-	return ""
-}
-
-type SiteSectionItem struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
-	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	Text          string                 `protobuf:"bytes,3,opt,name=text,proto3" json:"text,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SiteSectionItem) Reset() {
-	*x = SiteSectionItem{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[34]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SiteSectionItem) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SiteSectionItem) ProtoMessage() {}
-
-func (x *SiteSectionItem) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[34]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SiteSectionItem.ProtoReflect.Descriptor instead.
-func (*SiteSectionItem) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{34}
-}
-
-func (x *SiteSectionItem) GetKey() string {
-	if x != nil {
-		return x.Key
-	}
-	return ""
-}
-
-func (x *SiteSectionItem) GetTitle() string {
-	if x != nil {
-		return x.Title
-	}
-	return ""
-}
-
-func (x *SiteSectionItem) GetText() string {
-	if x != nil {
-		return x.Text
-	}
-	return ""
-}
-
-type PublicLevel struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Description   string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
-	Grades        []string               `protobuf:"bytes,3,rep,name=grades,proto3" json:"grades,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *PublicLevel) Reset() {
-	*x = PublicLevel{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[35]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PublicLevel) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PublicLevel) ProtoMessage() {}
-
-func (x *PublicLevel) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[35]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use PublicLevel.ProtoReflect.Descriptor instead.
-func (*PublicLevel) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{35}
-}
-
-func (x *PublicLevel) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *PublicLevel) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
-}
-
-func (x *PublicLevel) GetGrades() []string {
-	if x != nil {
-		return x.Grades
-	}
-	return nil
-}
-
-type GetSiteRequest struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	InstitutionSlug string                 `protobuf:"bytes,1,opt,name=institution_slug,json=institutionSlug,proto3" json:"institution_slug,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *GetSiteRequest) Reset() {
-	*x = GetSiteRequest{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[36]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetSiteRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetSiteRequest) ProtoMessage() {}
-
-func (x *GetSiteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[36]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetSiteRequest.ProtoReflect.Descriptor instead.
-func (*GetSiteRequest) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{36}
-}
-
-func (x *GetSiteRequest) GetInstitutionSlug() string {
-	if x != nil {
-		return x.InstitutionSlug
-	}
-	return ""
-}
-
-type GetSiteResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Site          *Site                  `protobuf:"bytes,1,opt,name=site,proto3" json:"site,omitempty"`
-	CanEdit       bool                   `protobuf:"varint,2,opt,name=can_edit,json=canEdit,proto3" json:"can_edit,omitempty"`
-	CanDesign     bool                   `protobuf:"varint,3,opt,name=can_design,json=canDesign,proto3" json:"can_design,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetSiteResponse) Reset() {
-	*x = GetSiteResponse{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[37]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetSiteResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetSiteResponse) ProtoMessage() {}
-
-func (x *GetSiteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[37]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetSiteResponse.ProtoReflect.Descriptor instead.
-func (*GetSiteResponse) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{37}
-}
-
-func (x *GetSiteResponse) GetSite() *Site {
-	if x != nil {
-		return x.Site
-	}
-	return nil
-}
-
-func (x *GetSiteResponse) GetCanEdit() bool {
-	if x != nil {
-		return x.CanEdit
-	}
-	return false
-}
-
-func (x *GetSiteResponse) GetCanDesign() bool {
-	if x != nil {
-		return x.CanDesign
-	}
-	return false
-}
-
-type SaveSiteRequest struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	InstitutionSlug string                 `protobuf:"bytes,1,opt,name=institution_slug,json=institutionSlug,proto3" json:"institution_slug,omitempty"`
-	Site            *Site                  `protobuf:"bytes,2,opt,name=site,proto3" json:"site,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *SaveSiteRequest) Reset() {
-	*x = SaveSiteRequest{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[38]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SaveSiteRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SaveSiteRequest) ProtoMessage() {}
-
-func (x *SaveSiteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[38]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SaveSiteRequest.ProtoReflect.Descriptor instead.
-func (*SaveSiteRequest) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{38}
-}
-
-func (x *SaveSiteRequest) GetInstitutionSlug() string {
-	if x != nil {
-		return x.InstitutionSlug
-	}
-	return ""
-}
-
-func (x *SaveSiteRequest) GetSite() *Site {
-	if x != nil {
-		return x.Site
-	}
-	return nil
-}
-
-type SaveSiteResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Site          *Site                  `protobuf:"bytes,1,opt,name=site,proto3" json:"site,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SaveSiteResponse) Reset() {
-	*x = SaveSiteResponse{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[39]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SaveSiteResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SaveSiteResponse) ProtoMessage() {}
-
-func (x *SaveSiteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[39]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SaveSiteResponse.ProtoReflect.Descriptor instead.
-func (*SaveSiteResponse) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{39}
-}
-
-func (x *SaveSiteResponse) GetSite() *Site {
-	if x != nil {
-		return x.Site
-	}
-	return nil
-}
-
-type GetPublicSiteRequest struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	InstitutionSlug string                 `protobuf:"bytes,1,opt,name=institution_slug,json=institutionSlug,proto3" json:"institution_slug,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *GetPublicSiteRequest) Reset() {
-	*x = GetPublicSiteRequest{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[40]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetPublicSiteRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetPublicSiteRequest) ProtoMessage() {}
-
-func (x *GetPublicSiteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[40]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetPublicSiteRequest.ProtoReflect.Descriptor instead.
-func (*GetPublicSiteRequest) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{40}
-}
-
-func (x *GetPublicSiteRequest) GetInstitutionSlug() string {
-	if x != nil {
-		return x.InstitutionSlug
-	}
-	return ""
-}
-
-type GetPublicSiteResponse struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	Site            *Site                  `protobuf:"bytes,1,opt,name=site,proto3" json:"site,omitempty"`
-	InstitutionName string                 `protobuf:"bytes,2,opt,name=institution_name,json=institutionName,proto3" json:"institution_name,omitempty"`
-	InstitutionKind string                 `protobuf:"bytes,3,opt,name=institution_kind,json=institutionKind,proto3" json:"institution_kind,omitempty"`
-	Levels          []*PublicLevel         `protobuf:"bytes,4,rep,name=levels,proto3" json:"levels,omitempty"`
-	AttentionModes  []string               `protobuf:"bytes,5,rep,name=attention_modes,json=attentionModes,proto3" json:"attention_modes,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *GetPublicSiteResponse) Reset() {
-	*x = GetPublicSiteResponse{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[41]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetPublicSiteResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetPublicSiteResponse) ProtoMessage() {}
-
-func (x *GetPublicSiteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[41]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetPublicSiteResponse.ProtoReflect.Descriptor instead.
-func (*GetPublicSiteResponse) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{41}
-}
-
-func (x *GetPublicSiteResponse) GetSite() *Site {
-	if x != nil {
-		return x.Site
-	}
-	return nil
-}
-
-func (x *GetPublicSiteResponse) GetInstitutionName() string {
-	if x != nil {
-		return x.InstitutionName
-	}
-	return ""
-}
-
-func (x *GetPublicSiteResponse) GetInstitutionKind() string {
-	if x != nil {
-		return x.InstitutionKind
-	}
-	return ""
-}
-
-func (x *GetPublicSiteResponse) GetLevels() []*PublicLevel {
-	if x != nil {
-		return x.Levels
-	}
-	return nil
-}
-
-func (x *GetPublicSiteResponse) GetAttentionModes() []string {
-	if x != nil {
-		return x.AttentionModes
-	}
-	return nil
-}
-
 type SiteAnnouncementBar struct {
-	state         protoimpl.MessageState  `protogen:"open.v1"`
-	Enabled       bool                    `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Enabled bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// Up to 8 configured campaigns; at most 1 renders at any moment
 	Items         []*SiteAnnouncementItem `protobuf:"bytes,2,rep,name=items,proto3" json:"items,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3031,7 +2886,7 @@ type SiteAnnouncementBar struct {
 
 func (x *SiteAnnouncementBar) Reset() {
 	*x = SiteAnnouncementBar{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[42]
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3043,7 +2898,7 @@ func (x *SiteAnnouncementBar) String() string {
 func (*SiteAnnouncementBar) ProtoMessage() {}
 
 func (x *SiteAnnouncementBar) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[42]
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3056,7 +2911,7 @@ func (x *SiteAnnouncementBar) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteAnnouncementBar.ProtoReflect.Descriptor instead.
 func (*SiteAnnouncementBar) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{42}
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *SiteAnnouncementBar) GetEnabled() bool {
@@ -3074,48 +2929,66 @@ func (x *SiteAnnouncementBar) GetItems() []*SiteAnnouncementItem {
 }
 
 type SiteAnnouncementItem struct {
-	state            protoimpl.MessageState    `protogen:"open.v1"`
-	Id               string                    `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Kind             string                    `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
-	Source           string                    `protobuf:"bytes,3,opt,name=source,proto3" json:"source,omitempty"`
-	Badge            string                    `protobuf:"bytes,4,opt,name=badge,proto3" json:"badge,omitempty"`
-	Icon             string                    `protobuf:"bytes,5,opt,name=icon,proto3" json:"icon,omitempty"`
-	Text             string                    `protobuf:"bytes,6,opt,name=text,proto3" json:"text,omitempty"`
-	MobileText       string                    `protobuf:"bytes,7,opt,name=mobile_text,json=mobileText,proto3" json:"mobile_text,omitempty"`
-	Cta              *SiteAnnouncementCta      `protobuf:"bytes,8,opt,name=cta,proto3" json:"cta,omitempty"`
-	CouponCode       string                    `protobuf:"bytes,9,opt,name=coupon_code,json=couponCode,proto3" json:"coupon_code,omitempty"`
-	ExpiredText      string                    `protobuf:"bytes,10,opt,name=expired_text,json=expiredText,proto3" json:"expired_text,omitempty"`
-	Progress         *SiteAnnouncementProgress `protobuf:"bytes,11,opt,name=progress,proto3" json:"progress,omitempty"`
-	Slides           []*SiteAnnouncementSlide  `protobuf:"bytes,12,rep,name=slides,proto3" json:"slides,omitempty"`
-	Surface          string                    `protobuf:"bytes,13,opt,name=surface,proto3" json:"surface,omitempty"`
-	SemanticTone     string                    `protobuf:"bytes,14,opt,name=semantic_tone,json=semanticTone,proto3" json:"semantic_tone,omitempty"`
-	BgColor          string                    `protobuf:"bytes,15,opt,name=bg_color,json=bgColor,proto3" json:"bg_color,omitempty"`
-	TextColor        string                    `protobuf:"bytes,16,opt,name=text_color,json=textColor,proto3" json:"text_color,omitempty"`
-	Alignment        string                    `protobuf:"bytes,17,opt,name=alignment,proto3" json:"alignment,omitempty"`
-	ThemeMode        string                    `protobuf:"bytes,18,opt,name=theme_mode,json=themeMode,proto3" json:"theme_mode,omitempty"`
-	Position         string                    `protobuf:"bytes,19,opt,name=position,proto3" json:"position,omitempty"`
-	ScrollBehavior   string                    `protobuf:"bytes,20,opt,name=scroll_behavior,json=scrollBehavior,proto3" json:"scroll_behavior,omitempty"`
-	Dismissible      bool                      `protobuf:"varint,21,opt,name=dismissible,proto3" json:"dismissible,omitempty"`
-	DismissDuration  string                    `protobuf:"bytes,22,opt,name=dismiss_duration,json=dismissDuration,proto3" json:"dismiss_duration,omitempty"`
-	RotationSeconds  int32                     `protobuf:"varint,23,opt,name=rotation_seconds,json=rotationSeconds,proto3" json:"rotation_seconds,omitempty"`
-	Status           string                    `protobuf:"bytes,24,opt,name=status,proto3" json:"status,omitempty"`
-	Priority         int32                     `protobuf:"varint,25,opt,name=priority,proto3" json:"priority,omitempty"`
-	StartAt          string                    `protobuf:"bytes,26,opt,name=start_at,json=startAt,proto3" json:"start_at,omitempty"`
-	EndAt            string                    `protobuf:"bytes,27,opt,name=end_at,json=endAt,proto3" json:"end_at,omitempty"`
-	Timezone         string                    `protobuf:"bytes,28,opt,name=timezone,proto3" json:"timezone,omitempty"`
-	IncludePaths     []string                  `protobuf:"bytes,29,rep,name=include_paths,json=includePaths,proto3" json:"include_paths,omitempty"`
-	ExcludePaths     []string                  `protobuf:"bytes,30,rep,name=exclude_paths,json=excludePaths,proto3" json:"exclude_paths,omitempty"`
-	Device           string                    `protobuf:"bytes,31,opt,name=device,proto3" json:"device,omitempty"`
-	Audience         string                    `protobuf:"bytes,32,opt,name=audience,proto3" json:"audience,omitempty"`
-	UtmCampaign      string                    `protobuf:"bytes,33,opt,name=utm_campaign,json=utmCampaign,proto3" json:"utm_campaign,omitempty"`
-	AllowOnProtected bool                      `protobuf:"varint,34,opt,name=allow_on_protected,json=allowOnProtected,proto3" json:"allow_on_protected,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Block 1: Content & Data Binding
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// static | cta | countdown | coupon | carousel | marquee | progress | status | floating_bottom
+	Kind string `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	// manual | institution.identity | academic.levels | academic.attention_modes | section.enrollment | section.hero_promo | contact.whatsapp | news.latest
+	Source string `protobuf:"bytes,3,opt,name=source,proto3" json:"source,omitempty"`
+	Badge  string `protobuf:"bytes,4,opt,name=badge,proto3" json:"badge,omitempty"`
+	// megaphone | sparkles | bell | clock | tag | info | check | alert | flame | calendar | graduation | shield
+	Icon        string                    `protobuf:"bytes,5,opt,name=icon,proto3" json:"icon,omitempty"`
+	Text        string                    `protobuf:"bytes,6,opt,name=text,proto3" json:"text,omitempty"`
+	MobileText  string                    `protobuf:"bytes,7,opt,name=mobile_text,json=mobileText,proto3" json:"mobile_text,omitempty"`
+	Cta         *SiteAnnouncementCta      `protobuf:"bytes,8,opt,name=cta,proto3" json:"cta,omitempty"`
+	CouponCode  string                    `protobuf:"bytes,9,opt,name=coupon_code,json=couponCode,proto3" json:"coupon_code,omitempty"`
+	ExpiredText string                    `protobuf:"bytes,10,opt,name=expired_text,json=expiredText,proto3" json:"expired_text,omitempty"`
+	Progress    *SiteAnnouncementProgress `protobuf:"bytes,11,opt,name=progress,proto3" json:"progress,omitempty"`
+	Slides      []*SiteAnnouncementSlide  `protobuf:"bytes,12,rep,name=slides,proto3" json:"slides,omitempty"`
+	// Block 2: Appearance & Contrast
+	// brand | solid | gradient | semantic
+	Surface string `protobuf:"bytes,13,opt,name=surface,proto3" json:"surface,omitempty"`
+	// info | success | warning | danger
+	SemanticTone string `protobuf:"bytes,14,opt,name=semantic_tone,json=semanticTone,proto3" json:"semantic_tone,omitempty"`
+	BgColor      string `protobuf:"bytes,15,opt,name=bg_color,json=bgColor,proto3" json:"bg_color,omitempty"`
+	TextColor    string `protobuf:"bytes,16,opt,name=text_color,json=textColor,proto3" json:"text_color,omitempty"`
+	// center | split
+	Alignment string `protobuf:"bytes,17,opt,name=alignment,proto3" json:"alignment,omitempty"`
+	// adaptive | high_contrast
+	ThemeMode string `protobuf:"bytes,18,opt,name=theme_mode,json=themeMode,proto3" json:"theme_mode,omitempty"`
+	// Block 3: Behavior & Position
+	// above_header | below_header | bottom (forced to bottom when kind=floating_bottom)
+	Position string `protobuf:"bytes,19,opt,name=position,proto3" json:"position,omitempty"`
+	// static | sticky
+	ScrollBehavior string `protobuf:"bytes,20,opt,name=scroll_behavior,json=scrollBehavior,proto3" json:"scroll_behavior,omitempty"`
+	Dismissible    bool   `protobuf:"varint,21,opt,name=dismissible,proto3" json:"dismissible,omitempty"`
+	// session | 24h | 7d | permanent
+	DismissDuration string `protobuf:"bytes,22,opt,name=dismiss_duration,json=dismissDuration,proto3" json:"dismiss_duration,omitempty"`
+	RotationSeconds int32  `protobuf:"varint,23,opt,name=rotation_seconds,json=rotationSeconds,proto3" json:"rotation_seconds,omitempty"`
+	// Block 4: Scheduling & Segmentation
+	// active | inactive | scheduled
+	Status       string   `protobuf:"bytes,24,opt,name=status,proto3" json:"status,omitempty"`
+	Priority     int32    `protobuf:"varint,25,opt,name=priority,proto3" json:"priority,omitempty"`
+	StartAt      string   `protobuf:"bytes,26,opt,name=start_at,json=startAt,proto3" json:"start_at,omitempty"`
+	EndAt        string   `protobuf:"bytes,27,opt,name=end_at,json=endAt,proto3" json:"end_at,omitempty"`
+	Timezone     string   `protobuf:"bytes,28,opt,name=timezone,proto3" json:"timezone,omitempty"`
+	IncludePaths []string `protobuf:"bytes,29,rep,name=include_paths,json=includePaths,proto3" json:"include_paths,omitempty"`
+	ExcludePaths []string `protobuf:"bytes,30,rep,name=exclude_paths,json=excludePaths,proto3" json:"exclude_paths,omitempty"`
+	// all | mobile | desktop
+	Device string `protobuf:"bytes,31,opt,name=device,proto3" json:"device,omitempty"`
+	// all | anonymous | authenticated
+	Audience    string `protobuf:"bytes,32,opt,name=audience,proto3" json:"audience,omitempty"`
+	UtmCampaign string `protobuf:"bytes,33,opt,name=utm_campaign,json=utmCampaign,proto3" json:"utm_campaign,omitempty"`
+	// honored only when kind = status
+	AllowOnProtected bool `protobuf:"varint,34,opt,name=allow_on_protected,json=allowOnProtected,proto3" json:"allow_on_protected,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
 
 func (x *SiteAnnouncementItem) Reset() {
 	*x = SiteAnnouncementItem{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[43]
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3127,7 +3000,7 @@ func (x *SiteAnnouncementItem) String() string {
 func (*SiteAnnouncementItem) ProtoMessage() {}
 
 func (x *SiteAnnouncementItem) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[43]
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3140,7 +3013,7 @@ func (x *SiteAnnouncementItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteAnnouncementItem.ProtoReflect.Descriptor instead.
 func (*SiteAnnouncementItem) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{43}
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *SiteAnnouncementItem) GetId() string {
@@ -3382,18 +3255,19 @@ func (x *SiteAnnouncementItem) GetAllowOnProtected() bool {
 }
 
 type SiteAnnouncementCta struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Label         string                 `protobuf:"bytes,1,opt,name=label,proto3" json:"label,omitempty"`
-	Href          string                 `protobuf:"bytes,2,opt,name=href,proto3" json:"href,omitempty"`
-	OpenInNewTab  bool                   `protobuf:"varint,3,opt,name=open_in_new_tab,json=openInNewTab,proto3" json:"open_in_new_tab,omitempty"`
-	Style         string                 `protobuf:"bytes,4,opt,name=style,proto3" json:"style,omitempty"`
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	Label        string                 `protobuf:"bytes,1,opt,name=label,proto3" json:"label,omitempty"`
+	Href         string                 `protobuf:"bytes,2,opt,name=href,proto3" json:"href,omitempty"`
+	OpenInNewTab bool                   `protobuf:"varint,3,opt,name=open_in_new_tab,json=openInNewTab,proto3" json:"open_in_new_tab,omitempty"`
+	// link | pill | outline
+	Style         string `protobuf:"bytes,4,opt,name=style,proto3" json:"style,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SiteAnnouncementCta) Reset() {
 	*x = SiteAnnouncementCta{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[44]
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3405,7 +3279,7 @@ func (x *SiteAnnouncementCta) String() string {
 func (*SiteAnnouncementCta) ProtoMessage() {}
 
 func (x *SiteAnnouncementCta) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[44]
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3418,7 +3292,7 @@ func (x *SiteAnnouncementCta) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteAnnouncementCta.ProtoReflect.Descriptor instead.
 func (*SiteAnnouncementCta) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{44}
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *SiteAnnouncementCta) GetLabel() string {
@@ -3460,7 +3334,7 @@ type SiteAnnouncementProgress struct {
 
 func (x *SiteAnnouncementProgress) Reset() {
 	*x = SiteAnnouncementProgress{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[45]
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3472,7 +3346,7 @@ func (x *SiteAnnouncementProgress) String() string {
 func (*SiteAnnouncementProgress) ProtoMessage() {}
 
 func (x *SiteAnnouncementProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[45]
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3485,7 +3359,7 @@ func (x *SiteAnnouncementProgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteAnnouncementProgress.ProtoReflect.Descriptor instead.
 func (*SiteAnnouncementProgress) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{45}
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *SiteAnnouncementProgress) GetCurrent() int32 {
@@ -3522,7 +3396,7 @@ type SiteAnnouncementSlide struct {
 
 func (x *SiteAnnouncementSlide) Reset() {
 	*x = SiteAnnouncementSlide{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[46]
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3534,7 +3408,7 @@ func (x *SiteAnnouncementSlide) String() string {
 func (*SiteAnnouncementSlide) ProtoMessage() {}
 
 func (x *SiteAnnouncementSlide) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[46]
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3547,7 +3421,7 @@ func (x *SiteAnnouncementSlide) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteAnnouncementSlide.ProtoReflect.Descriptor instead.
 func (*SiteAnnouncementSlide) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{46}
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *SiteAnnouncementSlide) GetSource() string {
@@ -3585,154 +3459,31 @@ func (x *SiteAnnouncementSlide) GetCtaHref() string {
 	return ""
 }
 
-type SiteHeroLayout struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	Align          string                 `protobuf:"bytes,1,opt,name=align,proto3" json:"align,omitempty"`
-	TitleGradient  string                 `protobuf:"bytes,2,opt,name=title_gradient,json=titleGradient,proto3" json:"title_gradient,omitempty"`
-	HideBadge      bool                   `protobuf:"varint,3,opt,name=hide_badge,json=hideBadge,proto3" json:"hide_badge,omitempty"`
-	HideSubtitle   bool                   `protobuf:"varint,4,opt,name=hide_subtitle,json=hideSubtitle,proto3" json:"hide_subtitle,omitempty"`
-	HideHighlights bool                   `protobuf:"varint,5,opt,name=hide_highlights,json=hideHighlights,proto3" json:"hide_highlights,omitempty"`
-	HighlightStyle string                 `protobuf:"bytes,6,opt,name=highlight_style,json=highlightStyle,proto3" json:"highlight_style,omitempty"`
-	HidePrimaryCta bool                   `protobuf:"varint,7,opt,name=hide_primary_cta,json=hidePrimaryCta,proto3" json:"hide_primary_cta,omitempty"`
-	TitleSize      string                 `protobuf:"bytes,8,opt,name=title_size,json=titleSize,proto3" json:"title_size,omitempty"`
-	SubtitleSize   string                 `protobuf:"bytes,9,opt,name=subtitle_size,json=subtitleSize,proto3" json:"subtitle_size,omitempty"`
-	FontStyle      string                 `protobuf:"bytes,10,opt,name=font_style,json=fontStyle,proto3" json:"font_style,omitempty"`
-	CtaSize        string                 `protobuf:"bytes,11,opt,name=cta_size,json=ctaSize,proto3" json:"cta_size,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
-}
-
-func (x *SiteHeroLayout) Reset() {
-	*x = SiteHeroLayout{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[47]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SiteHeroLayout) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SiteHeroLayout) ProtoMessage() {}
-
-func (x *SiteHeroLayout) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[47]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SiteHeroLayout.ProtoReflect.Descriptor instead.
-func (*SiteHeroLayout) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{47}
-}
-
-func (x *SiteHeroLayout) GetAlign() string {
-	if x != nil {
-		return x.Align
-	}
-	return ""
-}
-
-func (x *SiteHeroLayout) GetTitleGradient() string {
-	if x != nil {
-		return x.TitleGradient
-	}
-	return ""
-}
-
-func (x *SiteHeroLayout) GetHideBadge() bool {
-	if x != nil {
-		return x.HideBadge
-	}
-	return false
-}
-
-func (x *SiteHeroLayout) GetHideSubtitle() bool {
-	if x != nil {
-		return x.HideSubtitle
-	}
-	return false
-}
-
-func (x *SiteHeroLayout) GetHideHighlights() bool {
-	if x != nil {
-		return x.HideHighlights
-	}
-	return false
-}
-
-func (x *SiteHeroLayout) GetHighlightStyle() string {
-	if x != nil {
-		return x.HighlightStyle
-	}
-	return ""
-}
-
-func (x *SiteHeroLayout) GetHidePrimaryCta() bool {
-	if x != nil {
-		return x.HidePrimaryCta
-	}
-	return false
-}
-
-func (x *SiteHeroLayout) GetTitleSize() string {
-	if x != nil {
-		return x.TitleSize
-	}
-	return ""
-}
-
-func (x *SiteHeroLayout) GetSubtitleSize() string {
-	if x != nil {
-		return x.SubtitleSize
-	}
-	return ""
-}
-
-func (x *SiteHeroLayout) GetFontStyle() string {
-	if x != nil {
-		return x.FontStyle
-	}
-	return ""
-}
-
-func (x *SiteHeroLayout) GetCtaSize() string {
-	if x != nil {
-		return x.CtaSize
-	}
-	return ""
-}
-
-type SiteHeroLine struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Enabled       bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	Icon          string                 `protobuf:"bytes,2,opt,name=icon,proto3" json:"icon,omitempty"`
-	Text          string                 `protobuf:"bytes,3,opt,name=text,proto3" json:"text,omitempty"`
+type SiteHighlight struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Title string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	Text  string                 `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
+	// Optional icon of the split cover's card, one of the benefit icons (award | clock | … | calendar)
+	Icon          string `protobuf:"bytes,3,opt,name=icon,proto3" json:"icon,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *SiteHeroLine) Reset() {
-	*x = SiteHeroLine{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[48]
+func (x *SiteHighlight) Reset() {
+	*x = SiteHighlight{}
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SiteHeroLine) String() string {
+func (x *SiteHighlight) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SiteHeroLine) ProtoMessage() {}
+func (*SiteHighlight) ProtoMessage() {}
 
-func (x *SiteHeroLine) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[48]
+func (x *SiteHighlight) ProtoReflect() protoreflect.Message {
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3743,142 +3494,616 @@ func (x *SiteHeroLine) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SiteHeroLine.ProtoReflect.Descriptor instead.
-func (*SiteHeroLine) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{48}
+// Deprecated: Use SiteHighlight.ProtoReflect.Descriptor instead.
+func (*SiteHighlight) Descriptor() ([]byte, []int) {
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{40}
 }
 
-func (x *SiteHeroLine) GetEnabled() bool {
+func (x *SiteHighlight) GetTitle() string {
 	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-func (x *SiteHeroLine) GetIcon() string {
-	if x != nil {
-		return x.Icon
+		return x.Title
 	}
 	return ""
 }
 
-func (x *SiteHeroLine) GetText() string {
+func (x *SiteHighlight) GetText() string {
 	if x != nil {
 		return x.Text
 	}
 	return ""
 }
 
-type SiteHeroSecondaryCta struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Hide          bool                   `protobuf:"varint,1,opt,name=hide,proto3" json:"hide,omitempty"`
-	Kind          string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
-	Label         string                 `protobuf:"bytes,3,opt,name=label,proto3" json:"label,omitempty"`
-	Href          string                 `protobuf:"bytes,4,opt,name=href,proto3" json:"href,omitempty"`
-	Icon          string                 `protobuf:"bytes,5,opt,name=icon,proto3" json:"icon,omitempty"`
-	Style         string                 `protobuf:"bytes,6,opt,name=style,proto3" json:"style,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SiteHeroSecondaryCta) Reset() {
-	*x = SiteHeroSecondaryCta{}
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[49]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SiteHeroSecondaryCta) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SiteHeroSecondaryCta) ProtoMessage() {}
-
-func (x *SiteHeroSecondaryCta) ProtoReflect() protoreflect.Message {
-	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[49]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SiteHeroSecondaryCta.ProtoReflect.Descriptor instead.
-func (*SiteHeroSecondaryCta) Descriptor() ([]byte, []int) {
-	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{49}
-}
-
-func (x *SiteHeroSecondaryCta) GetHide() bool {
-	if x != nil {
-		return x.Hide
-	}
-	return false
-}
-
-func (x *SiteHeroSecondaryCta) GetKind() string {
-	if x != nil {
-		return x.Kind
-	}
-	return ""
-}
-
-func (x *SiteHeroSecondaryCta) GetLabel() string {
-	if x != nil {
-		return x.Label
-	}
-	return ""
-}
-
-func (x *SiteHeroSecondaryCta) GetHref() string {
-	if x != nil {
-		return x.Href
-	}
-	return ""
-}
-
-func (x *SiteHeroSecondaryCta) GetIcon() string {
+func (x *SiteHighlight) GetIcon() string {
 	if x != nil {
 		return x.Icon
 	}
 	return ""
 }
 
-func (x *SiteHeroSecondaryCta) GetStyle() string {
+// Blocks of the home page below the cover, in the order the page shows them
+type SiteSections struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Read-only: false while the institution never saved them (the site then shows the suggested texts of its kind)
+	Saved bool `protobuf:"varint,1,opt,name=saved,proto3" json:"saved,omitempty"`
+	// Cards with an icon (key: award | clock | smartphone | video | users | book | shield | graduation | map | heart |
+	// star | calendar), a title and a text; up to six
+	Benefits *SiteSection `protobuf:"bytes,2,opt,name=benefits,proto3" json:"benefits,omitempty"`
+	// Forms of attention the institution offers, from its academic profile; items (key: in_person | blended |
+	// distance) describe each one
+	Modalities *SiteSection `protobuf:"bytes,3,opt,name=modalities,proto3" json:"modalities,omitempty"`
+	// Levels and grades, from the academic structure; no items
+	Structure *SiteSection `protobuf:"bytes,4,opt,name=structure,proto3" json:"structure,omitempty"`
+	// Requirements (key: requirement, title) and steps (key: step, title and text; up to six); up to sixteen items
+	Enrollment *SiteSection `protobuf:"bytes,5,opt,name=enrollment,proto3" json:"enrollment,omitempty"`
+	// Questions (title) and answers (text); up to twelve
+	Faq *SiteSection `protobuf:"bytes,6,opt,name=faq,proto3" json:"faq,omitempty"`
+	// Closing call to action; no items
+	Cta *SiteSection `protobuf:"bytes,7,opt,name=cta,proto3" json:"cta,omitempty"`
+	// What the platform looks like, only in the vivid style: up to four cards, each with a sample screen (key: class |
+	// assignments | grades | attendance), a title and a text
+	Platform      *SiteSection `protobuf:"bytes,8,opt,name=platform,proto3" json:"platform,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SiteSections) Reset() {
+	*x = SiteSections{}
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SiteSections) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SiteSections) ProtoMessage() {}
+
+func (x *SiteSections) ProtoReflect() protoreflect.Message {
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[41]
 	if x != nil {
-		return x.Style
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SiteSections.ProtoReflect.Descriptor instead.
+func (*SiteSections) Descriptor() ([]byte, []int) {
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *SiteSections) GetSaved() bool {
+	if x != nil {
+		return x.Saved
+	}
+	return false
+}
+
+func (x *SiteSections) GetBenefits() *SiteSection {
+	if x != nil {
+		return x.Benefits
+	}
+	return nil
+}
+
+func (x *SiteSections) GetModalities() *SiteSection {
+	if x != nil {
+		return x.Modalities
+	}
+	return nil
+}
+
+func (x *SiteSections) GetStructure() *SiteSection {
+	if x != nil {
+		return x.Structure
+	}
+	return nil
+}
+
+func (x *SiteSections) GetEnrollment() *SiteSection {
+	if x != nil {
+		return x.Enrollment
+	}
+	return nil
+}
+
+func (x *SiteSections) GetFaq() *SiteSection {
+	if x != nil {
+		return x.Faq
+	}
+	return nil
+}
+
+func (x *SiteSections) GetCta() *SiteSection {
+	if x != nil {
+		return x.Cta
+	}
+	return nil
+}
+
+func (x *SiteSections) GetPlatform() *SiteSection {
+	if x != nil {
+		return x.Platform
+	}
+	return nil
+}
+
+type SiteSection struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Enabled bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// Words between *asterisks* are highlighted
+	Title    string             `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	Subtitle string             `protobuf:"bytes,3,opt,name=subtitle,proto3" json:"subtitle,omitempty"`
+	Items    []*SiteSectionItem `protobuf:"bytes,4,rep,name=items,proto3" json:"items,omitempty"`
+	// Small label above the title
+	Kicker        string `protobuf:"bytes,5,opt,name=kicker,proto3" json:"kicker,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SiteSection) Reset() {
+	*x = SiteSection{}
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SiteSection) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SiteSection) ProtoMessage() {}
+
+func (x *SiteSection) ProtoReflect() protoreflect.Message {
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SiteSection.ProtoReflect.Descriptor instead.
+func (*SiteSection) Descriptor() ([]byte, []int) {
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *SiteSection) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *SiteSection) GetTitle() string {
+	if x != nil {
+		return x.Title
 	}
 	return ""
 }
 
-type SiteHeroMediaConfig struct {
+func (x *SiteSection) GetSubtitle() string {
+	if x != nil {
+		return x.Subtitle
+	}
+	return ""
+}
+
+func (x *SiteSection) GetItems() []*SiteSectionItem {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *SiteSection) GetKicker() string {
+	if x != nil {
+		return x.Kicker
+	}
+	return ""
+}
+
+type SiteSectionItem struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	Text          string                 `protobuf:"bytes,3,opt,name=text,proto3" json:"text,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SiteSectionItem) Reset() {
+	*x = SiteSectionItem{}
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SiteSectionItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SiteSectionItem) ProtoMessage() {}
+
+func (x *SiteSectionItem) ProtoReflect() protoreflect.Message {
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SiteSectionItem.ProtoReflect.Descriptor instead.
+func (*SiteSectionItem) Descriptor() ([]byte, []int) {
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *SiteSectionItem) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *SiteSectionItem) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *SiteSectionItem) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+// A level of the structure as the home page lists it (EBA cycle, EBR level, CEPRE area, IEST program)
+type PublicLevel struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Description   string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	Grades        []string               `protobuf:"bytes,3,rep,name=grades,proto3" json:"grades,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PublicLevel) Reset() {
+	*x = PublicLevel{}
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PublicLevel) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PublicLevel) ProtoMessage() {}
+
+func (x *PublicLevel) ProtoReflect() protoreflect.Message {
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PublicLevel.ProtoReflect.Descriptor instead.
+func (*PublicLevel) Descriptor() ([]byte, []int) {
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *PublicLevel) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *PublicLevel) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *PublicLevel) GetGrades() []string {
+	if x != nil {
+		return x.Grades
+	}
+	return nil
+}
+
+type GetSiteRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
-	ControlsMode    string                 `protobuf:"bytes,1,opt,name=controls_mode,json=controlsMode,proto3" json:"controls_mode,omitempty"`
-	LogoPosition    string                 `protobuf:"bytes,2,opt,name=logo_position,json=logoPosition,proto3" json:"logo_position,omitempty"`
-	HideCounter     bool                   `protobuf:"varint,3,opt,name=hide_counter,json=hideCounter,proto3" json:"hide_counter,omitempty"`
-	HideCenterPlay  bool                   `protobuf:"varint,4,opt,name=hide_center_play,json=hideCenterPlay,proto3" json:"hide_center_play,omitempty"`
-	DisableAutoplay bool                   `protobuf:"varint,5,opt,name=disable_autoplay,json=disableAutoplay,proto3" json:"disable_autoplay,omitempty"`
-	Radius          string                 `protobuf:"bytes,6,opt,name=radius,proto3" json:"radius,omitempty"`
+	InstitutionSlug string                 `protobuf:"bytes,1,opt,name=institution_slug,json=institutionSlug,proto3" json:"institution_slug,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
 
-func (x *SiteHeroMediaConfig) Reset() {
-	*x = SiteHeroMediaConfig{}
+func (x *GetSiteRequest) Reset() {
+	*x = GetSiteRequest{}
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSiteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSiteRequest) ProtoMessage() {}
+
+func (x *GetSiteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSiteRequest.ProtoReflect.Descriptor instead.
+func (*GetSiteRequest) Descriptor() ([]byte, []int) {
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *GetSiteRequest) GetInstitutionSlug() string {
+	if x != nil {
+		return x.InstitutionSlug
+	}
+	return ""
+}
+
+type GetSiteResponse struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Site    *Site                  `protobuf:"bytes,1,opt,name=site,proto3" json:"site,omitempty"`
+	CanEdit bool                   `protobuf:"varint,2,opt,name=can_edit,json=canEdit,proto3" json:"can_edit,omitempty"`
+	// Whether this person may change the logo, the colors and the design (the platform superadmin)
+	CanDesign     bool `protobuf:"varint,3,opt,name=can_design,json=canDesign,proto3" json:"can_design,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSiteResponse) Reset() {
+	*x = GetSiteResponse{}
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSiteResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSiteResponse) ProtoMessage() {}
+
+func (x *GetSiteResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSiteResponse.ProtoReflect.Descriptor instead.
+func (*GetSiteResponse) Descriptor() ([]byte, []int) {
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *GetSiteResponse) GetSite() *Site {
+	if x != nil {
+		return x.Site
+	}
+	return nil
+}
+
+func (x *GetSiteResponse) GetCanEdit() bool {
+	if x != nil {
+		return x.CanEdit
+	}
+	return false
+}
+
+func (x *GetSiteResponse) GetCanDesign() bool {
+	if x != nil {
+		return x.CanDesign
+	}
+	return false
+}
+
+type SaveSiteRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	InstitutionSlug string                 `protobuf:"bytes,1,opt,name=institution_slug,json=institutionSlug,proto3" json:"institution_slug,omitempty"`
+	Site            *Site                  `protobuf:"bytes,2,opt,name=site,proto3" json:"site,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *SaveSiteRequest) Reset() {
+	*x = SaveSiteRequest{}
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveSiteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveSiteRequest) ProtoMessage() {}
+
+func (x *SaveSiteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaveSiteRequest.ProtoReflect.Descriptor instead.
+func (*SaveSiteRequest) Descriptor() ([]byte, []int) {
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *SaveSiteRequest) GetInstitutionSlug() string {
+	if x != nil {
+		return x.InstitutionSlug
+	}
+	return ""
+}
+
+func (x *SaveSiteRequest) GetSite() *Site {
+	if x != nil {
+		return x.Site
+	}
+	return nil
+}
+
+type SaveSiteResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Site          *Site                  `protobuf:"bytes,1,opt,name=site,proto3" json:"site,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaveSiteResponse) Reset() {
+	*x = SaveSiteResponse{}
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveSiteResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveSiteResponse) ProtoMessage() {}
+
+func (x *SaveSiteResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaveSiteResponse.ProtoReflect.Descriptor instead.
+func (*SaveSiteResponse) Descriptor() ([]byte, []int) {
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *SaveSiteResponse) GetSite() *Site {
+	if x != nil {
+		return x.Site
+	}
+	return nil
+}
+
+type GetPublicSiteRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	InstitutionSlug string                 `protobuf:"bytes,1,opt,name=institution_slug,json=institutionSlug,proto3" json:"institution_slug,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *GetPublicSiteRequest) Reset() {
+	*x = GetPublicSiteRequest{}
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPublicSiteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPublicSiteRequest) ProtoMessage() {}
+
+func (x *GetPublicSiteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPublicSiteRequest.ProtoReflect.Descriptor instead.
+func (*GetPublicSiteRequest) Descriptor() ([]byte, []int) {
+	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *GetPublicSiteRequest) GetInstitutionSlug() string {
+	if x != nil {
+		return x.InstitutionSlug
+	}
+	return ""
+}
+
+type GetPublicSiteResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Site  *Site                  `protobuf:"bytes,1,opt,name=site,proto3" json:"site,omitempty"`
+	// The institution's registered name and kind (ebr | eba | ebe | cepre | institute)
+	InstitutionName string `protobuf:"bytes,2,opt,name=institution_name,json=institutionName,proto3" json:"institution_name,omitempty"`
+	InstitutionKind string `protobuf:"bytes,3,opt,name=institution_kind,json=institutionKind,proto3" json:"institution_kind,omitempty"`
+	// Active levels in order, with their grades
+	Levels []*PublicLevel `protobuf:"bytes,4,rep,name=levels,proto3" json:"levels,omitempty"`
+	// Forms of attention offered (in_person | blended | distance); empty while the academic profile was never opened
+	AttentionModes []string `protobuf:"bytes,5,rep,name=attention_modes,json=attentionModes,proto3" json:"attention_modes,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetPublicSiteResponse) Reset() {
+	*x = GetPublicSiteResponse{}
 	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SiteHeroMediaConfig) String() string {
+func (x *GetPublicSiteResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SiteHeroMediaConfig) ProtoMessage() {}
+func (*GetPublicSiteResponse) ProtoMessage() {}
 
-func (x *SiteHeroMediaConfig) ProtoReflect() protoreflect.Message {
+func (x *GetPublicSiteResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_ltedu_institution_v1_institution_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3890,51 +4115,44 @@ func (x *SiteHeroMediaConfig) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SiteHeroMediaConfig.ProtoReflect.Descriptor instead.
-func (*SiteHeroMediaConfig) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetPublicSiteResponse.ProtoReflect.Descriptor instead.
+func (*GetPublicSiteResponse) Descriptor() ([]byte, []int) {
 	return file_ltedu_institution_v1_institution_proto_rawDescGZIP(), []int{50}
 }
 
-func (x *SiteHeroMediaConfig) GetControlsMode() string {
+func (x *GetPublicSiteResponse) GetSite() *Site {
 	if x != nil {
-		return x.ControlsMode
+		return x.Site
+	}
+	return nil
+}
+
+func (x *GetPublicSiteResponse) GetInstitutionName() string {
+	if x != nil {
+		return x.InstitutionName
 	}
 	return ""
 }
 
-func (x *SiteHeroMediaConfig) GetLogoPosition() string {
+func (x *GetPublicSiteResponse) GetInstitutionKind() string {
 	if x != nil {
-		return x.LogoPosition
+		return x.InstitutionKind
 	}
 	return ""
 }
 
-func (x *SiteHeroMediaConfig) GetHideCounter() bool {
+func (x *GetPublicSiteResponse) GetLevels() []*PublicLevel {
 	if x != nil {
-		return x.HideCounter
+		return x.Levels
 	}
-	return false
+	return nil
 }
 
-func (x *SiteHeroMediaConfig) GetHideCenterPlay() bool {
+func (x *GetPublicSiteResponse) GetAttentionModes() []string {
 	if x != nil {
-		return x.HideCenterPlay
+		return x.AttentionModes
 	}
-	return false
-}
-
-func (x *SiteHeroMediaConfig) GetDisableAutoplay() bool {
-	if x != nil {
-		return x.DisableAutoplay
-	}
-	return false
-}
-
-func (x *SiteHeroMediaConfig) GetRadius() string {
-	if x != nil {
-		return x.Radius
-	}
-	return ""
+	return nil
 }
 
 var File_ltedu_institution_v1_institution_proto protoreflect.FileDescriptor
@@ -4080,7 +4298,7 @@ const file_ltedu_institution_v1_institution_proto_rawDesc = "" +
 	"\x03key\x18\x02 \x01(\tR\x03key\x12\x18\n" +
 	"\aenabled\x18\x03 \x01(\bR\aenabled\"I\n" +
 	"\x11SetModuleResponse\x124\n" +
-	"\x06module\x18\x01 \x01(\v2\x1c.ltedu.institution.v1.ModuleR\x06module\"\xa0\a\n" +
+	"\x06module\x18\x01 \x01(\v2\x1c.ltedu.institution.v1.ModuleR\x06module\"\xc7\b\n" +
 	"\x04Site\x12!\n" +
 	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\x12\x18\n" +
 	"\atagline\x18\x02 \x01(\tR\atagline\x12 \n" +
@@ -4113,7 +4331,15 @@ const file_ltedu_institution_v1_institution_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x16 \x01(\tR\tupdatedAt\x12>\n" +
 	"\bsections\x18\x17 \x01(\v2\".ltedu.institution.v1.SiteSectionsR\bsections\x128\n" +
-	"\x06design\x18\x18 \x01(\v2 .ltedu.institution.v1.SiteDesignR\x06design\x122\n" +
+	"\x06design\x18\x18 \x01(\v2 .ltedu.institution.v1.SiteDesignR\x06design\x12\x1d\n" +
+	"\n" +
+	"hero_video\x18\x19 \x01(\tR\theroVideo\x12!\n" +
+	"\ffacebook_url\x18\x1a \x01(\tR\vfacebookUrl\x12#\n" +
+	"\rinstagram_url\x18\x1b \x01(\tR\finstagramUrl\x12\x1f\n" +
+	"\vyoutube_url\x18\x1c \x01(\tR\n" +
+	"youtubeUrl\x12\x1d\n" +
+	"\n" +
+	"tiktok_url\x18\x1d \x01(\tR\ttiktokUrl\x122\n" +
 	"\x04hero\x18\x1e \x01(\v2\x1e.ltedu.institution.v1.SiteHeroR\x04hero\"\xa0\x04\n" +
 	"\bSiteHero\x129\n" +
 	"\x05promo\x18\x01 \x01(\v2#.ltedu.institution.v1.SiteHeroPromoR\x05promo\x12B\n" +
@@ -4146,7 +4372,48 @@ const file_ltedu_institution_v1_institution_proto_rawDesc = "" +
 	"\x03alt\x18\x03 \x01(\tR\x03alt\x12\x1d\n" +
 	"\n" +
 	"poster_url\x18\x04 \x01(\tR\tposterUrl\x12\x18\n" +
-	"\acaption\x18\x05 \x01(\tR\acaption\"\xbe\x02\n" +
+	"\acaption\x18\x05 \x01(\tR\acaption\"\xba\x04\n" +
+	"\x0eSiteHeroLayout\x12\x14\n" +
+	"\x05align\x18\x01 \x01(\tR\x05align\x12%\n" +
+	"\x0etitle_gradient\x18\x02 \x01(\tR\rtitleGradient\x12\x1d\n" +
+	"\n" +
+	"hide_badge\x18\x03 \x01(\bR\thideBadge\x12#\n" +
+	"\rhide_subtitle\x18\x04 \x01(\bR\fhideSubtitle\x12'\n" +
+	"\x0fhide_highlights\x18\x05 \x01(\bR\x0ehideHighlights\x12'\n" +
+	"\x0fhighlight_style\x18\x06 \x01(\tR\x0ehighlightStyle\x12(\n" +
+	"\x10hide_primary_cta\x18\a \x01(\bR\x0ehidePrimaryCta\x12\x1d\n" +
+	"\n" +
+	"title_size\x18\b \x01(\tR\ttitleSize\x12#\n" +
+	"\rsubtitle_size\x18\t \x01(\tR\fsubtitleSize\x12\x1d\n" +
+	"\n" +
+	"font_style\x18\n" +
+	" \x01(\tR\tfontStyle\x12\x19\n" +
+	"\bcta_size\x18\v \x01(\tR\actaSize\x12%\n" +
+	"\x0emedia_position\x18\f \x01(\tR\rmediaPosition\x12\x1f\n" +
+	"\vframe_style\x18\r \x01(\tR\n" +
+	"frameStyle\x12!\n" +
+	"\fsection_size\x18\x0e \x01(\tR\vsectionSize\x12\x1d\n" +
+	"\n" +
+	"media_size\x18\x0f \x01(\tR\tmediaSize\x12#\n" +
+	"\rcontent_order\x18\x10 \x03(\tR\fcontentOrder\"P\n" +
+	"\fSiteHeroLine\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x12\n" +
+	"\x04icon\x18\x02 \x01(\tR\x04icon\x12\x12\n" +
+	"\x04text\x18\x03 \x01(\tR\x04text\"\x92\x01\n" +
+	"\x14SiteHeroSecondaryCta\x12\x12\n" +
+	"\x04hide\x18\x01 \x01(\bR\x04hide\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x14\n" +
+	"\x05label\x18\x03 \x01(\tR\x05label\x12\x12\n" +
+	"\x04href\x18\x04 \x01(\tR\x04href\x12\x12\n" +
+	"\x04icon\x18\x05 \x01(\tR\x04icon\x12\x14\n" +
+	"\x05style\x18\x06 \x01(\tR\x05style\"\xef\x01\n" +
+	"\x13SiteHeroMediaConfig\x12#\n" +
+	"\rcontrols_mode\x18\x01 \x01(\tR\fcontrolsMode\x12#\n" +
+	"\rlogo_position\x18\x02 \x01(\tR\flogoPosition\x12!\n" +
+	"\fhide_counter\x18\x03 \x01(\bR\vhideCounter\x12(\n" +
+	"\x10hide_center_play\x18\x04 \x01(\bR\x0ehideCenterPlay\x12)\n" +
+	"\x10disable_autoplay\x18\x05 \x01(\bR\x0fdisableAutoplay\x12\x16\n" +
+	"\x06radius\x18\x06 \x01(\tR\x06radius\"\xbe\x02\n" +
 	"\n" +
 	"SiteDesign\x12\x14\n" +
 	"\x05style\x18\x01 \x01(\tR\x05style\x12\x14\n" +
@@ -4156,57 +4423,7 @@ const file_ltedu_institution_v1_institution_proto_rawDesc = "" +
 	"\x0esection_radius\x18\x05 \x01(\tR\rsectionRadius\x1a;\n" +
 	"\rVariantsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"M\n" +
-	"\rSiteHighlight\x12\x14\n" +
-	"\x05title\x18\x01 \x01(\tR\x05title\x12\x12\n" +
-	"\x04text\x18\x02 \x01(\tR\x04text\x12\x12\n" +
-	"\x04icon\x18\x03 \x01(\tR\x04icon\"\x94\x03\n" +
-	"\fSiteSections\x12\x14\n" +
-	"\x05saved\x18\x01 \x01(\bR\x05saved\x12=\n" +
-	"\bbenefits\x18\x02 \x01(\v2!.ltedu.institution.v1.SiteSectionR\bbenefits\x12A\n" +
-	"\n" +
-	"modalities\x18\x03 \x01(\v2!.ltedu.institution.v1.SiteSectionR\n" +
-	"modalities\x12?\n" +
-	"\tstructure\x18\x04 \x01(\v2!.ltedu.institution.v1.SiteSectionR\tstructure\x12A\n" +
-	"\n" +
-	"enrollment\x18\x05 \x01(\v2!.ltedu.institution.v1.SiteSectionR\n" +
-	"enrollment\x123\n" +
-	"\x03faq\x18\x06 \x01(\v2!.ltedu.institution.v1.SiteSectionR\x03faq\x123\n" +
-	"\x03cta\x18\a \x01(\v2!.ltedu.institution.v1.SiteSectionR\x03cta\"\xae\x01\n" +
-	"\vSiteSection\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x14\n" +
-	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1a\n" +
-	"\bsubtitle\x18\x03 \x01(\tR\bsubtitle\x12;\n" +
-	"\x05items\x18\x04 \x03(\v2%.ltedu.institution.v1.SiteSectionItemR\x05items\x12\x16\n" +
-	"\x06kicker\x18\x05 \x01(\tR\x06kicker\"M\n" +
-	"\x0fSiteSectionItem\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05title\x18\x02 \x01(\tR\x05title\x12\x12\n" +
-	"\x04text\x18\x03 \x01(\tR\x04text\"[\n" +
-	"\vPublicLevel\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x02 \x01(\tR\vdescription\x12\x16\n" +
-	"\x06grades\x18\x03 \x03(\tR\x06grades\";\n" +
-	"\x0eGetSiteRequest\x12)\n" +
-	"\x10institution_slug\x18\x01 \x01(\tR\x0finstitutionSlug\"{\n" +
-	"\x0fGetSiteResponse\x12.\n" +
-	"\x04site\x18\x01 \x01(\v2\x1a.ltedu.institution.v1.SiteR\x04site\x12\x19\n" +
-	"\bcan_edit\x18\x02 \x01(\bR\acanEdit\x12\x1d\n" +
-	"\n" +
-	"can_design\x18\x03 \x01(\bR\tcanDesign\"l\n" +
-	"\x0fSaveSiteRequest\x12)\n" +
-	"\x10institution_slug\x18\x01 \x01(\tR\x0finstitutionSlug\x12.\n" +
-	"\x04site\x18\x02 \x01(\v2\x1a.ltedu.institution.v1.SiteR\x04site\"B\n" +
-	"\x10SaveSiteResponse\x12.\n" +
-	"\x04site\x18\x01 \x01(\v2\x1a.ltedu.institution.v1.SiteR\x04site\"A\n" +
-	"\x14GetPublicSiteRequest\x12)\n" +
-	"\x10institution_slug\x18\x01 \x01(\tR\x0finstitutionSlug\"\x81\x02\n" +
-	"\x15GetPublicSiteResponse\x12.\n" +
-	"\x04site\x18\x01 \x01(\v2\x1a.ltedu.institution.v1.SiteR\x04site\x12)\n" +
-	"\x10institution_name\x18\x02 \x01(\tR\x0finstitutionName\x12)\n" +
-	"\x10institution_kind\x18\x03 \x01(\tR\x0finstitutionKind\x129\n" +
-	"\x06levels\x18\x04 \x03(\v2!.ltedu.institution.v1.PublicLevelR\x06levels\x12'\n" +
-	"\x0fattention_modes\x18\x05 \x03(\tR\x0eattentionModes\"q\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"q\n" +
 	"\x13SiteAnnouncementBar\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12@\n" +
 	"\x05items\x18\x02 \x03(\v2*.ltedu.institution.v1.SiteAnnouncementItemR\x05items\"\x87\t\n" +
@@ -4265,41 +4482,58 @@ const file_ltedu_institution_v1_institution_proto_rawDesc = "" +
 	"\vmobile_text\x18\x03 \x01(\tR\n" +
 	"mobileText\x12\x1b\n" +
 	"\tcta_label\x18\x04 \x01(\tR\bctaLabel\x12\x19\n" +
-	"\bcta_href\x18\x05 \x01(\tR\actaHref\"\x8b\x03\n" +
-	"\x0eSiteHeroLayout\x12\x14\n" +
-	"\x05align\x18\x01 \x01(\tR\x05align\x12%\n" +
-	"\x0etitle_gradient\x18\x02 \x01(\tR\rtitleGradient\x12\x1d\n" +
+	"\bcta_href\x18\x05 \x01(\tR\actaHref\"M\n" +
+	"\rSiteHighlight\x12\x14\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title\x12\x12\n" +
+	"\x04text\x18\x02 \x01(\tR\x04text\x12\x12\n" +
+	"\x04icon\x18\x03 \x01(\tR\x04icon\"\xd3\x03\n" +
+	"\fSiteSections\x12\x14\n" +
+	"\x05saved\x18\x01 \x01(\bR\x05saved\x12=\n" +
+	"\bbenefits\x18\x02 \x01(\v2!.ltedu.institution.v1.SiteSectionR\bbenefits\x12A\n" +
 	"\n" +
-	"hide_badge\x18\x03 \x01(\bR\thideBadge\x12#\n" +
-	"\rhide_subtitle\x18\x04 \x01(\bR\fhideSubtitle\x12'\n" +
-	"\x0fhide_highlights\x18\x05 \x01(\bR\x0ehideHighlights\x12'\n" +
-	"\x0fhighlight_style\x18\x06 \x01(\tR\x0ehighlightStyle\x12(\n" +
-	"\x10hide_primary_cta\x18\a \x01(\bR\x0ehidePrimaryCta\x12\x1d\n" +
+	"modalities\x18\x03 \x01(\v2!.ltedu.institution.v1.SiteSectionR\n" +
+	"modalities\x12?\n" +
+	"\tstructure\x18\x04 \x01(\v2!.ltedu.institution.v1.SiteSectionR\tstructure\x12A\n" +
 	"\n" +
-	"title_size\x18\b \x01(\tR\ttitleSize\x12#\n" +
-	"\rsubtitle_size\x18\t \x01(\tR\fsubtitleSize\x12\x1d\n" +
+	"enrollment\x18\x05 \x01(\v2!.ltedu.institution.v1.SiteSectionR\n" +
+	"enrollment\x123\n" +
+	"\x03faq\x18\x06 \x01(\v2!.ltedu.institution.v1.SiteSectionR\x03faq\x123\n" +
+	"\x03cta\x18\a \x01(\v2!.ltedu.institution.v1.SiteSectionR\x03cta\x12=\n" +
+	"\bplatform\x18\b \x01(\v2!.ltedu.institution.v1.SiteSectionR\bplatform\"\xae\x01\n" +
+	"\vSiteSection\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1a\n" +
+	"\bsubtitle\x18\x03 \x01(\tR\bsubtitle\x12;\n" +
+	"\x05items\x18\x04 \x03(\v2%.ltedu.institution.v1.SiteSectionItemR\x05items\x12\x16\n" +
+	"\x06kicker\x18\x05 \x01(\tR\x06kicker\"M\n" +
+	"\x0fSiteSectionItem\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12\x12\n" +
+	"\x04text\x18\x03 \x01(\tR\x04text\"[\n" +
+	"\vPublicLevel\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\x12\x16\n" +
+	"\x06grades\x18\x03 \x03(\tR\x06grades\";\n" +
+	"\x0eGetSiteRequest\x12)\n" +
+	"\x10institution_slug\x18\x01 \x01(\tR\x0finstitutionSlug\"{\n" +
+	"\x0fGetSiteResponse\x12.\n" +
+	"\x04site\x18\x01 \x01(\v2\x1a.ltedu.institution.v1.SiteR\x04site\x12\x19\n" +
+	"\bcan_edit\x18\x02 \x01(\bR\acanEdit\x12\x1d\n" +
 	"\n" +
-	"font_style\x18\n" +
-	" \x01(\tR\tfontStyle\x12\x19\n" +
-	"\bcta_size\x18\v \x01(\tR\actaSize\"P\n" +
-	"\fSiteHeroLine\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x12\n" +
-	"\x04icon\x18\x02 \x01(\tR\x04icon\x12\x12\n" +
-	"\x04text\x18\x03 \x01(\tR\x04text\"\x92\x01\n" +
-	"\x14SiteHeroSecondaryCta\x12\x12\n" +
-	"\x04hide\x18\x01 \x01(\bR\x04hide\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x14\n" +
-	"\x05label\x18\x03 \x01(\tR\x05label\x12\x12\n" +
-	"\x04href\x18\x04 \x01(\tR\x04href\x12\x12\n" +
-	"\x04icon\x18\x05 \x01(\tR\x04icon\x12\x14\n" +
-	"\x05style\x18\x06 \x01(\tR\x05style\"\xef\x01\n" +
-	"\x13SiteHeroMediaConfig\x12#\n" +
-	"\rcontrols_mode\x18\x01 \x01(\tR\fcontrolsMode\x12#\n" +
-	"\rlogo_position\x18\x02 \x01(\tR\flogoPosition\x12!\n" +
-	"\fhide_counter\x18\x03 \x01(\bR\vhideCounter\x12(\n" +
-	"\x10hide_center_play\x18\x04 \x01(\bR\x0ehideCenterPlay\x12)\n" +
-	"\x10disable_autoplay\x18\x05 \x01(\bR\x0fdisableAutoplay\x12\x16\n" +
-	"\x06radius\x18\x06 \x01(\tR\x06radius2\xf3\n" +
+	"can_design\x18\x03 \x01(\bR\tcanDesign\"l\n" +
+	"\x0fSaveSiteRequest\x12)\n" +
+	"\x10institution_slug\x18\x01 \x01(\tR\x0finstitutionSlug\x12.\n" +
+	"\x04site\x18\x02 \x01(\v2\x1a.ltedu.institution.v1.SiteR\x04site\"B\n" +
+	"\x10SaveSiteResponse\x12.\n" +
+	"\x04site\x18\x01 \x01(\v2\x1a.ltedu.institution.v1.SiteR\x04site\"A\n" +
+	"\x14GetPublicSiteRequest\x12)\n" +
+	"\x10institution_slug\x18\x01 \x01(\tR\x0finstitutionSlug\"\x81\x02\n" +
+	"\x15GetPublicSiteResponse\x12.\n" +
+	"\x04site\x18\x01 \x01(\v2\x1a.ltedu.institution.v1.SiteR\x04site\x12)\n" +
+	"\x10institution_name\x18\x02 \x01(\tR\x0finstitutionName\x12)\n" +
+	"\x10institution_kind\x18\x03 \x01(\tR\x0finstitutionKind\x129\n" +
+	"\x06levels\x18\x04 \x03(\v2!.ltedu.institution.v1.PublicLevelR\x06levels\x12'\n" +
+	"\x0fattention_modes\x18\x05 \x03(\tR\x0eattentionModes2\xf3\n" +
 	"\n" +
 	"\x12InstitutionService\x12w\n" +
 	"\x12GetInstitutionFile\x12/.ltedu.institution.v1.GetInstitutionFileRequest\x1a0.ltedu.institution.v1.GetInstitutionFileResponse\x12t\n" +
@@ -4360,27 +4594,27 @@ var file_ltedu_institution_v1_institution_proto_goTypes = []any{
 	(*SiteHeroPromo)(nil),               // 27: ltedu.institution.v1.SiteHeroPromo
 	(*SiteHeroCta)(nil),                 // 28: ltedu.institution.v1.SiteHeroCta
 	(*SiteHeroSlide)(nil),               // 29: ltedu.institution.v1.SiteHeroSlide
-	(*SiteDesign)(nil),                  // 30: ltedu.institution.v1.SiteDesign
-	(*SiteHighlight)(nil),               // 31: ltedu.institution.v1.SiteHighlight
-	(*SiteSections)(nil),                // 32: ltedu.institution.v1.SiteSections
-	(*SiteSection)(nil),                 // 33: ltedu.institution.v1.SiteSection
-	(*SiteSectionItem)(nil),             // 34: ltedu.institution.v1.SiteSectionItem
-	(*PublicLevel)(nil),                 // 35: ltedu.institution.v1.PublicLevel
-	(*GetSiteRequest)(nil),              // 36: ltedu.institution.v1.GetSiteRequest
-	(*GetSiteResponse)(nil),             // 37: ltedu.institution.v1.GetSiteResponse
-	(*SaveSiteRequest)(nil),             // 38: ltedu.institution.v1.SaveSiteRequest
-	(*SaveSiteResponse)(nil),            // 39: ltedu.institution.v1.SaveSiteResponse
-	(*GetPublicSiteRequest)(nil),        // 40: ltedu.institution.v1.GetPublicSiteRequest
-	(*GetPublicSiteResponse)(nil),       // 41: ltedu.institution.v1.GetPublicSiteResponse
-	(*SiteAnnouncementBar)(nil),         // 42: ltedu.institution.v1.SiteAnnouncementBar
-	(*SiteAnnouncementItem)(nil),        // 43: ltedu.institution.v1.SiteAnnouncementItem
-	(*SiteAnnouncementCta)(nil),         // 44: ltedu.institution.v1.SiteAnnouncementCta
-	(*SiteAnnouncementProgress)(nil),    // 45: ltedu.institution.v1.SiteAnnouncementProgress
-	(*SiteAnnouncementSlide)(nil),       // 46: ltedu.institution.v1.SiteAnnouncementSlide
-	(*SiteHeroLayout)(nil),              // 47: ltedu.institution.v1.SiteHeroLayout
-	(*SiteHeroLine)(nil),                // 48: ltedu.institution.v1.SiteHeroLine
-	(*SiteHeroSecondaryCta)(nil),        // 49: ltedu.institution.v1.SiteHeroSecondaryCta
-	(*SiteHeroMediaConfig)(nil),         // 50: ltedu.institution.v1.SiteHeroMediaConfig
+	(*SiteHeroLayout)(nil),              // 30: ltedu.institution.v1.SiteHeroLayout
+	(*SiteHeroLine)(nil),                // 31: ltedu.institution.v1.SiteHeroLine
+	(*SiteHeroSecondaryCta)(nil),        // 32: ltedu.institution.v1.SiteHeroSecondaryCta
+	(*SiteHeroMediaConfig)(nil),         // 33: ltedu.institution.v1.SiteHeroMediaConfig
+	(*SiteDesign)(nil),                  // 34: ltedu.institution.v1.SiteDesign
+	(*SiteAnnouncementBar)(nil),         // 35: ltedu.institution.v1.SiteAnnouncementBar
+	(*SiteAnnouncementItem)(nil),        // 36: ltedu.institution.v1.SiteAnnouncementItem
+	(*SiteAnnouncementCta)(nil),         // 37: ltedu.institution.v1.SiteAnnouncementCta
+	(*SiteAnnouncementProgress)(nil),    // 38: ltedu.institution.v1.SiteAnnouncementProgress
+	(*SiteAnnouncementSlide)(nil),       // 39: ltedu.institution.v1.SiteAnnouncementSlide
+	(*SiteHighlight)(nil),               // 40: ltedu.institution.v1.SiteHighlight
+	(*SiteSections)(nil),                // 41: ltedu.institution.v1.SiteSections
+	(*SiteSection)(nil),                 // 42: ltedu.institution.v1.SiteSection
+	(*SiteSectionItem)(nil),             // 43: ltedu.institution.v1.SiteSectionItem
+	(*PublicLevel)(nil),                 // 44: ltedu.institution.v1.PublicLevel
+	(*GetSiteRequest)(nil),              // 45: ltedu.institution.v1.GetSiteRequest
+	(*GetSiteResponse)(nil),             // 46: ltedu.institution.v1.GetSiteResponse
+	(*SaveSiteRequest)(nil),             // 47: ltedu.institution.v1.SaveSiteRequest
+	(*SaveSiteResponse)(nil),            // 48: ltedu.institution.v1.SaveSiteResponse
+	(*GetPublicSiteRequest)(nil),        // 49: ltedu.institution.v1.GetPublicSiteRequest
+	(*GetPublicSiteResponse)(nil),       // 50: ltedu.institution.v1.GetPublicSiteResponse
 	nil,                                 // 51: ltedu.institution.v1.SiteDesign.VariantsEntry
 }
 var file_ltedu_institution_v1_institution_proto_depIdxs = []int32{
@@ -4394,67 +4628,68 @@ var file_ltedu_institution_v1_institution_proto_depIdxs = []int32{
 	13, // 7: ltedu.institution.v1.ListMembersResponse.members:type_name -> ltedu.institution.v1.Member
 	20, // 8: ltedu.institution.v1.ListModulesResponse.modules:type_name -> ltedu.institution.v1.Module
 	20, // 9: ltedu.institution.v1.SetModuleResponse.module:type_name -> ltedu.institution.v1.Module
-	31, // 10: ltedu.institution.v1.Site.highlights:type_name -> ltedu.institution.v1.SiteHighlight
-	32, // 11: ltedu.institution.v1.Site.sections:type_name -> ltedu.institution.v1.SiteSections
-	30, // 12: ltedu.institution.v1.Site.design:type_name -> ltedu.institution.v1.SiteDesign
+	40, // 10: ltedu.institution.v1.Site.highlights:type_name -> ltedu.institution.v1.SiteHighlight
+	41, // 11: ltedu.institution.v1.Site.sections:type_name -> ltedu.institution.v1.SiteSections
+	34, // 12: ltedu.institution.v1.Site.design:type_name -> ltedu.institution.v1.SiteDesign
 	26, // 13: ltedu.institution.v1.Site.hero:type_name -> ltedu.institution.v1.SiteHero
 	27, // 14: ltedu.institution.v1.SiteHero.promo:type_name -> ltedu.institution.v1.SiteHeroPromo
 	28, // 15: ltedu.institution.v1.SiteHero.primary_cta:type_name -> ltedu.institution.v1.SiteHeroCta
 	29, // 16: ltedu.institution.v1.SiteHero.slides:type_name -> ltedu.institution.v1.SiteHeroSlide
-	47, // 17: ltedu.institution.v1.SiteHero.layout:type_name -> ltedu.institution.v1.SiteHeroLayout
-	48, // 18: ltedu.institution.v1.SiteHero.feature_line:type_name -> ltedu.institution.v1.SiteHeroLine
-	48, // 19: ltedu.institution.v1.SiteHero.trust_line:type_name -> ltedu.institution.v1.SiteHeroLine
-	49, // 20: ltedu.institution.v1.SiteHero.secondary_cta:type_name -> ltedu.institution.v1.SiteHeroSecondaryCta
-	50, // 21: ltedu.institution.v1.SiteHero.media:type_name -> ltedu.institution.v1.SiteHeroMediaConfig
+	30, // 17: ltedu.institution.v1.SiteHero.layout:type_name -> ltedu.institution.v1.SiteHeroLayout
+	31, // 18: ltedu.institution.v1.SiteHero.feature_line:type_name -> ltedu.institution.v1.SiteHeroLine
+	31, // 19: ltedu.institution.v1.SiteHero.trust_line:type_name -> ltedu.institution.v1.SiteHeroLine
+	32, // 20: ltedu.institution.v1.SiteHero.secondary_cta:type_name -> ltedu.institution.v1.SiteHeroSecondaryCta
+	33, // 21: ltedu.institution.v1.SiteHero.media:type_name -> ltedu.institution.v1.SiteHeroMediaConfig
 	51, // 22: ltedu.institution.v1.SiteDesign.variants:type_name -> ltedu.institution.v1.SiteDesign.VariantsEntry
-	42, // 23: ltedu.institution.v1.SiteDesign.announcement_bar:type_name -> ltedu.institution.v1.SiteAnnouncementBar
-	33, // 24: ltedu.institution.v1.SiteSections.benefits:type_name -> ltedu.institution.v1.SiteSection
-	33, // 25: ltedu.institution.v1.SiteSections.modalities:type_name -> ltedu.institution.v1.SiteSection
-	33, // 26: ltedu.institution.v1.SiteSections.structure:type_name -> ltedu.institution.v1.SiteSection
-	33, // 27: ltedu.institution.v1.SiteSections.enrollment:type_name -> ltedu.institution.v1.SiteSection
-	33, // 28: ltedu.institution.v1.SiteSections.faq:type_name -> ltedu.institution.v1.SiteSection
-	33, // 29: ltedu.institution.v1.SiteSections.cta:type_name -> ltedu.institution.v1.SiteSection
-	34, // 30: ltedu.institution.v1.SiteSection.items:type_name -> ltedu.institution.v1.SiteSectionItem
-	25, // 31: ltedu.institution.v1.GetSiteResponse.site:type_name -> ltedu.institution.v1.Site
-	25, // 32: ltedu.institution.v1.SaveSiteRequest.site:type_name -> ltedu.institution.v1.Site
-	25, // 33: ltedu.institution.v1.SaveSiteResponse.site:type_name -> ltedu.institution.v1.Site
-	25, // 34: ltedu.institution.v1.GetPublicSiteResponse.site:type_name -> ltedu.institution.v1.Site
-	35, // 35: ltedu.institution.v1.GetPublicSiteResponse.levels:type_name -> ltedu.institution.v1.PublicLevel
-	43, // 36: ltedu.institution.v1.SiteAnnouncementBar.items:type_name -> ltedu.institution.v1.SiteAnnouncementItem
-	44, // 37: ltedu.institution.v1.SiteAnnouncementItem.cta:type_name -> ltedu.institution.v1.SiteAnnouncementCta
-	45, // 38: ltedu.institution.v1.SiteAnnouncementItem.progress:type_name -> ltedu.institution.v1.SiteAnnouncementProgress
-	46, // 39: ltedu.institution.v1.SiteAnnouncementItem.slides:type_name -> ltedu.institution.v1.SiteAnnouncementSlide
-	2,  // 40: ltedu.institution.v1.InstitutionService.GetInstitutionFile:input_type -> ltedu.institution.v1.GetInstitutionFileRequest
-	4,  // 41: ltedu.institution.v1.InstitutionService.SaveAuthorization:input_type -> ltedu.institution.v1.SaveAuthorizationRequest
-	6,  // 42: ltedu.institution.v1.InstitutionService.DeleteAuthorization:input_type -> ltedu.institution.v1.DeleteAuthorizationRequest
-	8,  // 43: ltedu.institution.v1.InstitutionService.SavePlatformSheet:input_type -> ltedu.institution.v1.SavePlatformSheetRequest
-	11, // 44: ltedu.institution.v1.InstitutionService.ListAuditEvents:input_type -> ltedu.institution.v1.ListAuditEventsRequest
-	14, // 45: ltedu.institution.v1.InstitutionService.ListMembers:input_type -> ltedu.institution.v1.ListMembersRequest
-	16, // 46: ltedu.institution.v1.InstitutionService.GrantMember:input_type -> ltedu.institution.v1.GrantMemberRequest
-	18, // 47: ltedu.institution.v1.InstitutionService.RevokeMember:input_type -> ltedu.institution.v1.RevokeMemberRequest
-	21, // 48: ltedu.institution.v1.InstitutionService.ListModules:input_type -> ltedu.institution.v1.ListModulesRequest
-	23, // 49: ltedu.institution.v1.InstitutionService.SetModule:input_type -> ltedu.institution.v1.SetModuleRequest
-	36, // 50: ltedu.institution.v1.InstitutionService.GetSite:input_type -> ltedu.institution.v1.GetSiteRequest
-	38, // 51: ltedu.institution.v1.InstitutionService.SaveSite:input_type -> ltedu.institution.v1.SaveSiteRequest
-	40, // 52: ltedu.institution.v1.InstitutionService.GetPublicSite:input_type -> ltedu.institution.v1.GetPublicSiteRequest
-	3,  // 53: ltedu.institution.v1.InstitutionService.GetInstitutionFile:output_type -> ltedu.institution.v1.GetInstitutionFileResponse
-	5,  // 54: ltedu.institution.v1.InstitutionService.SaveAuthorization:output_type -> ltedu.institution.v1.SaveAuthorizationResponse
-	7,  // 55: ltedu.institution.v1.InstitutionService.DeleteAuthorization:output_type -> ltedu.institution.v1.DeleteAuthorizationResponse
-	9,  // 56: ltedu.institution.v1.InstitutionService.SavePlatformSheet:output_type -> ltedu.institution.v1.SavePlatformSheetResponse
-	12, // 57: ltedu.institution.v1.InstitutionService.ListAuditEvents:output_type -> ltedu.institution.v1.ListAuditEventsResponse
-	15, // 58: ltedu.institution.v1.InstitutionService.ListMembers:output_type -> ltedu.institution.v1.ListMembersResponse
-	17, // 59: ltedu.institution.v1.InstitutionService.GrantMember:output_type -> ltedu.institution.v1.GrantMemberResponse
-	19, // 60: ltedu.institution.v1.InstitutionService.RevokeMember:output_type -> ltedu.institution.v1.RevokeMemberResponse
-	22, // 61: ltedu.institution.v1.InstitutionService.ListModules:output_type -> ltedu.institution.v1.ListModulesResponse
-	24, // 62: ltedu.institution.v1.InstitutionService.SetModule:output_type -> ltedu.institution.v1.SetModuleResponse
-	37, // 63: ltedu.institution.v1.InstitutionService.GetSite:output_type -> ltedu.institution.v1.GetSiteResponse
-	39, // 64: ltedu.institution.v1.InstitutionService.SaveSite:output_type -> ltedu.institution.v1.SaveSiteResponse
-	41, // 65: ltedu.institution.v1.InstitutionService.GetPublicSite:output_type -> ltedu.institution.v1.GetPublicSiteResponse
-	53, // [53:66] is the sub-list for method output_type
-	40, // [40:53] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	35, // 23: ltedu.institution.v1.SiteDesign.announcement_bar:type_name -> ltedu.institution.v1.SiteAnnouncementBar
+	36, // 24: ltedu.institution.v1.SiteAnnouncementBar.items:type_name -> ltedu.institution.v1.SiteAnnouncementItem
+	37, // 25: ltedu.institution.v1.SiteAnnouncementItem.cta:type_name -> ltedu.institution.v1.SiteAnnouncementCta
+	38, // 26: ltedu.institution.v1.SiteAnnouncementItem.progress:type_name -> ltedu.institution.v1.SiteAnnouncementProgress
+	39, // 27: ltedu.institution.v1.SiteAnnouncementItem.slides:type_name -> ltedu.institution.v1.SiteAnnouncementSlide
+	42, // 28: ltedu.institution.v1.SiteSections.benefits:type_name -> ltedu.institution.v1.SiteSection
+	42, // 29: ltedu.institution.v1.SiteSections.modalities:type_name -> ltedu.institution.v1.SiteSection
+	42, // 30: ltedu.institution.v1.SiteSections.structure:type_name -> ltedu.institution.v1.SiteSection
+	42, // 31: ltedu.institution.v1.SiteSections.enrollment:type_name -> ltedu.institution.v1.SiteSection
+	42, // 32: ltedu.institution.v1.SiteSections.faq:type_name -> ltedu.institution.v1.SiteSection
+	42, // 33: ltedu.institution.v1.SiteSections.cta:type_name -> ltedu.institution.v1.SiteSection
+	42, // 34: ltedu.institution.v1.SiteSections.platform:type_name -> ltedu.institution.v1.SiteSection
+	43, // 35: ltedu.institution.v1.SiteSection.items:type_name -> ltedu.institution.v1.SiteSectionItem
+	25, // 36: ltedu.institution.v1.GetSiteResponse.site:type_name -> ltedu.institution.v1.Site
+	25, // 37: ltedu.institution.v1.SaveSiteRequest.site:type_name -> ltedu.institution.v1.Site
+	25, // 38: ltedu.institution.v1.SaveSiteResponse.site:type_name -> ltedu.institution.v1.Site
+	25, // 39: ltedu.institution.v1.GetPublicSiteResponse.site:type_name -> ltedu.institution.v1.Site
+	44, // 40: ltedu.institution.v1.GetPublicSiteResponse.levels:type_name -> ltedu.institution.v1.PublicLevel
+	2,  // 41: ltedu.institution.v1.InstitutionService.GetInstitutionFile:input_type -> ltedu.institution.v1.GetInstitutionFileRequest
+	4,  // 42: ltedu.institution.v1.InstitutionService.SaveAuthorization:input_type -> ltedu.institution.v1.SaveAuthorizationRequest
+	6,  // 43: ltedu.institution.v1.InstitutionService.DeleteAuthorization:input_type -> ltedu.institution.v1.DeleteAuthorizationRequest
+	8,  // 44: ltedu.institution.v1.InstitutionService.SavePlatformSheet:input_type -> ltedu.institution.v1.SavePlatformSheetRequest
+	11, // 45: ltedu.institution.v1.InstitutionService.ListAuditEvents:input_type -> ltedu.institution.v1.ListAuditEventsRequest
+	14, // 46: ltedu.institution.v1.InstitutionService.ListMembers:input_type -> ltedu.institution.v1.ListMembersRequest
+	16, // 47: ltedu.institution.v1.InstitutionService.GrantMember:input_type -> ltedu.institution.v1.GrantMemberRequest
+	18, // 48: ltedu.institution.v1.InstitutionService.RevokeMember:input_type -> ltedu.institution.v1.RevokeMemberRequest
+	21, // 49: ltedu.institution.v1.InstitutionService.ListModules:input_type -> ltedu.institution.v1.ListModulesRequest
+	23, // 50: ltedu.institution.v1.InstitutionService.SetModule:input_type -> ltedu.institution.v1.SetModuleRequest
+	45, // 51: ltedu.institution.v1.InstitutionService.GetSite:input_type -> ltedu.institution.v1.GetSiteRequest
+	47, // 52: ltedu.institution.v1.InstitutionService.SaveSite:input_type -> ltedu.institution.v1.SaveSiteRequest
+	49, // 53: ltedu.institution.v1.InstitutionService.GetPublicSite:input_type -> ltedu.institution.v1.GetPublicSiteRequest
+	3,  // 54: ltedu.institution.v1.InstitutionService.GetInstitutionFile:output_type -> ltedu.institution.v1.GetInstitutionFileResponse
+	5,  // 55: ltedu.institution.v1.InstitutionService.SaveAuthorization:output_type -> ltedu.institution.v1.SaveAuthorizationResponse
+	7,  // 56: ltedu.institution.v1.InstitutionService.DeleteAuthorization:output_type -> ltedu.institution.v1.DeleteAuthorizationResponse
+	9,  // 57: ltedu.institution.v1.InstitutionService.SavePlatformSheet:output_type -> ltedu.institution.v1.SavePlatformSheetResponse
+	12, // 58: ltedu.institution.v1.InstitutionService.ListAuditEvents:output_type -> ltedu.institution.v1.ListAuditEventsResponse
+	15, // 59: ltedu.institution.v1.InstitutionService.ListMembers:output_type -> ltedu.institution.v1.ListMembersResponse
+	17, // 60: ltedu.institution.v1.InstitutionService.GrantMember:output_type -> ltedu.institution.v1.GrantMemberResponse
+	19, // 61: ltedu.institution.v1.InstitutionService.RevokeMember:output_type -> ltedu.institution.v1.RevokeMemberResponse
+	22, // 62: ltedu.institution.v1.InstitutionService.ListModules:output_type -> ltedu.institution.v1.ListModulesResponse
+	24, // 63: ltedu.institution.v1.InstitutionService.SetModule:output_type -> ltedu.institution.v1.SetModuleResponse
+	46, // 64: ltedu.institution.v1.InstitutionService.GetSite:output_type -> ltedu.institution.v1.GetSiteResponse
+	48, // 65: ltedu.institution.v1.InstitutionService.SaveSite:output_type -> ltedu.institution.v1.SaveSiteResponse
+	50, // 66: ltedu.institution.v1.InstitutionService.GetPublicSite:output_type -> ltedu.institution.v1.GetPublicSiteResponse
+	54, // [54:67] is the sub-list for method output_type
+	41, // [41:54] is the sub-list for method input_type
+	41, // [41:41] is the sub-list for extension type_name
+	41, // [41:41] is the sub-list for extension extendee
+	0,  // [0:41] is the sub-list for field type_name
 }
 
 func init() { file_ltedu_institution_v1_institution_proto_init() }

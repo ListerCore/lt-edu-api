@@ -127,7 +127,7 @@ func TestNormalizeDesign(t *testing.T) {
 	if fields := validateSite(&in); len(fields) > 0 {
 		t.Fatalf("unexpected errors: %v", fields)
 	}
-	want := []string{"faq", "enrollment", "benefits", "modalities", "structure"}
+	want := []string{"platform", "faq", "enrollment", "benefits", "modalities", "structure"}
 	if strings.Join(in.Design.Order, ",") != strings.Join(want, ",") {
 		t.Errorf("order = %v, want %v", in.Design.Order, want)
 	}
@@ -390,5 +390,89 @@ func TestValidateBackgroundPixelRadiiAndHeadlinePattern(t *testing.T) {
 		if fields[k] == "" {
 			t.Errorf("expected error on %s, got %v", k, fields)
 		}
+	}
+}
+
+func TestVividStyleAndPlatformBlock(t *testing.T) {
+	in := domain.InstitutionSite{
+		Design:   &domain.SiteDesign{Style: "vivid", Order: []string{"benefits", "platform"}},
+		Sections: &domain.SiteSections{Platform: domain.SiteSection{Enabled: true, Items: []domain.SiteSectionItem{{Key: "class", Title: "Clases"}}}},
+	}
+	if fields := validateSite(&in); len(fields) > 0 {
+		t.Fatalf("unexpected errors: %v", fields)
+	}
+	if in.Design.Order[0] != "benefits" || in.Design.Order[1] != "platform" {
+		t.Errorf("a chosen place must stay: %v", in.Design.Order)
+	}
+	in.Sections.Platform.Items[0].Key = "flashcards"
+	if fields := validateSite(&in); fields["sections.platform"] == "" {
+		t.Error("an unknown sample screen must be rejected")
+	}
+}
+
+func TestCheckSiteVideo(t *testing.T) {
+	mp4 := append([]byte{0, 0, 0, 24}, []byte("ftypisom\x00\x00\x02\x00isommp41")...)
+	if err := checkSiteVideo(mp4); err != nil {
+		t.Errorf("mp4 rejected: %v", err)
+	}
+	for name, data := range map[string][]byte{"empty": nil, "html": []byte("<html><script>"), "png": []byte("\x89PNG\r\n\x1a\n")} {
+		if err := checkSiteVideo(data); err != domain.ErrSiteVideoType {
+			t.Errorf("%s: got %v", name, err)
+		}
+	}
+	if err := checkSiteVideo(append(mp4, make([]byte, domain.MaxSiteVideoBytes)...)); err != domain.ErrSiteVideoSize {
+		t.Errorf("oversize: got %v", err)
+	}
+}
+
+func TestValidateSiteSocialLinks(t *testing.T) {
+	ok := domain.InstitutionSite{FacebookURL: " https://www.facebook.com/ceba ", InstagramURL: "https://instagram.com/ceba",
+		YouTubeURL: "https://www.youtube.com/@ceba", TikTokURL: "https://www.tiktok.com/@ceba"}
+	if fields := validateSite(&ok); len(fields) != 0 || ok.FacebookURL != "https://www.facebook.com/ceba" {
+		t.Fatalf("fields = %v, facebook = %q", fields, ok.FacebookURL)
+	}
+	bad := domain.InstitutionSite{FacebookURL: "https://facebook.com.evil.example/ceba", InstagramURL: "http://instagram.com/ceba",
+		YouTubeURL: "https://notyoutube.com/@ceba", TikTokURL: "@ceba"}
+	fields := validateSite(&bad)
+	for _, f := range []string{"facebookUrl", "instagramUrl", "youtubeUrl", "tiktokUrl"} {
+		if fields[f] == "" {
+			t.Errorf("%s accepted", f)
+		}
+	}
+}
+
+func TestValidateHeroLayoutOrderPositionAndSizes(t *testing.T) {
+	in := domain.InstitutionSite{
+		Hero: &domain.SiteHero{
+			Layout: domain.SiteHeroLayout{
+				MediaPosition: "left",
+				FrameStyle:    "subtle",
+				SectionSize:   "sm",
+				MediaSize:     "lg",
+				CTASize:       "sm",
+				ContentOrder:  []string{"promo", "title"},
+			},
+		},
+	}
+	if fields := validateSite(&in); len(fields) > 0 {
+		t.Fatalf("expected valid layout order/position/sizes, got %v", fields)
+	}
+	wantOrder := []string{"promo", "title", "badge", "subtitle", "lines", "highlights", "ctas"}
+	if len(in.Hero.Layout.ContentOrder) != len(wantOrder) {
+		t.Fatalf("expected normalized ContentOrder len %d, got %v", len(wantOrder), in.Hero.Layout.ContentOrder)
+	}
+	for i, w := range wantOrder {
+		if in.Hero.Layout.ContentOrder[i] != w {
+			t.Errorf("ContentOrder[%d] = %q, want %q", i, in.Hero.Layout.ContentOrder[i], w)
+		}
+	}
+
+	badFrame := domain.InstitutionSite{Hero: &domain.SiteHero{Layout: domain.SiteHeroLayout{FrameStyle: "neon"}}}
+	if fields := validateSite(&badFrame); fields["hero.layout"] == "" {
+		t.Errorf("expected error on invalid frameStyle, got %v", fields)
+	}
+	badOrder := domain.InstitutionSite{Hero: &domain.SiteHero{Layout: domain.SiteHeroLayout{ContentOrder: []string{"unknown"}}}}
+	if fields := validateSite(&badOrder); fields["hero.layout"] == "" {
+		t.Errorf("expected error on invalid contentOrder block, got %v", fields)
 	}
 }

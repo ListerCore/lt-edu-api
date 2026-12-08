@@ -128,8 +128,10 @@ type Subject struct {
 	Position        int32         `protobuf:"varint,11,opt,name=position,proto3" json:"position,omitempty"`
 	GradeIds        []string      `protobuf:"bytes,12,rep,name=grade_ids,json=gradeIds,proto3" json:"grade_ids,omitempty"`
 	Competencies    []*Competency `protobuf:"bytes,13,rep,name=competencies,proto3" json:"competencies,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Free text each institution chooses (campo del conocimiento in EBA); empty: no group
+	GroupName     string `protobuf:"bytes,14,opt,name=group_name,json=groupName,proto3" json:"group_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Subject) Reset() {
@@ -251,6 +253,13 @@ func (x *Subject) GetCompetencies() []*Competency {
 		return x.Competencies
 	}
 	return nil
+}
+
+func (x *Subject) GetGroupName() string {
+	if x != nil {
+		return x.GroupName
+	}
+	return ""
 }
 
 type Module struct {
@@ -484,8 +493,10 @@ type SubjectInput struct {
 	TheoryCredits   *int32                 `protobuf:"varint,8,opt,name=theory_credits,json=theoryCredits,proto3,oneof" json:"theory_credits,omitempty"`
 	PracticeCredits *int32                 `protobuf:"varint,9,opt,name=practice_credits,json=practiceCredits,proto3,oneof" json:"practice_credits,omitempty"`
 	GradeIds        []string               `protobuf:"bytes,10,rep,name=grade_ids,json=gradeIds,proto3" json:"grade_ids,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Absent: an update keeps the current group; empty: no group
+	GroupName     *string `protobuf:"bytes,11,opt,name=group_name,json=groupName,proto3,oneof" json:"group_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SubjectInput) Reset() {
@@ -586,6 +597,13 @@ func (x *SubjectInput) GetGradeIds() []string {
 		return x.GradeIds
 	}
 	return nil
+}
+
+func (x *SubjectInput) GetGroupName() string {
+	if x != nil && x.GroupName != nil {
+		return *x.GroupName
+	}
+	return ""
 }
 
 type ListCurriculaRequest struct {
@@ -2494,7 +2512,7 @@ const file_ltedu_academic_v1_curriculum_proto_rawDesc = "" +
 	"\x04kind\x18\x03 \x01(\tR\x04kind\x12\x12\n" +
 	"\x04code\x18\x04 \x01(\tR\x04code\x12\x12\n" +
 	"\x04name\x18\x05 \x01(\tR\x04name\x12\x1a\n" +
-	"\bposition\x18\x06 \x01(\x05R\bposition\"\xeb\x03\n" +
+	"\bposition\x18\x06 \x01(\x05R\bposition\"\x8a\x04\n" +
 	"\aSubject\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tmodule_id\x18\x02 \x01(\tR\bmoduleId\x12\x12\n" +
@@ -2509,7 +2527,9 @@ const file_ltedu_academic_v1_curriculum_proto_rawDesc = "" +
 	" \x01(\x05H\x02R\x0fpracticeCredits\x88\x01\x01\x12\x1a\n" +
 	"\bposition\x18\v \x01(\x05R\bposition\x12\x1b\n" +
 	"\tgrade_ids\x18\f \x03(\tR\bgradeIds\x12A\n" +
-	"\fcompetencies\x18\r \x03(\v2\x1d.ltedu.academic.v1.CompetencyR\fcompetenciesB\x0f\n" +
+	"\fcompetencies\x18\r \x03(\v2\x1d.ltedu.academic.v1.CompetencyR\fcompetencies\x12\x1d\n" +
+	"\n" +
+	"group_name\x18\x0e \x01(\tR\tgroupNameB\x0f\n" +
 	"\r_weekly_hoursB\x11\n" +
 	"\x0f_theory_creditsB\x13\n" +
 	"\x11_practice_credits\"~\n" +
@@ -2536,7 +2556,7 @@ const file_ltedu_academic_v1_curriculum_proto_rawDesc = "" +
 	" \x01(\x05R\ftotalCredits\x123\n" +
 	"\amodules\x18\v \x03(\v2\x19.ltedu.academic.v1.ModuleR\amodules\x126\n" +
 	"\bsubjects\x18\f \x03(\v2\x1a.ltedu.academic.v1.SubjectR\bsubjects\x12?\n" +
-	"\vtransversal\x18\r \x03(\v2\x1d.ltedu.academic.v1.CompetencyR\vtransversal\"\x81\x03\n" +
+	"\vtransversal\x18\r \x03(\v2\x1d.ltedu.academic.v1.CompetencyR\vtransversal\"\xb4\x03\n" +
 	"\fSubjectInput\x12\x1b\n" +
 	"\tmodule_id\x18\x01 \x01(\tR\bmoduleId\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x1c\n" +
@@ -2548,10 +2568,13 @@ const file_ltedu_academic_v1_curriculum_proto_rawDesc = "" +
 	"\x0etheory_credits\x18\b \x01(\x05H\x01R\rtheoryCredits\x88\x01\x01\x12.\n" +
 	"\x10practice_credits\x18\t \x01(\x05H\x02R\x0fpracticeCredits\x88\x01\x01\x12\x1b\n" +
 	"\tgrade_ids\x18\n" +
-	" \x03(\tR\bgradeIdsB\x0f\n" +
+	" \x03(\tR\bgradeIds\x12\"\n" +
+	"\n" +
+	"group_name\x18\v \x01(\tH\x03R\tgroupName\x88\x01\x01B\x0f\n" +
 	"\r_weekly_hoursB\x11\n" +
 	"\x0f_theory_creditsB\x13\n" +
-	"\x11_practice_credits\"A\n" +
+	"\x11_practice_creditsB\r\n" +
+	"\v_group_name\"A\n" +
 	"\x14ListCurriculaRequest\x12)\n" +
 	"\x10institution_slug\x18\x01 \x01(\tR\x0finstitutionSlug\"\xf2\x01\n" +
 	"\x15ListCurriculaResponse\x12<\n" +

@@ -54,8 +54,10 @@ type Subject struct {
 	TheoryCredits   *int
 	PracticeCredits *int
 	Position        int
-	GradeIDs        []string
-	Competencies    []Competency
+	// Free text that groups subjects inside a plan (campo del conocimiento in EBA); empty: no group
+	GroupName    string
+	GradeIDs     []string
+	Competencies []Competency
 }
 
 // Module is an IEST formative module
@@ -109,6 +111,8 @@ type SubjectInput struct {
 	TheoryCredits   *int
 	PracticeCredits *int
 	GradeIDs        []string
+	// nil keeps the current group on update, so a client that does not know the field never clears it
+	GroupName *string
 }
 
 type CompetencyInput struct {

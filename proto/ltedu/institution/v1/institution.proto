@@ -264,7 +264,14 @@ message Site {
   // Look of the site. Always set when read. Only the platform superadmin changes it, together with logo_url,
   // primary_color and accent_color: for anyone else the stored ones stay. Leaving it out on save keeps it
   SiteDesign design = 24;
-  // 25–29 are taken by feat/site-vivid (hero_video and the social links): keep them free until it is merged
+  // Read-only: file name of the cover video (MP4) uploaded with POST /api/v1/panel/sites/{slug}/video, served at
+  // GET /api/v1/sites/{slug}/video/{hero_video}; empty without one. Saving the site keeps it
+  string hero_video = 25;
+  // https address of each social profile, on that network's own domain; empty shows no button
+  string facebook_url = 26;
+  string instagram_url = 27;
+  string youtube_url = 28;
+  string tiktok_url = 29;
   // Optional content of the split cover (design.variants.hero = split_showcase). Always set when read; dirección edits it
   // like the rest of the content. Empty parts fall back to the cover texts, the highlights, the cover image and the logo.
   // Leaving it out on save keeps the stored one
@@ -347,8 +354,18 @@ message SiteHeroLayout {
   string subtitle_size = 9;
   // modern | editorial | geometric | humanist | tech, or empty (modern)
   string font_style = 10;
-  // md | lg, or empty (md)
+  // sm | md | lg, or empty (md)
   string cta_size = 11;
+  // right | left | bottom | top, or empty (right)
+  string media_position = 12;
+  // none | subtle | card | media_only, or empty (none)
+  string frame_style = 13;
+  // sm | md | lg, or empty (md)
+  string section_size = 14;
+  // sm | md | lg, or empty (md)
+  string media_size = 15;
+  // Order of badge, title, subtitle, lines, promo, highlights, ctas; missing blocks append in default order
+  repeated string content_order = 16;
 }
 
 message SiteHeroLine {
@@ -381,9 +398,9 @@ message SiteHeroMediaConfig {
 }
 
 message SiteDesign {
-  // modern | institutional | minimal; empty is modern
+  // modern | institutional | minimal | vivid; empty is modern
   string style = 1;
-  // Order of benefits, modalities, structure, enrollment and faq (cta always closes); missing blocks keep their place
+  // Order of platform, benefits, modalities, structure, enrollment and faq (cta always closes); missing blocks keep their place
   repeated string order = 2;
   // Layout of each block: benefits mosaic | grid · modalities cards | list · structure timeline | cards ·
   // enrollment timeline | cards · faq split | simple · cta gradient | simple · hero cover | split_showcase. Missing: the
@@ -506,6 +523,9 @@ message SiteSections {
   SiteSection faq = 6;
   // Closing call to action; no items
   SiteSection cta = 7;
+  // What the platform looks like, only in the vivid style: up to four cards, each with a sample screen (key: class |
+  // assignments | grades | attendance), a title and a text
+  SiteSection platform = 8;
 }
 
 message SiteSection {

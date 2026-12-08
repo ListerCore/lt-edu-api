@@ -311,13 +311,14 @@ func (r *InstitutionRepository) SetModuleDisabled(ctx context.Context, instituti
 func (r *InstitutionRepository) Site(ctx context.Context, institutionID string) (domain.InstitutionSite, error) {
 	var s domain.InstitutionSite
 	var highlights, sections, design, hero []byte
-	err := r.c.pool.QueryRow(ctx, `SELECT display_name, tagline, description, logo_url, hero_image, primary_color, accent_color, phone,
+	err := r.c.pool.QueryRow(ctx, `SELECT display_name, tagline, description, logo_url, hero_image, hero_video, primary_color, accent_color, phone,
 		whatsapp_number, whatsapp_message, email_info, email_support, email_privacy, address, city, maps_url, hero_badge, hero_title,
-		hero_subtitle, highlights, sections, design, hero, updated_by_name, updated_at
+		hero_subtitle, highlights, sections, design, updated_by_name, updated_at, facebook_url, instagram_url, youtube_url, tiktok_url, hero
 		FROM iam.institution_sites WHERE institution_id = $1`, institutionID).
-		Scan(&s.DisplayName, &s.Tagline, &s.Description, &s.LogoURL, &s.HeroImage, &s.PrimaryColor, &s.AccentColor, &s.Phone,
+		Scan(&s.DisplayName, &s.Tagline, &s.Description, &s.LogoURL, &s.HeroImage, &s.HeroVideo, &s.PrimaryColor, &s.AccentColor, &s.Phone,
 			&s.WhatsAppNumber, &s.WhatsAppMessage, &s.EmailInfo, &s.EmailSupport, &s.EmailPrivacy, &s.Address, &s.City, &s.MapsURL,
-			&s.HeroBadge, &s.HeroTitle, &s.HeroSubtitle, &highlights, &sections, &design, &hero, &s.UpdatedByName, &s.UpdatedAt)
+			&s.HeroBadge, &s.HeroTitle, &s.HeroSubtitle, &highlights, &sections, &design, &s.UpdatedByName, &s.UpdatedAt,
+			&s.FacebookURL, &s.InstagramURL, &s.YouTubeURL, &s.TikTokURL, &hero)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.InstitutionSite{Highlights: []domain.SiteHighlight{}, Sections: &domain.SiteSections{}, Design: &domain.SiteDesign{},
 			Hero: &domain.SiteHero{Slides: []domain.SiteHeroSlide{}}}, nil
@@ -394,9 +395,10 @@ func (r *InstitutionRepository) SaveSite(ctx context.Context, institutionID stri
 	}
 	_, err = r.c.pool.Exec(ctx, `INSERT INTO iam.institution_sites (institution_id, display_name, tagline, description, logo_url,
 		primary_color, accent_color, phone, whatsapp_number, whatsapp_message, email_info, email_support, email_privacy, address, city,
-		maps_url, hero_badge, hero_title, hero_subtitle, highlights, sections, design, updated_by_name, hero)
+		maps_url, hero_badge, hero_title, hero_subtitle, highlights, sections, design, updated_by_name,
+		facebook_url, instagram_url, youtube_url, tiktok_url, hero)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20::jsonb, coalesce($21::jsonb, '{}'),
-			coalesce($22::jsonb, '{}'), $23, coalesce($24::jsonb, '{}'))
+			coalesce($22::jsonb, '{}'), $23, $24, $25, $26, $27, coalesce($28::jsonb, '{}'))
 		ON CONFLICT (institution_id) DO UPDATE SET display_name = EXCLUDED.display_name, tagline = EXCLUDED.tagline,
 			description = EXCLUDED.description, logo_url = EXCLUDED.logo_url,
 			primary_color = EXCLUDED.primary_color, accent_color = EXCLUDED.accent_color, phone = EXCLUDED.phone,
@@ -405,11 +407,13 @@ func (r *InstitutionRepository) SaveSite(ctx context.Context, institutionID stri
 			city = EXCLUDED.city, maps_url = EXCLUDED.maps_url, hero_badge = EXCLUDED.hero_badge, hero_title = EXCLUDED.hero_title,
 			hero_subtitle = EXCLUDED.hero_subtitle, highlights = EXCLUDED.highlights,
 			sections = coalesce($21::jsonb, iam.institution_sites.sections), design = coalesce($22::jsonb, iam.institution_sites.design),
-			hero = coalesce($24::jsonb, iam.institution_sites.hero),
-			updated_by_name = EXCLUDED.updated_by_name`,
+			hero = coalesce($28::jsonb, iam.institution_sites.hero),
+			facebook_url = EXCLUDED.facebook_url, instagram_url = EXCLUDED.instagram_url, youtube_url = EXCLUDED.youtube_url,
+			tiktok_url = EXCLUDED.tiktok_url, updated_by_name = EXCLUDED.updated_by_name`,
 		institutionID, s.DisplayName, s.Tagline, s.Description, s.LogoURL, s.PrimaryColor, s.AccentColor, s.Phone,
 		s.WhatsAppNumber, s.WhatsAppMessage, s.EmailInfo, s.EmailSupport, s.EmailPrivacy, s.Address, s.City, s.MapsURL, s.HeroBadge,
-		s.HeroTitle, s.HeroSubtitle, string(highlights), sections, design, s.UpdatedByName, hero)
+		s.HeroTitle, s.HeroSubtitle, string(highlights), sections, design, s.UpdatedByName,
+		s.FacebookURL, s.InstagramURL, s.YouTubeURL, s.TikTokURL, hero)
 	if err != nil {
 		return domain.InstitutionSite{}, academicErr(err)
 	}
@@ -446,6 +450,20 @@ func (r *InstitutionRepository) SetSiteHero(ctx context.Context, institutionID, 
 	err := r.c.pool.QueryRow(ctx, `WITH old AS (SELECT hero_image FROM iam.institution_sites WHERE institution_id = $1 FOR UPDATE)
 		UPDATE iam.institution_sites s SET hero_image = $2, updated_by_name = $3 FROM old WHERE s.institution_id = $1
 		RETURNING old.hero_image`, institutionID, image, byName).Scan(&previous)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", domain.ErrSiteNotSaved
+	}
+	if err != nil {
+		return "", academicErr(err)
+	}
+	return previous, nil
+}
+
+func (r *InstitutionRepository) SetSiteVideo(ctx context.Context, institutionID, video, byName string) (string, error) {
+	var previous string
+	err := r.c.pool.QueryRow(ctx, `WITH old AS (SELECT hero_video FROM iam.institution_sites WHERE institution_id = $1 FOR UPDATE)
+		UPDATE iam.institution_sites s SET hero_video = $2, updated_by_name = $3 FROM old WHERE s.institution_id = $1
+		RETURNING old.hero_video`, institutionID, video, byName).Scan(&previous)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", domain.ErrSiteNotSaved
 	}
