@@ -82,6 +82,8 @@ message Room {
   int32 items = 17;
   int32 students = 18;
   string updated_at = 19;
+  // Group of the subject in its plan; empty: no group
+  string subject_group = 20;
 }
 
 message Item {

@@ -65,6 +65,8 @@ message Subject {
   int32 position = 11;
   repeated string grade_ids = 12;
   repeated Competency competencies = 13;
+  // Free text each institution chooses (campo del conocimiento in EBA); empty: no group
+  string group_name = 14;
 }
 
 message Module {
@@ -105,6 +107,8 @@ message SubjectInput {
   optional int32 theory_credits = 8;
   optional int32 practice_credits = 9;
   repeated string grade_ids = 10;
+  // Absent: an update keeps the current group; empty: no group
+  optional string group_name = 11;
 }
 
 message ListCurriculaRequest {
