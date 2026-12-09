@@ -4820,6 +4820,39 @@
         }
       }
     },
+    "v1SiteColorTokens": {
+      "type": "object",
+      "properties": {
+        "secondary": {
+          "type": "string"
+        },
+        "background": {
+          "type": "string"
+        },
+        "surface": {
+          "type": "string"
+        },
+        "text_primary": {
+          "type": "string"
+        },
+        "text_secondary": {
+          "type": "string"
+        },
+        "border": {
+          "type": "string"
+        },
+        "success": {
+          "type": "string"
+        },
+        "warning": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "title": "Extended semantic palette: optional #rrggbb colors; empty follows the brand palette and the active scheme. The neutral\nones (background, surface, texts and border) apply in the light scheme only, so the dark one never loses contrast"
+    },
     "v1SiteDesign": {
       "type": "object",
       "properties": {
@@ -4855,8 +4888,38 @@
             "$ref": "#/definitions/v1SiteSectionStyle"
           },
           "title": "Visual editor of each home block (key: platform | benefits | modalities | structure | enrollment | faq | cta).\nMissing blocks, and empty fields inside one, follow the style: sites saved before it render as they did"
+        },
+        "popup": {
+          "$ref": "#/definitions/v1SitePopupStyle",
+          "title": "Look of the home pop-up (the modal of the featured announcements). Missing: the pop-up keeps its default look"
+        },
+        "customization_level": {
+          "type": "string",
+          "title": "Panel complexity the platform works with: basic | intermediate | advanced; empty reads as advanced. It only changes\nwhat the panel shows: every saved token keeps applying on the public site"
+        },
+        "tokens": {
+          "$ref": "#/definitions/v1SiteDesignTokens",
+          "title": "Global design tokens of the public site. Missing (or every field empty): the site renders exactly as before"
         }
       }
+    },
+    "v1SiteDesignTokens": {
+      "type": "object",
+      "properties": {
+        "colors": {
+          "$ref": "#/definitions/v1SiteColorTokens"
+        },
+        "typography": {
+          "$ref": "#/definitions/v1SiteTypographyTokens"
+        },
+        "spacing": {
+          "$ref": "#/definitions/v1SiteSpacingTokens"
+        },
+        "surface": {
+          "$ref": "#/definitions/v1SiteSurfaceTokens"
+        }
+      },
+      "title": "Global design tokens. Precedence on the public site: style \u003c tokens \u003c section_styles \u003c split hero controls. The\ncorner rounding token is section_radius (SiteDesign field 5)"
     },
     "v1SiteHero": {
       "type": "object",
@@ -5129,6 +5192,51 @@
         }
       }
     },
+    "v1SitePopupStyle": {
+      "type": "object",
+      "properties": {
+        "variant": {
+          "type": "string",
+          "title": "auto | info | flyer | split | urgent | promo (auto picks one from the announcement: alert, cover or plain text)"
+        },
+        "border_radius": {
+          "type": "integer",
+          "format": "int32",
+          "title": "Corner rounding of the window, 0–40 px"
+        },
+        "border_width": {
+          "type": "string",
+          "title": "none | thin | medium | thick"
+        },
+        "border_style": {
+          "type": "string",
+          "title": "solid | dashed | double"
+        },
+        "border_color": {
+          "type": "string",
+          "title": "#rrggbb, or empty for the theme border color"
+        },
+        "backdrop_mode": {
+          "type": "string",
+          "title": "What happens behind the window: none | dim | blur | blur_dim"
+        },
+        "backdrop_blur_amount": {
+          "type": "integer",
+          "format": "int32",
+          "title": "Blur of the page behind, 0–24 px (blur and blur_dim)"
+        },
+        "backdrop_tint_color": {
+          "type": "string",
+          "title": "#rrggbb tint of the page behind, or empty for neutral gray (dim and blur_dim)"
+        },
+        "backdrop_opacity": {
+          "type": "integer",
+          "format": "int32",
+          "title": "Opacity of the tint, 0–90 %"
+        }
+      },
+      "title": "How the home pop-up looks. Its content always comes from the public announcements within their validity window"
+    },
     "v1SiteSection": {
       "type": "object",
       "properties": {
@@ -5341,6 +5449,96 @@
         }
       },
       "title": "Blocks of the home page below the cover, in the order the page shows them"
+    },
+    "v1SiteSpacingTokens": {
+      "type": "object",
+      "properties": {
+        "padding_scale": {
+          "type": "string",
+          "title": "Inner padding of the cards: compact | normal | relaxed"
+        },
+        "margin_scale": {
+          "type": "string",
+          "title": "Space between a block heading and its content: compact | normal | relaxed"
+        },
+        "gap_scale": {
+          "type": "string",
+          "title": "Space between cards: compact | normal | relaxed"
+        },
+        "section_spacing": {
+          "type": "string",
+          "title": "Vertical padding of each block: compact | normal | relaxed | spacious"
+        },
+        "container_width": {
+          "type": "string",
+          "title": "narrow | default | wide | full"
+        },
+        "container_padding": {
+          "type": "string",
+          "title": "Side padding of the container: compact | normal | relaxed"
+        }
+      },
+      "title": "Spacing scale; closed choices, empty (or \"inherit\") follows the style"
+    },
+    "v1SiteSurfaceTokens": {
+      "type": "object",
+      "properties": {
+        "shadow": {
+          "type": "string",
+          "title": "none | soft | medium | strong"
+        },
+        "grid_density": {
+          "type": "string",
+          "title": "Columns of the block grids: standard | compact | wide (the 768/1024 px breakpoints stay fixed)"
+        },
+        "z_index_strategy": {
+          "type": "string",
+          "title": "default | elevated (only inside the blocks, never above the header, bars, modals or the WhatsApp button)"
+        },
+        "transition_style": {
+          "type": "string",
+          "title": "none | subtle | smooth | snappy"
+        },
+        "animation_duration": {
+          "type": "string",
+          "title": "instant | fast | normal | slow (prefers-reduced-motion always wins)"
+        }
+      },
+      "title": "Surface, grids and motion; closed choices, empty (or \"inherit\") follows the style"
+    },
+    "v1SiteTypographyTokens": {
+      "type": "object",
+      "properties": {
+        "font_family": {
+          "type": "string",
+          "title": "modern | editorial | geometric | humanist | tech (same catalog as the split hero, no font downloads)"
+        },
+        "heading_scale": {
+          "type": "string",
+          "title": "compact | default | large | display"
+        },
+        "body_scale": {
+          "type": "string",
+          "title": "sm | md | lg"
+        },
+        "heading_weight": {
+          "type": "string",
+          "title": "medium | semibold | bold | extrabold"
+        },
+        "line_height": {
+          "type": "string",
+          "title": "tight | normal | relaxed"
+        },
+        "letter_spacing": {
+          "type": "string",
+          "title": "tight | normal | wide"
+        },
+        "text_align": {
+          "type": "string",
+          "title": "left | center"
+        }
+      },
+      "title": "Type system; closed choices, empty (or \"inherit\") follows the style"
     },
     "v1Student": {
       "type": "object",

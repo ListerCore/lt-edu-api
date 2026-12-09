@@ -415,6 +415,106 @@ message SiteDesign {
   // Visual editor of each home block (key: platform | benefits | modalities | structure | enrollment | faq | cta).
   // Missing blocks, and empty fields inside one, follow the style: sites saved before it render as they did
   map<string, SiteSectionStyle> section_styles = 6;
+  // Look of the home pop-up (the modal of the featured announcements). Missing: the pop-up keeps its default look
+  SitePopupStyle popup = 7;
+  // Panel complexity the platform works with: basic | intermediate | advanced; empty reads as advanced. It only changes
+  // what the panel shows: every saved token keeps applying on the public site
+  string customization_level = 8;
+  // Global design tokens of the public site. Missing (or every field empty): the site renders exactly as before
+  SiteDesignTokens tokens = 9;
+}
+
+// Global design tokens. Precedence on the public site: style < tokens < section_styles < split hero controls. The
+// corner rounding token is section_radius (SiteDesign field 5)
+message SiteDesignTokens {
+  SiteColorTokens colors = 1;
+  SiteTypographyTokens typography = 2;
+  SiteSpacingTokens spacing = 3;
+  SiteSurfaceTokens surface = 4;
+}
+
+// Extended semantic palette: optional #rrggbb colors; empty follows the brand palette and the active scheme. The neutral
+// ones (background, surface, texts and border) apply in the light scheme only, so the dark one never loses contrast
+message SiteColorTokens {
+  string secondary = 1;
+  string background = 2;
+  string surface = 3;
+  string text_primary = 4;
+  string text_secondary = 5;
+  string border = 6;
+  string success = 7;
+  string warning = 8;
+  string error = 9;
+}
+
+// Type system; closed choices, empty (or "inherit") follows the style
+message SiteTypographyTokens {
+  // modern | editorial | geometric | humanist | tech (same catalog as the split hero, no font downloads)
+  string font_family = 1;
+  // compact | default | large | display
+  string heading_scale = 2;
+  // sm | md | lg
+  string body_scale = 3;
+  // medium | semibold | bold | extrabold
+  string heading_weight = 4;
+  // tight | normal | relaxed
+  string line_height = 5;
+  // tight | normal | wide
+  string letter_spacing = 6;
+  // left | center
+  string text_align = 7;
+}
+
+// Spacing scale; closed choices, empty (or "inherit") follows the style
+message SiteSpacingTokens {
+  // Inner padding of the cards: compact | normal | relaxed
+  string padding_scale = 1;
+  // Space between a block heading and its content: compact | normal | relaxed
+  string margin_scale = 2;
+  // Space between cards: compact | normal | relaxed
+  string gap_scale = 3;
+  // Vertical padding of each block: compact | normal | relaxed | spacious
+  string section_spacing = 4;
+  // narrow | default | wide | full
+  string container_width = 5;
+  // Side padding of the container: compact | normal | relaxed
+  string container_padding = 6;
+}
+
+// Surface, grids and motion; closed choices, empty (or "inherit") follows the style
+message SiteSurfaceTokens {
+  // none | soft | medium | strong
+  string shadow = 1;
+  // Columns of the block grids: standard | compact | wide (the 768/1024 px breakpoints stay fixed)
+  string grid_density = 2;
+  // default | elevated (only inside the blocks, never above the header, bars, modals or the WhatsApp button)
+  string z_index_strategy = 3;
+  // none | subtle | smooth | snappy
+  string transition_style = 4;
+  // instant | fast | normal | slow (prefers-reduced-motion always wins)
+  string animation_duration = 5;
+}
+
+// How the home pop-up looks. Its content always comes from the public announcements within their validity window
+message SitePopupStyle {
+  // auto | info | flyer | split | urgent | promo (auto picks one from the announcement: alert, cover or plain text)
+  string variant = 1;
+  // Corner rounding of the window, 0–40 px
+  int32 border_radius = 2;
+  // none | thin | medium | thick
+  string border_width = 3;
+  // solid | dashed | double
+  string border_style = 4;
+  // #rrggbb, or empty for the theme border color
+  string border_color = 5;
+  // What happens behind the window: none | dim | blur | blur_dim
+  string backdrop_mode = 6;
+  // Blur of the page behind, 0–24 px (blur and blur_dim)
+  int32 backdrop_blur_amount = 7;
+  // #rrggbb tint of the page behind, or empty for neutral gray (dim and blur_dim)
+  string backdrop_tint_color = 8;
+  // Opacity of the tint, 0–90 %
+  int32 backdrop_opacity = 9;
 }
 
 // How one home block looks. Every field is optional: empty (or "inherit") follows the site style
