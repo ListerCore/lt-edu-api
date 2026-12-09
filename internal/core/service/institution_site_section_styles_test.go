@@ -112,3 +112,25 @@ func TestDirectorCannotWriteSectionStyles(t *testing.T) {
 		t.Fatalf("design should be left out (kept as stored), got %+v", in.Design)
 	}
 }
+
+func TestNormalizeSectionStylesAcceptsExtendedMediaModes(t *testing.T) {
+	modes := []string{"hover_reveal", "hover_caption", "image_only"}
+	positions := []string{"cover_card", "section_bg", "section_split"}
+	for i, mode := range modes {
+		pos := positions[i]
+		fields := map[string]string{}
+		d := &domain.SiteDesign{
+			SectionStyles: map[string]domain.SiteSectionStyle{
+				"benefits": {MediaMode: mode, MediaPosition: pos},
+			},
+		}
+		normalizeSectionStyles(d, fields)
+		if len(fields) > 0 {
+			t.Fatalf("unexpected errors for %s/%s: %v", mode, pos, fields)
+		}
+		got := d.SectionStyles["benefits"]
+		if got.MediaMode != mode || got.MediaPosition != pos {
+			t.Fatalf("got %q/%q, want %q/%q", got.MediaMode, got.MediaPosition, mode, pos)
+		}
+	}
+}
