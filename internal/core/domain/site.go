@@ -175,10 +175,11 @@ type SiteSection struct {
 //   - platform: key = sample screen (SitePlatformScreens), title and text of the card
 //   - benefits: key = icon (SiteBenefitIcons), title and text of the card
 //   - modalities: key = form of attention (in_person | blended | distance), text = how it works here
+//   - structure: optional hierarchical academic architecture items (SiteStructureItemKeys)
 //   - enrollment: key = requirement | step, title (and for a step, its text)
 //   - faq: title = question, text = answer
 //
-// structure and cta have no items
+// cta has no items
 type SiteSectionItem struct {
 	Key   string `json:"key"`
 	Title string `json:"title"`
@@ -338,7 +339,7 @@ var SiteOrderedBlocks = []string{"platform", "benefits", "modalities", "structur
 var SiteVariants = map[string][]string{
 	"benefits":   {"mosaic", "grid"},
 	"modalities": {"cards", "list"},
-	"structure":  {"timeline", "cards"},
+	"structure":  {"timeline", "cards", "architecture"},
 	"enrollment": {"timeline", "cards"},
 	"faq":        {"split", "simple"},
 	"cta":        {"gradient", "simple"},
@@ -393,6 +394,25 @@ var SiteSocialHosts = map[string][]string{
 
 // SitePlatformScreens are the sample screens the platform block may draw, one per card
 var SitePlatformScreens = []string{"class", "assignments", "grades", "attendance"}
+
+// SiteStructureItemKeys are the item keys allowed when the structure block renders an academic architecture diagram
+var SiteStructureItemKeys = []string{
+	"root",
+	"period",
+	"curriculum_heading",
+	"field_science",
+	"field_humanities",
+	"field_general",
+	"unit_heading",
+	"unit_box",
+	"components_heading",
+	"component_material",
+	"component_book",
+	"component_eval",
+	"component_forum",
+	"component_video",
+	"component_live",
+}
 
 // PublicLevel is a level of the institution's structure as its home page lists it (EBA cycle, EBR level, CEPRE area,
 // IEST program) with the names of its grades

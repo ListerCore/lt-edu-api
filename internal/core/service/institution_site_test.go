@@ -503,3 +503,61 @@ func TestValidateHeroMediaAlign(t *testing.T) {
 		t.Errorf("expected error on out-of-range mediaAlign, got %v", fields)
 	}
 }
+
+func TestValidateStructureArchitectureItemsAndVariant(t *testing.T) {
+	in := domain.InstitutionSite{
+		Design: &domain.SiteDesign{
+			Variants: map[string]string{"structure": "architecture"},
+		},
+		Sections: &domain.SiteSections{
+			Structure: domain.SiteSection{
+				Enabled: true,
+				Title:   "Ciclos y *grados*",
+				Items: []domain.SiteSectionItem{
+					{Key: "root", Title: "  Año académico 2027  ", Text: "EBA – Ciclo Avanzado"},
+					{Key: "period", Title: "Periodo promocional I", Text: "  Marzo – Julio\n- Primer grado\n- Segundo grado  "},
+					{Key: "curriculum_heading", Title: "Organización curricular por grado"},
+					{Key: "field_science", Title: "Campo del conocimiento: Ciencias", Text: "- Matemática\n- Ciencia, Tecnología y Salud"},
+					{Key: "unit_heading", Title: "Dentro de cada área curricular"},
+					{Key: "unit_box", Title: "Unidades de aprendizaje", Text: "(organizadas y dosificadas)"},
+					{Key: "components_heading", Title: "Componentes de cada unidad"},
+					{Key: "component_material", Title: "Material educativo", Text: "(fichas propias)"},
+				},
+			},
+		},
+	}
+	if fields := validateSite(&in); len(fields) > 0 {
+		t.Fatalf("unexpected validation errors: %v", fields)
+	}
+	if in.Design.Variants["structure"] != "architecture" {
+		t.Errorf("structure variant not kept: %v", in.Design.Variants)
+	}
+	if in.Sections.Structure.Items[0].Title != "Año académico 2027" {
+		t.Errorf("root title not trimmed: %q", in.Sections.Structure.Items[0].Title)
+	}
+	if want := "Marzo – Julio\n- Primer grado\n- Segundo grado"; in.Sections.Structure.Items[1].Text != want {
+		t.Errorf("period text must preserve line breaks: got %q, want %q", in.Sections.Structure.Items[1].Text, want)
+	}
+
+	// Reject unknown key, missing title, oversized title, oversized text and > 24 items
+	tooMany := make([]domain.SiteSectionItem, 25)
+	for i := range tooMany {
+		tooMany[i] = domain.SiteSectionItem{Key: "period", Title: "Periodo"}
+	}
+	cases := []struct {
+		name  string
+		items []domain.SiteSectionItem
+	}{
+		{"unknown key", []domain.SiteSectionItem{{Key: "unknown", Title: "X"}}},
+		{"empty title", []domain.SiteSectionItem{{Key: "root", Text: "Sin título"}}},
+		{"title over 100", []domain.SiteSectionItem{{Key: "root", Title: strings.Repeat("a", 101)}}},
+		{"text over 500", []domain.SiteSectionItem{{Key: "field_science", Title: "Ciencias", Text: strings.Repeat("a", 501)}}},
+		{"more than 24 items", tooMany},
+	}
+	for _, c := range cases {
+		bad := domain.InstitutionSite{Sections: &domain.SiteSections{Structure: domain.SiteSection{Enabled: true, Items: c.items}}}
+		if fields := validateSite(&bad); fields["sections.structure"] == "" {
+			t.Errorf("%s: expected error on sections.structure, got %v", c.name, fields)
+		}
+	}
+}

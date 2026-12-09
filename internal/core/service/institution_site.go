@@ -557,7 +557,7 @@ var sectionRules = map[string]sectionRule{
 	"platform":   {maxItems: 4, keys: domain.SitePlatformScreens, title: -60, text: 200, imageKeys: domain.SitePlatformScreens},
 	"benefits":   {maxItems: 6, keys: domain.SiteBenefitIcons, title: -60, text: 200, imageKeys: domain.SiteBenefitIcons},
 	"modalities": {maxItems: 3, keys: []string{"in_person", "blended", "distance"}, title: 60, text: 300, imageKeys: []string{"in_person", "blended", "distance"}},
-	"structure":  {},
+	"structure":  {maxItems: 24, keys: domain.SiteStructureItemKeys, title: -100, text: 500},
 	"enrollment": {maxItems: 16, keys: []string{"requirement", "step"}, title: -160, text: 300, imageKeys: []string{"step"}},
 	"faq":        {maxItems: 12, title: -200, text: -1000},
 	"cta":        {},

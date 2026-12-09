@@ -404,7 +404,7 @@ message SiteDesign {
   string style = 1;
   // Order of platform, benefits, modalities, structure, enrollment and faq (cta always closes); missing blocks keep their place
   repeated string order = 2;
-  // Layout of each block: benefits mosaic | grid · modalities cards | list · structure timeline | cards ·
+  // Layout of each block: benefits mosaic | grid · modalities cards | list · structure timeline | cards | architecture ·
   // enrollment timeline | cards · faq split | simple · cta gradient | simple · hero cover | split_showcase. Missing: the
   // first one (the hero is the full-screen cover unless the platform picks the split one)
   map<string, string> variants = 3;
@@ -677,7 +677,7 @@ message SiteSections {
   // Forms of attention the institution offers, from its academic profile; items (key: in_person | blended |
   // distance) describe each one
   SiteSection modalities = 3;
-  // Levels and grades, from the academic structure; no items
+  // Levels and grades, from the academic structure; optional hierarchical items when variant is architecture
   SiteSection structure = 4;
   // Requirements (key: requirement, title) and steps (key: step, title and text; up to six); up to sixteen items
   SiteSection enrollment = 5;
