@@ -4848,6 +4848,13 @@
         "section_radius": {
           "type": "string",
           "title": "Section \u0026 card corner rounding: none | sm | md | lg | xl, or empty (follows style)"
+        },
+        "section_styles": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/v1SiteSectionStyle"
+          },
+          "title": "Visual editor of each home block (key: platform | benefits | modalities | structure | enrollment | faq | cta).\nMissing blocks, and empty fields inside one, follow the style: sites saved before it render as they did"
         }
       }
     },
@@ -5145,6 +5152,10 @@
         "kicker": {
           "type": "string",
           "title": "Small label above the title"
+        },
+        "image_url": {
+          "type": "string",
+          "title": "Optional https image shown below the heading"
         }
       }
     },
@@ -5159,8 +5170,139 @@
         },
         "text": {
           "type": "string"
+        },
+        "image_url": {
+          "type": "string",
+          "title": "Optional https image of the card (platform, benefits, modalities and enrollment steps)"
         }
       }
+    },
+    "v1SiteSectionResponsive": {
+      "type": "object",
+      "properties": {
+        "columns": {
+          "type": "string",
+          "title": "Grid columns: auto | 1 | 2 | 3 | 4 (mobile up to 2, tablet up to 3)"
+        },
+        "align": {
+          "type": "string",
+          "title": "left | center | right"
+        },
+        "media": {
+          "type": "string",
+          "title": "Icons and images: show | hide"
+        },
+        "padding": {
+          "type": "string",
+          "title": "compact | normal"
+        }
+      },
+      "title": "Overrides of a block for one screen size; empty follows the layout of the block"
+    },
+    "v1SiteSectionStyle": {
+      "type": "object",
+      "properties": {
+        "align": {
+          "type": "string",
+          "title": "Heading and content: left | center | right"
+        },
+        "width": {
+          "type": "string",
+          "title": "Container width: narrow | default | wide | full"
+        },
+        "padding": {
+          "type": "string",
+          "title": "Vertical padding and space between cards: compact | normal | relaxed"
+        },
+        "gap": {
+          "type": "string"
+        },
+        "media_mode": {
+          "type": "string",
+          "title": "What the cards show: icon | image | both | none; and where it goes: top | left | right | background"
+        },
+        "media_position": {
+          "type": "string"
+        },
+        "icon_style": {
+          "type": "string",
+          "title": "Icon base: solid | soft | outline | gradient | none · square | rounded | circle · sm | md | lg"
+        },
+        "icon_shape": {
+          "type": "string"
+        },
+        "icon_size": {
+          "type": "string"
+        },
+        "image_aspect": {
+          "type": "string",
+          "title": "Images: auto | 16:9 | 4:3 | 1:1 · cover | contain · none | sm | md | lg | full"
+        },
+        "image_fit": {
+          "type": "string"
+        },
+        "image_radius": {
+          "type": "string"
+        },
+        "title_size": {
+          "type": "string",
+          "title": "Type scale: title sm | md | lg | xl; subtitle and body sm | md | lg; title weight medium | semibold | bold | extrabold"
+        },
+        "title_weight": {
+          "type": "string"
+        },
+        "subtitle_size": {
+          "type": "string"
+        },
+        "body_size": {
+          "type": "string"
+        },
+        "background": {
+          "type": "string",
+          "title": "Block background: surface | alt | brand | gradient | custom (background_color, #rrggbb)"
+        },
+        "background_color": {
+          "type": "string"
+        },
+        "card_background": {
+          "type": "string",
+          "title": "Card background: surface | transparent | brand_soft | custom (card_background_color, #rrggbb)"
+        },
+        "card_background_color": {
+          "type": "string"
+        },
+        "text_color": {
+          "type": "string",
+          "title": "Optional #rrggbb colors for the main text, the secondary text and the accent (icons, kicker, highlights)"
+        },
+        "muted_color": {
+          "type": "string"
+        },
+        "accent_color": {
+          "type": "string"
+        },
+        "card_radius": {
+          "type": "string",
+          "title": "Cards: radius none | sm | md | lg | full · border none | thin | strong | accent · shadow none | sm | md | lg | glow"
+        },
+        "border": {
+          "type": "string"
+        },
+        "shadow": {
+          "type": "string"
+        },
+        "desktop": {
+          "$ref": "#/definitions/v1SiteSectionResponsive",
+          "title": "Per screen size: desktop (1024 px and wider), tablet (768–1023 px) and mobile (under 768 px)"
+        },
+        "tablet": {
+          "$ref": "#/definitions/v1SiteSectionResponsive"
+        },
+        "mobile": {
+          "$ref": "#/definitions/v1SiteSectionResponsive"
+        }
+      },
+      "title": "How one home block looks. Every field is optional: empty (or \"inherit\") follows the site style"
     },
     "v1SiteSections": {
       "type": "object",

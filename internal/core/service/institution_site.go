@@ -536,6 +536,7 @@ func normalizeDesign(d *domain.SiteDesign, fields map[string]string) {
 	}
 	d.Variants = variants
 	normalizeAnnouncementBar(&d.AnnouncementBar, fields)
+	normalizeSectionStyles(d, fields)
 }
 
 // sectionRule is what one block of the home page accepts: how many items, which keys, and the length of each text
@@ -544,14 +545,16 @@ type sectionRule struct {
 	maxItems    int
 	keys        []string
 	title, text int
+	// Item keys whose cards may carry an image (empty: no images in this block)
+	imageKeys []string
 }
 
 var sectionRules = map[string]sectionRule{
-	"platform":   {maxItems: 4, keys: domain.SitePlatformScreens, title: -60, text: 200},
-	"benefits":   {maxItems: 6, keys: domain.SiteBenefitIcons, title: -60, text: 200},
-	"modalities": {maxItems: 3, keys: []string{"in_person", "blended", "distance"}, title: 60, text: 300},
+	"platform":   {maxItems: 4, keys: domain.SitePlatformScreens, title: -60, text: 200, imageKeys: domain.SitePlatformScreens},
+	"benefits":   {maxItems: 6, keys: domain.SiteBenefitIcons, title: -60, text: 200, imageKeys: domain.SiteBenefitIcons},
+	"modalities": {maxItems: 3, keys: []string{"in_person", "blended", "distance"}, title: 60, text: 300, imageKeys: []string{"in_person", "blended", "distance"}},
 	"structure":  {},
-	"enrollment": {maxItems: 16, keys: []string{"requirement", "step"}, title: -160, text: 300},
+	"enrollment": {maxItems: 16, keys: []string{"requirement", "step"}, title: -160, text: 300, imageKeys: []string{"step"}},
 	"faq":        {maxItems: 12, title: -200, text: -1000},
 	"cta":        {},
 }
@@ -567,6 +570,10 @@ func validateSections(p *domain.SiteSections, fields map[string]string) {
 		if utf8.RuneCountInString(sec.Kicker) > 60 || utf8.RuneCountInString(sec.Title) > 120 || utf8.RuneCountInString(sec.Subtitle) > 300 {
 			fields[field] = "La etiqueta admite hasta 60 caracteres, el título hasta 120 y la descripción hasta 300."
 		}
+		var imageOK bool
+		if sec.ImageURL, imageOK = cleanSectionImage(sec.ImageURL); !imageOK {
+			fields[field] = "La imagen de la sección debe ser una dirección completa con https://."
+		}
 		kept := make([]domain.SiteSectionItem, 0, len(sec.Items))
 		for _, it := range sec.Items {
 			it.Key, it.Title = strings.TrimSpace(it.Key), clean(it.Title)
@@ -574,6 +581,11 @@ func validateSections(p *domain.SiteSections, fields map[string]string) {
 			it.Text = strings.TrimSpace(it.Text)
 			if it.Title == "" && it.Text == "" {
 				continue
+			}
+			if it.ImageURL, imageOK = cleanSectionImage(it.ImageURL); !imageOK {
+				fields[field] = "La imagen de cada elemento debe ser una dirección completa con https://."
+			} else if it.ImageURL != "" && !slices.Contains(rule.imageKeys, it.Key) {
+				fields[field] = "Este elemento no lleva imagen."
 			}
 			if msg := checkSectionItem(rule, it); msg != "" {
 				fields[field] = msg

@@ -412,6 +412,66 @@ message SiteDesign {
   SiteAnnouncementBar announcement_bar = 4;
   // Section & card corner rounding: none | sm | md | lg | xl, or empty (follows style)
   string section_radius = 5;
+  // Visual editor of each home block (key: platform | benefits | modalities | structure | enrollment | faq | cta).
+  // Missing blocks, and empty fields inside one, follow the style: sites saved before it render as they did
+  map<string, SiteSectionStyle> section_styles = 6;
+}
+
+// How one home block looks. Every field is optional: empty (or "inherit") follows the site style
+message SiteSectionStyle {
+  // Heading and content: left | center | right
+  string align = 1;
+  // Container width: narrow | default | wide | full
+  string width = 2;
+  // Vertical padding and space between cards: compact | normal | relaxed
+  string padding = 3;
+  string gap = 4;
+  // What the cards show: icon | image | both | none; and where it goes: top | left | right | background
+  string media_mode = 5;
+  string media_position = 6;
+  // Icon base: solid | soft | outline | gradient | none · square | rounded | circle · sm | md | lg
+  string icon_style = 7;
+  string icon_shape = 8;
+  string icon_size = 9;
+  // Images: auto | 16:9 | 4:3 | 1:1 · cover | contain · none | sm | md | lg | full
+  string image_aspect = 10;
+  string image_fit = 11;
+  string image_radius = 12;
+  // Type scale: title sm | md | lg | xl; subtitle and body sm | md | lg; title weight medium | semibold | bold | extrabold
+  string title_size = 13;
+  string title_weight = 14;
+  string subtitle_size = 15;
+  string body_size = 16;
+  // Block background: surface | alt | brand | gradient | custom (background_color, #rrggbb)
+  string background = 17;
+  string background_color = 18;
+  // Card background: surface | transparent | brand_soft | custom (card_background_color, #rrggbb)
+  string card_background = 19;
+  string card_background_color = 20;
+  // Optional #rrggbb colors for the main text, the secondary text and the accent (icons, kicker, highlights)
+  string text_color = 21;
+  string muted_color = 22;
+  string accent_color = 23;
+  // Cards: radius none | sm | md | lg | full · border none | thin | strong | accent · shadow none | sm | md | lg | glow
+  string card_radius = 24;
+  string border = 25;
+  string shadow = 26;
+  // Per screen size: desktop (1024 px and wider), tablet (768–1023 px) and mobile (under 768 px)
+  SiteSectionResponsive desktop = 27;
+  SiteSectionResponsive tablet = 28;
+  SiteSectionResponsive mobile = 29;
+}
+
+// Overrides of a block for one screen size; empty follows the layout of the block
+message SiteSectionResponsive {
+  // Grid columns: auto | 1 | 2 | 3 | 4 (mobile up to 2, tablet up to 3)
+  string columns = 1;
+  // left | center | right
+  string align = 2;
+  // Icons and images: show | hide
+  string media = 3;
+  // compact | normal
+  string padding = 4;
 }
 
 message SiteAnnouncementBar {
@@ -538,12 +598,16 @@ message SiteSection {
   repeated SiteSectionItem items = 4;
   // Small label above the title
   string kicker = 5;
+  // Optional https image shown below the heading
+  string image_url = 6;
 }
 
 message SiteSectionItem {
   string key = 1;
   string title = 2;
   string text = 3;
+  // Optional https image of the card (platform, benefits, modalities and enrollment steps)
+  string image_url = 4;
 }
 
 // A level of the structure as the home page lists it (EBA cycle, EBR level, CEPRE area, IEST program)

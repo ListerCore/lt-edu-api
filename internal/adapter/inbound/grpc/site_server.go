@@ -36,6 +36,7 @@ func toSite(s domain.InstitutionSite) *institutionv1.Site {
 			Variants:        s.Design.Variants,
 			AnnouncementBar: toSiteAnnouncementBar(s.Design.AnnouncementBar),
 			SectionRadius:   s.Design.SectionRadius,
+			SectionStyles:   toSectionStyles(s.Design.SectionStyles),
 		}
 	}
 	if s.Hero != nil {
@@ -121,17 +122,17 @@ func fromSiteHero(h *institutionv1.SiteHero) *domain.SiteHero {
 }
 
 func toSiteSection(s domain.SiteSection) *institutionv1.SiteSection {
-	out := &institutionv1.SiteSection{Enabled: s.Enabled, Kicker: s.Kicker, Title: s.Title, Subtitle: s.Subtitle}
+	out := &institutionv1.SiteSection{Enabled: s.Enabled, Kicker: s.Kicker, Title: s.Title, Subtitle: s.Subtitle, ImageUrl: s.ImageURL}
 	for _, it := range s.Items {
-		out.Items = append(out.Items, &institutionv1.SiteSectionItem{Key: it.Key, Title: it.Title, Text: it.Text})
+		out.Items = append(out.Items, &institutionv1.SiteSectionItem{Key: it.Key, Title: it.Title, Text: it.Text, ImageUrl: it.ImageURL})
 	}
 	return out
 }
 
 func fromSiteSection(s *institutionv1.SiteSection) domain.SiteSection {
-	out := domain.SiteSection{Enabled: s.GetEnabled(), Kicker: s.GetKicker(), Title: s.GetTitle(), Subtitle: s.GetSubtitle()}
+	out := domain.SiteSection{Enabled: s.GetEnabled(), Kicker: s.GetKicker(), Title: s.GetTitle(), Subtitle: s.GetSubtitle(), ImageURL: s.GetImageUrl()}
 	for _, it := range s.GetItems() {
-		out.Items = append(out.Items, domain.SiteSectionItem{Key: it.GetKey(), Title: it.GetTitle(), Text: it.GetText()})
+		out.Items = append(out.Items, domain.SiteSectionItem{Key: it.GetKey(), Title: it.GetTitle(), Text: it.GetText(), ImageURL: it.GetImageUrl()})
 	}
 	return out
 }
@@ -249,6 +250,7 @@ func fromSite(s *institutionv1.Site) domain.InstitutionSite {
 			Variants:        d.GetVariants(),
 			AnnouncementBar: fromSiteAnnouncementBar(d.GetAnnouncementBar()),
 			SectionRadius:   d.GetSectionRadius(),
+			SectionStyles:   fromSectionStyles(d.GetSectionStyles()),
 		}
 	}
 	// Left out (older panels): the stored split-cover content stays as it is

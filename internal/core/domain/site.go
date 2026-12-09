@@ -167,6 +167,8 @@ type SiteSection struct {
 	Title    string            `json:"title"`
 	Subtitle string            `json:"subtitle"`
 	Items    []SiteSectionItem `json:"items"`
+	// Optional https image below the heading
+	ImageURL string `json:"imageUrl,omitempty"`
 }
 
 // SiteSectionItem is an entry of a block:
@@ -181,6 +183,8 @@ type SiteSectionItem struct {
 	Key   string `json:"key"`
 	Title string `json:"title"`
 	Text  string `json:"text"`
+	// Optional https image of the card (platform, benefits, modalities and enrollment steps)
+	ImageURL string `json:"imageUrl,omitempty"`
 }
 
 // SiteDesign is how the public site looks: a general style, the order of the blocks (cta always closes the page)
@@ -191,6 +195,8 @@ type SiteDesign struct {
 	Variants        map[string]string   `json:"variants"`
 	AnnouncementBar SiteAnnouncementBar `json:"announcementBar"`
 	SectionRadius   string              `json:"sectionRadius"`
+	// Visual editor of each block (SiteSectionStyle). Absent in sites saved before it: they render as they did
+	SectionStyles map[string]SiteSectionStyle `json:"sectionStyles,omitempty"`
 }
 
 // SiteAnnouncementBar is Module 1 of the web configuration engine: prioritized, at-most-one announcement bars
