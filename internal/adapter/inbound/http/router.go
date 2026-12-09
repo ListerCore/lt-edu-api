@@ -89,6 +89,9 @@ func RegisterRoutes(app *fiber.App, h Handlers) {
 	v1.Post("/panel/sites/:slug/video", credentialLimit, h.Sites.UploadVideo)
 	v1.Delete("/panel/sites/:slug/video", credentialLimit, h.Sites.RemoveVideo)
 	v1.Get("/sites/:slug/video/:file", h.Sites.Video)
+	// Images of the home blocks and cards: uploaded from the panel, read by anyone
+	v1.Post("/panel/sites/:slug/media", credentialLimit, h.Sites.UploadSectionImage)
+	v1.Get("/sites/:slug/media/:file", h.Sites.SectionImage)
 
 	// Live events for open pages (lt-edu-app relays /ws/live here); events carry ids only
 	v1.Get("/live", h.Live.Stream(h.WebSocketOrigins))

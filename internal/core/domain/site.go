@@ -372,6 +372,9 @@ const MaxSiteHighlights = 4
 // MaxSiteHeroBytes is the largest cover accepted: a 1600–1920 px wide photo, compressed, stays well below it
 const MaxSiteHeroBytes = 600 << 10
 
+// MaxSiteSectionImageBytes is the largest image of a home block or card: they show smaller than the cover
+const MaxSiteSectionImageBytes = 400 << 10
+
 // MaxSiteVideoBytes is the largest cover video accepted: 10 to 15 silent seconds at 720p–1080p fit in it
 const MaxSiteVideoBytes = 6 << 20
 
@@ -379,6 +382,8 @@ var (
 	ErrSiteNotSaved  = newError(KindInvalid, "site_not_saved", "Guarda primero los datos del sitio web y luego sube la portada.")
 	ErrSiteHeroType  = newError(KindInvalid, "site_hero_type", "La portada debe ser una imagen JPG, PNG o WebP.")
 	ErrSiteHeroSize  = newError(KindInvalid, "site_hero_size", "La portada pesa más de 600 KB. Redúcela (por ejemplo a 1600 px de ancho) y vuelve a subirla.")
+	ErrSiteImageType = newError(KindInvalid, "site_image_type", "La imagen debe ser JPG, PNG o WebP.")
+	ErrSiteImageSize = newError(KindInvalid, "site_image_size", "La imagen pesa más de 400 KB. Redúcela (por ejemplo a 1200 px de ancho) y vuelve a subirla.")
 	ErrSiteVideoType = newError(KindInvalid, "site_video_type", "El video de portada debe ser un archivo MP4.")
 	ErrSiteVideoSize = newError(KindInvalid, "site_video_size", "El video pesa más de 6 MB. Recórtalo a 10 o 15 segundos o comprímelo y vuelve a subirlo.")
 )

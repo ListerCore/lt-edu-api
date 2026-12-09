@@ -118,12 +118,12 @@ func (s *InstitutionService) SaveSite(ctx context.Context, token, slug string, i
 	if !membersManagers[sc.role] {
 		return domain.InstitutionSite{}, domain.ErrSiteReadOnly
 	}
+	stored, err := s.repo.Site(ctx, sc.institution.ID)
+	if err != nil {
+		return domain.InstitutionSite{}, err
+	}
 	// Dirección edits the content; the look stays as the platform left it, whatever the request says
 	if !sc.superadmin {
-		stored, err := s.repo.Site(ctx, sc.institution.ID)
-		if err != nil {
-			return domain.InstitutionSite{}, err
-		}
 		keepPlatformLook(&in, stored)
 	}
 	if fields := validateSite(&in); len(fields) > 0 {
@@ -134,6 +134,7 @@ func (s *InstitutionService) SaveSite(ctx context.Context, token, slug string, i
 	if err != nil {
 		return domain.InstitutionSite{}, err
 	}
+	s.dropUnusedSiteMedia(ctx, sc.institution.ID, stored.Sections, in.Sections)
 	s.audit.Record(ctx, sc.institutionScope, AuditEntry{Module: "institution", Action: domain.AuditUpdate, Entity: "site", EntityID: sc.institution.ID,
 		Summary: "Actualizó el sitio web y la marca de la institución"})
 	s.changed(ctx, sc, "site")
@@ -572,7 +573,7 @@ func validateSections(p *domain.SiteSections, fields map[string]string) {
 		}
 		var imageOK bool
 		if sec.ImageURL, imageOK = cleanSectionImage(sec.ImageURL); !imageOK {
-			fields[field] = "La imagen de la sección debe ser una dirección completa con https://."
+			fields[field] = "La imagen de la sección debe ser una imagen subida o una dirección completa con https://."
 		}
 		kept := make([]domain.SiteSectionItem, 0, len(sec.Items))
 		for _, it := range sec.Items {
@@ -583,7 +584,7 @@ func validateSections(p *domain.SiteSections, fields map[string]string) {
 				continue
 			}
 			if it.ImageURL, imageOK = cleanSectionImage(it.ImageURL); !imageOK {
-				fields[field] = "La imagen de cada elemento debe ser una dirección completa con https://."
+				fields[field] = "La imagen de cada elemento debe ser una imagen subida o una dirección completa con https://."
 			} else if it.ImageURL != "" && !slices.Contains(rule.imageKeys, it.Key) {
 				fields[field] = "Este elemento no lleva imagen."
 			}

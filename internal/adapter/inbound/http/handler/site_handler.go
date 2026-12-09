@@ -61,6 +61,39 @@ func (h *SiteHandler) Hero(c fiber.Ctx) error {
 	return c.SendStream(file.Body, int(file.Size))
 }
 
+// UploadSectionImage: multipart with one "file" → 200 {image}: the name the form keeps in a block's or card's imageUrl
+func (h *SiteHandler) UploadSectionImage(c fiber.Ctx) error {
+	header, err := c.FormFile("file")
+	if err != nil {
+		return fail(c, h.logger, domain.ErrSiteImageType)
+	}
+	if header.Size > domain.MaxSiteSectionImageBytes {
+		return fail(c, h.logger, domain.ErrSiteImageSize)
+	}
+	file, err := header.Open()
+	if err != nil {
+		return fail(c, h.logger, errInvalidBody)
+	}
+	defer file.Close()
+	name, err := h.institution.UploadSiteSectionImage(c.Context(), bearer(c), c.Params("slug"), file)
+	if err != nil {
+		return fail(c, h.logger, err)
+	}
+	return c.JSON(fiber.Map{"image": name})
+}
+
+// SectionImage streams an uploaded block image to anyone; names never repeat, so it is cached for good
+func (h *SiteHandler) SectionImage(c fiber.Ctx) error {
+	file, err := h.institution.OpenSiteSectionImage(c.Context(), c.Params("slug"), c.Params("file"))
+	if err != nil {
+		return fail(c, h.logger, err)
+	}
+	c.Set(fiber.HeaderContentType, file.ContentType)
+	c.Set(fiber.HeaderXContentTypeOptions, "nosniff")
+	c.Set(fiber.HeaderCacheControl, "public, max-age=31536000, immutable")
+	return c.SendStream(file.Body, int(file.Size))
+}
+
 // UploadVideo: multipart with one "file" → 200 {hero_video}
 func (h *SiteHandler) UploadVideo(c fiber.Ctx) error {
 	header, err := c.FormFile("file")

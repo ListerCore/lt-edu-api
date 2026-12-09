@@ -23,8 +23,8 @@ const sectionImageMax = 500
 // relative paths) without spaces or quotes
 func cleanSectionImage(raw string) (string, bool) {
 	v := strings.TrimSpace(raw)
-	if v == "" {
-		return "", true
+	if v == "" || isSiteMediaName(v) {
+		return v, true
 	}
 	if utf8.RuneCountInString(v) > sectionImageMax || strings.ContainsAny(v, " \t\r\n\"'<>`\\") {
 		return v, false
