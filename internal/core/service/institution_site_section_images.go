@@ -16,7 +16,9 @@ import (
 // same random names (they never repeat, so the public URL is cached for good). The file is stored as soon as it is
 // chosen, so the panel preview shows it before Guardar; a name dropped from the sections by a later save is removed
 
-func siteMediaKey(institutionID, name string) string { return "sites/" + institutionID + "/media/" + name }
+func siteMediaKey(institutionID, name string) string {
+	return "sites/" + institutionID + "/media/" + name
+}
 
 // isSiteMediaName tells an uploaded image name apart from an https address
 func isSiteMediaName(v string) bool { return siteHeroNamePattern.MatchString(v) }
