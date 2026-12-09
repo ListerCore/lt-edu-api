@@ -538,6 +538,9 @@ func normalizeDesign(d *domain.SiteDesign, fields map[string]string) {
 	d.Variants = variants
 	normalizeAnnouncementBar(&d.AnnouncementBar, fields)
 	normalizeSectionStyles(d, fields)
+	normalizePopup(d, fields)
+	normalizeCustomizationLevel(d, fields)
+	normalizeDesignTokens(d, fields)
 }
 
 // sectionRule is what one block of the home page accepts: how many items, which keys, and the length of each text

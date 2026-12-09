@@ -37,6 +37,10 @@ func toSite(s domain.InstitutionSite) *institutionv1.Site {
 			AnnouncementBar: toSiteAnnouncementBar(s.Design.AnnouncementBar),
 			SectionRadius:   s.Design.SectionRadius,
 			SectionStyles:   toSectionStyles(s.Design.SectionStyles),
+			Popup:           toSitePopupStyle(s.Design.Popup),
+			// Extended Design System and panel level (site_server_tokens.go)
+			CustomizationLevel: s.Design.CustomizationLevel,
+			Tokens:             toSiteDesignTokens(s.Design.Tokens),
 		}
 	}
 	if s.Hero != nil {
@@ -251,6 +255,10 @@ func fromSite(s *institutionv1.Site) domain.InstitutionSite {
 			AnnouncementBar: fromSiteAnnouncementBar(d.GetAnnouncementBar()),
 			SectionRadius:   d.GetSectionRadius(),
 			SectionStyles:   fromSectionStyles(d.GetSectionStyles()),
+			Popup:           fromSitePopupStyle(d.GetPopup()),
+			// Extended Design System and panel level (site_server_tokens.go)
+			CustomizationLevel: d.GetCustomizationLevel(),
+			Tokens:             fromSiteDesignTokens(d.GetTokens()),
 		}
 	}
 	// Left out (older panels): the stored split-cover content stays as it is
@@ -288,4 +296,39 @@ func (s *institutionServer) GetPublicSite(ctx context.Context, req *institutionv
 		out.Levels = append(out.Levels, &institutionv1.PublicLevel{Name: l.Name, Description: l.Description, Grades: l.Grades})
 	}
 	return out, nil
+}
+
+// The home pop-up's look; nil both ways means "never configured" (default look)
+func toSitePopupStyle(p *domain.SitePopupStyle) *institutionv1.SitePopupStyle {
+	if p == nil {
+		return nil
+	}
+	return &institutionv1.SitePopupStyle{
+		Variant:            p.Variant,
+		BorderRadius:       int32(p.BorderRadius),
+		BorderWidth:        p.BorderWidth,
+		BorderStyle:        p.BorderStyle,
+		BorderColor:        p.BorderColor,
+		BackdropMode:       p.BackdropMode,
+		BackdropBlurAmount: int32(p.BackdropBlurAmount),
+		BackdropTintColor:  p.BackdropTintColor,
+		BackdropOpacity:    int32(p.BackdropOpacity),
+	}
+}
+
+func fromSitePopupStyle(p *institutionv1.SitePopupStyle) *domain.SitePopupStyle {
+	if p == nil {
+		return nil
+	}
+	return &domain.SitePopupStyle{
+		Variant:            p.GetVariant(),
+		BorderRadius:       int(p.GetBorderRadius()),
+		BorderWidth:        p.GetBorderWidth(),
+		BorderStyle:        p.GetBorderStyle(),
+		BorderColor:        p.GetBorderColor(),
+		BackdropMode:       p.GetBackdropMode(),
+		BackdropBlurAmount: int(p.GetBackdropBlurAmount()),
+		BackdropTintColor:  p.GetBackdropTintColor(),
+		BackdropOpacity:    int(p.GetBackdropOpacity()),
+	}
 }

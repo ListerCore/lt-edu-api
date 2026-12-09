@@ -197,7 +197,43 @@ type SiteDesign struct {
 	SectionRadius   string              `json:"sectionRadius"`
 	// Visual editor of each block (SiteSectionStyle). Absent in sites saved before it: they render as they did
 	SectionStyles map[string]SiteSectionStyle `json:"sectionStyles,omitempty"`
+	// Look of the home pop-up (featured announcements). Absent in sites saved before it: the pop-up keeps its look
+	Popup *SitePopupStyle `json:"popup,omitempty"`
+	// Panel complexity (SiteCustomizationLevels); empty reads as advanced. Only the panel reads it
+	CustomizationLevel string `json:"customizationLevel,omitempty"`
+	// Global design tokens (site_design_tokens.go). Absent in sites saved before them: they render as they did
+	Tokens *SiteDesignTokens `json:"tokens,omitempty"`
 }
+
+// SitePopupStyle is how the home pop-up looks: a layout template, the window's corners and border, and what happens
+// to the page behind it. The content always comes from the public announcements within their validity window
+type SitePopupStyle struct {
+	Variant            string `json:"variant"`
+	BorderRadius       int    `json:"borderRadius"`
+	BorderWidth        string `json:"borderWidth"`
+	BorderStyle        string `json:"borderStyle"`
+	BorderColor        string `json:"borderColor"`
+	BackdropMode       string `json:"backdropMode"`
+	BackdropBlurAmount int    `json:"backdropBlurAmount"`
+	BackdropTintColor  string `json:"backdropTintColor"`
+	BackdropOpacity    int    `json:"backdropOpacity"`
+}
+
+// Catalogs and limits of the home pop-up. The first value of each catalog fills an empty field; the app sends every
+// field, and its defaults reproduce the look the pop-up had before it was configurable (rounded 12 px, thin border,
+// light blur with a 10 % black tint)
+var (
+	SitePopupVariants      = []string{"auto", "info", "flyer", "split", "urgent", "promo"}
+	SitePopupBorderWidths  = []string{"thin", "none", "medium", "thick"}
+	SitePopupBorderStyles  = []string{"solid", "dashed", "double"}
+	SitePopupBackdropModes = []string{"blur_dim", "none", "dim", "blur"}
+)
+
+const (
+	MaxSitePopupRadius  = 40
+	MaxSitePopupBlur    = 24
+	MaxSitePopupOpacity = 90
+)
 
 // SiteAnnouncementBar is Module 1 of the web configuration engine: prioritized, at-most-one announcement bars
 type SiteAnnouncementBar struct {
