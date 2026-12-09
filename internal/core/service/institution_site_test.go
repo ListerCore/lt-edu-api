@@ -43,7 +43,8 @@ func TestValidateSiteRejects(t *testing.T) {
 		WhatsAppNumber: "abc",
 		EmailInfo:      "no-es-correo",
 		HeroTitle:      strings.Repeat("x", 121),
-		Highlights:     []domain.SiteHighlight{{Title: "a", Text: "b"}, {Title: "c", Text: "d"}, {Title: "e", Text: "f"}, {Title: "g", Text: "h"}},
+		// Five: one over the limit of four
+		Highlights: []domain.SiteHighlight{{Title: "a", Text: "b"}, {Title: "c", Text: "d"}, {Title: "e", Text: "f"}, {Title: "g", Text: "h"}, {Title: "i", Text: "j"}},
 	}
 	fields := validateSite(&in)
 	for _, f := range []string{"logoUrl", "mapsUrl", "primaryColor", "whatsappNumber", "emailInfo", "heroTitle", "highlights"} {
@@ -118,9 +119,10 @@ func TestValidateSectionsAnswerRequired(t *testing.T) {
 
 func TestNormalizeDesign(t *testing.T) {
 	in := domain.InstitutionSite{Design: &domain.SiteDesign{
-		Style:    "institutional",
-		Order:    []string{"faq", "faq", "nope", "enrollment"},
-		Variants: map[string]string{"benefits": "grid", "unknown": "x", "faq": ""},
+		Style:         "institutional",
+		SectionRadius: " lg ",
+		Order:         []string{"faq", "faq", "nope", "enrollment"},
+		Variants:      map[string]string{"benefits": "grid", "unknown": "x", "faq": ""},
 	}}
 	if fields := validateSite(&in); len(fields) > 0 {
 		t.Fatalf("unexpected errors: %v", fields)
@@ -132,13 +134,16 @@ func TestNormalizeDesign(t *testing.T) {
 	if len(in.Design.Variants) != 1 || in.Design.Variants["benefits"] != "grid" {
 		t.Errorf("variants = %v", in.Design.Variants)
 	}
+	if in.Design.SectionRadius != "lg" {
+		t.Errorf("sectionRadius = %q, want lg", in.Design.SectionRadius)
+	}
 }
 
 func TestNormalizeDesignRejects(t *testing.T) {
-	in := domain.InstitutionSite{Design: &domain.SiteDesign{Style: "neon", Variants: map[string]string{"benefits": "carousel"}}}
+	in := domain.InstitutionSite{Design: &domain.SiteDesign{Style: "neon", SectionRadius: "round", Variants: map[string]string{"benefits": "carousel"}}}
 	fields := validateSite(&in)
-	if fields["design.style"] == "" || fields["design.variants"] == "" {
-		t.Fatalf("expected errors on style and variants, got %v", fields)
+	if fields["design.style"] == "" || fields["design.variants"] == "" || fields["design.sectionRadius"] == "" {
+		t.Fatalf("expected errors on style, sectionRadius and variants, got %v", fields)
 	}
 }
 
@@ -146,6 +151,245 @@ func TestValidateSectionsKicker(t *testing.T) {
 	in := domain.InstitutionSite{Sections: &domain.SiteSections{Benefits: domain.SiteSection{Kicker: strings.Repeat("k", 61)}}}
 	if fields := validateSite(&in); fields["sections.benefits"] == "" {
 		t.Fatalf("a kicker over 60 characters must be rejected: %v", fields)
+	}
+}
+
+func TestValidateSiteHighlightsFourWithIcons(t *testing.T) {
+	in := domain.InstitutionSite{Highlights: []domain.SiteHighlight{
+		{Title: "Virtual", Icon: " smartphone "}, {Title: "Certificado", Icon: "award"}, {Title: "Horarios"}, {Title: "Docentes", Icon: "users"},
+	}}
+	if fields := validateSite(&in); len(fields) > 0 {
+		t.Fatalf("four highlights with known icons must be valid: %v", fields)
+	}
+	if in.Highlights[0].Icon != "smartphone" || in.Highlights[2].Icon != "" {
+		t.Errorf("icons not cleaned: %+v", in.Highlights)
+	}
+	bad := domain.InstitutionSite{Highlights: []domain.SiteHighlight{{Title: "x", Icon: "rocket"}}}
+	if fields := validateSite(&bad); fields["highlights"] == "" {
+		t.Fatalf("an icon outside the catalog must be rejected: %v", fields)
+	}
+}
+
+func TestNormalizeDesignHero(t *testing.T) {
+	for _, c := range []struct {
+		variant string
+		want    string
+		invalid bool
+	}{{"", "", false}, {"cover", "cover", false}, {"split_showcase", "split_showcase", false}, {"carousel", "", true}} {
+		in := domain.InstitutionSite{Design: &domain.SiteDesign{Variants: map[string]string{"hero": c.variant}}}
+		fields := validateSite(&in)
+		if c.invalid != (fields["design.variants"] != "") {
+			t.Errorf("hero %q: errors %v", c.variant, fields)
+		}
+		if !c.invalid && in.Design.Variants["hero"] != c.want {
+			t.Errorf("hero %q kept as %q, want %q", c.variant, in.Design.Variants["hero"], c.want)
+		}
+	}
+}
+
+func TestValidateHeroEmptyIsValid(t *testing.T) {
+	// Nothing configured: the split cover builds itself from the rest of the site
+	in := domain.InstitutionSite{Hero: &domain.SiteHero{Slides: []domain.SiteHeroSlide{{Kind: "image"}}}}
+	if fields := validateSite(&in); len(fields) > 0 {
+		t.Fatalf("an empty split cover must be valid: %v", fields)
+	}
+	if len(in.Hero.Slides) != 0 {
+		t.Errorf("empty slides not dropped: %+v", in.Hero.Slides)
+	}
+}
+
+func TestValidateHeroCleans(t *testing.T) {
+	in := domain.InstitutionSite{Hero: &domain.SiteHero{
+		Promo:      domain.SiteHeroPromo{Enabled: true, Label: " PROMOCIÓN   MATRÍCULA ", OldValue: "S/ 250", Value: " S/ 150 ", Note: "Reserva hoy"},
+		PrimaryCTA: domain.SiteHeroCTA{Label: " Matricúlate hoy ", Href: " #matricula ", Icon: "pen"},
+		Slides: []domain.SiteHeroSlide{
+			{Kind: "video", URL: "https://cdn.example.com/tour.mp4", PosterURL: "https://cdn.example.com/tour.jpg"},
+			{Kind: "image", URL: "https://cdn.example.com/aula.jpg", Alt: "Estudiantes en clase", PosterURL: "https://cdn.example.com/x.jpg"},
+		},
+	}}
+	if fields := validateSite(&in); len(fields) > 0 {
+		t.Fatalf("unexpected errors: %v", fields)
+	}
+	h := in.Hero
+	if h.Promo.Label != "PROMOCIÓN MATRÍCULA" || h.Promo.Value != "S/ 150" || h.PrimaryCTA.Href != "#matricula" || h.PrimaryCTA.Label != "Matricúlate hoy" {
+		t.Errorf("texts not cleaned: %+v", h)
+	}
+	if h.Slides[1].PosterURL != "" {
+		t.Error("an image keeps no poster")
+	}
+	for _, href := range []string{"/", "/contact", "/auth/signin", "#matricula", "https://wa.me/51987654321"} {
+		ok := domain.InstitutionSite{Hero: &domain.SiteHero{PrimaryCTA: domain.SiteHeroCTA{Href: href}}}
+		if fields := validateSite(&ok); len(fields) > 0 {
+			t.Errorf("href %q must be accepted: %v", href, fields)
+		}
+	}
+}
+
+func TestValidateHeroRejects(t *testing.T) {
+	for _, href := range []string{"javascript:alert(1)", "JAVASCRIPT:alert(1)", "data:text/html,<script>alert(1)</script>", "//evil.example",
+		`/\evil.example`, "http://inseguro.example", "contact", "#a b", "vbscript:x"} {
+		in := domain.InstitutionSite{Hero: &domain.SiteHero{PrimaryCTA: domain.SiteHeroCTA{Href: href}}}
+		if fields := validateSite(&in); fields["hero.primaryCta"] == "" {
+			t.Errorf("href %q must be rejected", href)
+		}
+	}
+	cases := []struct {
+		name  string
+		hero  domain.SiteHero
+		field string
+	}{
+		{"promo without value", domain.SiteHero{Promo: domain.SiteHeroPromo{Enabled: true, Label: "PROMO"}}, "hero.promo"},
+		{"promo too long", domain.SiteHero{Promo: domain.SiteHeroPromo{Value: strings.Repeat("9", 31)}}, "hero.promo"},
+		{"cta icon", domain.SiteHero{PrimaryCTA: domain.SiteHeroCTA{Icon: "rocket"}}, "hero.primaryCta"},
+		{"cta label", domain.SiteHero{PrimaryCTA: domain.SiteHeroCTA{Label: strings.Repeat("x", 41)}}, "hero.primaryCta"},
+		{"slide kind", domain.SiteHero{Slides: []domain.SiteHeroSlide{{Kind: "iframe", URL: "https://x.example/a"}}}, "hero.slides"},
+		{"slide javascript", domain.SiteHero{Slides: []domain.SiteHeroSlide{{Kind: "video", URL: "javascript:alert(1)"}}}, "hero.slides"},
+		{"slide data", domain.SiteHero{Slides: []domain.SiteHeroSlide{{Kind: "image", URL: "data:image/png;base64,AAAA", Alt: "x"}}}, "hero.slides"},
+		{"slide http", domain.SiteHero{Slides: []domain.SiteHeroSlide{{Kind: "image", URL: "http://x.example/a.jpg", Alt: "x"}}}, "hero.slides"},
+		{"image without alt", domain.SiteHero{Slides: []domain.SiteHeroSlide{{Kind: "image", URL: "https://x.example/a.jpg"}}}, "hero.slides"},
+		{"poster http", domain.SiteHero{Slides: []domain.SiteHeroSlide{{Kind: "video", URL: "https://x.example/a.mp4", PosterURL: "http://x.example/p.jpg"}}}, "hero.slides"},
+		{"four slides", domain.SiteHero{Slides: []domain.SiteHeroSlide{
+			{Kind: "video", URL: "https://x.example/1.mp4"}, {Kind: "video", URL: "https://x.example/2.mp4"},
+			{Kind: "video", URL: "https://x.example/3.mp4"}, {Kind: "video", URL: "https://x.example/4.mp4"},
+		}}, "hero.slides"},
+	}
+	for _, c := range cases {
+		hero := c.hero
+		in := domain.InstitutionSite{Hero: &hero}
+		if fields := validateSite(&in); fields[c.field] == "" {
+			t.Errorf("%s: want error on %s, got %v", c.name, c.field, fields)
+		}
+	}
+}
+
+func TestKeepPlatformLookKeepsHeroContent(t *testing.T) {
+	// Dirección saves: the cover type (design) and the brand stay as stored, the split cover's content is theirs
+	stored := domain.InstitutionSite{LogoURL: "https://cdn.example/escudo.png", PrimaryColor: "#0b1a93", AccentColor: "#f0a020",
+		Design: &domain.SiteDesign{Variants: map[string]string{"hero": "split_showcase"}}}
+	in := domain.InstitutionSite{LogoURL: "https://evil.example/x.png", PrimaryColor: "#000000",
+		Design: &domain.SiteDesign{Style: "minimal", Variants: map[string]string{"hero": "cover"}},
+		Hero:   &domain.SiteHero{Promo: domain.SiteHeroPromo{Enabled: true, Value: "S/ 150"}}}
+	keepPlatformLook(&in, stored)
+	if in.Design != nil {
+		t.Fatalf("design must be dropped (nil keeps the stored one): %+v", in.Design)
+	}
+	if in.LogoURL != stored.LogoURL || in.PrimaryColor != stored.PrimaryColor || in.AccentColor != stored.AccentColor {
+		t.Fatalf("brand not kept: %+v", in)
+	}
+	if in.Hero == nil || in.Hero.Promo.Value != "S/ 150" {
+		t.Fatalf("hero content must be kept: %+v", in.Hero)
+	}
+}
+
+func TestValidateSiteHeroSubtitleKeepsLines(t *testing.T) {
+	in := domain.InstitutionSite{HeroSubtitle: "\r\n  Educación  Básica Alternativa \r\n\r\n\r\n  Ciclo   Avanzado\n1.° a 4.° grado  \n\n", HeroTitle: "a\nb"}
+	if fields := validateSite(&in); len(fields) > 0 {
+		t.Fatalf("unexpected errors: %v", fields)
+	}
+	if want := "Educación Básica Alternativa\n\nCiclo Avanzado\n1.° a 4.° grado"; in.HeroSubtitle != want {
+		t.Errorf("subtitle = %q, want %q", in.HeroSubtitle, want)
+	}
+	if in.HeroTitle != "a b" {
+		t.Errorf("other texts stay on one line: %q", in.HeroTitle)
+	}
+	long := domain.InstitutionSite{HeroSubtitle: strings.Repeat("x\n", 151)}
+	if fields := validateSite(&long); fields["heroSubtitle"] == "" {
+		t.Fatalf("the line breaks count toward the 300 characters: %v", fields)
+	}
+}
+
+func TestValidateHeroExtendedAndYouTube(t *testing.T) {
+	in := domain.InstitutionSite{Hero: &domain.SiteHero{
+		Layout: domain.SiteHeroLayout{
+			Align: "center", TitleGradient: "full", HighlightStyle: "solid", HideBadge: false,
+			TitleSize: "large", SubtitleSize: "lg", FontStyle: "editorial", CTASize: "lg",
+		},
+		FeatureLine: domain.SiteHeroLine{Enabled: true, Icon: "laptop", Text: "  Estudia   *100% virtual*  "},
+		TrustLine:   domain.SiteHeroLine{Enabled: true, Icon: "landmark", Text: "Autorizado por el *MINEDU*"},
+		Promo: domain.SiteHeroPromo{
+			Enabled: true, Label: "PROMOCIÓN", OldValue: "S/ 40.00", Value: "S/ 29.90", Note: "Reserva hoy",
+			Icon: "tag", Tone: "warm", NoteStyle: "text",
+		},
+		PrimaryCTA: domain.SiteHeroCTA{Label: "Matricúlate hoy", Href: "#matricula", Icon: "graduation"},
+		SecondaryCTA: domain.SiteHeroSecondaryCTA{
+			Kind: "whatsapp", Label: "WhatsApp", Style: "whatsapp",
+		},
+		Media: domain.SiteHeroMediaConfig{
+			ControlsMode: "dock", LogoPosition: "top_right", Radius: "lg",
+		},
+		Slides: []domain.SiteHeroSlide{
+			{Kind: "video", URL: "https://youtu.be/dQw4w9WgXcQ", Caption: "  Termina tu secundaria  "},
+			{Kind: "youtube", URL: "https://www.youtube.com/shorts/abcdefghijk", Alt: "Shorts"},
+		},
+	}}
+	if fields := validateSite(&in); len(fields) > 0 {
+		t.Fatalf("expected valid extended hero, got errors: %v", fields)
+	}
+	if in.Hero.Slides[0].Kind != "youtube" || in.Hero.Slides[0].URL != "https://www.youtube.com/watch?v=dQw4w9WgXcQ" {
+		t.Errorf("youtube auto-upgrade/normalization failed: %+v", in.Hero.Slides[0])
+	}
+	if in.Hero.Slides[1].URL != "https://www.youtube.com/watch?v=abcdefghijk" {
+		t.Errorf("youtube shorts normalization failed: %+v", in.Hero.Slides[1])
+	}
+	if in.Hero.FeatureLine.Text != "Estudia *100% virtual*" || in.Hero.Slides[0].Caption != "Termina tu secundaria" {
+		t.Errorf("text cleaning failed: %+v", in.Hero)
+	}
+
+	// Rejections
+	bad := domain.InstitutionSite{Hero: &domain.SiteHero{
+		Layout:       domain.SiteHeroLayout{Align: "right"},
+		FeatureLine:  domain.SiteHeroLine{Enabled: true, Text: ""},
+		Promo:        domain.SiteHeroPromo{Enabled: true, Value: "S/ 20", Tone: "neon"},
+		SecondaryCTA: domain.SiteHeroSecondaryCTA{Kind: "custom", Label: "Ir", Href: ""},
+		Media:        domain.SiteHeroMediaConfig{ControlsMode: "floating"},
+		Slides:       []domain.SiteHeroSlide{{Kind: "youtube", URL: "https://vimeo.com/123456"}},
+	}}
+	fields := validateSite(&bad)
+	for _, k := range []string{"hero.layout", "hero.lines", "hero.promo", "hero.secondaryCta", "hero.media", "hero.slides"} {
+		if fields[k] == "" {
+			t.Errorf("expected error on %s, got %v", k, fields)
+		}
+	}
+	badRadius := domain.InstitutionSite{Hero: &domain.SiteHero{Media: domain.SiteHeroMediaConfig{Radius: "pill"}}}
+	if fields := validateSite(&badRadius); fields["hero.media"] == "" {
+		t.Errorf("expected error on invalid media.radius, got %v", fields)
+	}
+}
+
+func TestValidateBackgroundPixelRadiiAndHeadlinePattern(t *testing.T) {
+	ok := domain.InstitutionSite{
+		HeroBadge: "Educación *moderna* · Ayacucho",
+		HeroTitle: "Educación *integral* e internacionalización 2026",
+		Design: &domain.SiteDesign{
+			Style:         "modern",
+			SectionRadius: "22px",
+			Variants:      map[string]string{"background": "dots", "hero": "split_showcase"},
+		},
+		Hero: &domain.SiteHero{
+			Media: domain.SiteHeroMediaConfig{Radius: "28px"},
+		},
+	}
+	if fields := validateSite(&ok); len(fields) > 0 {
+		t.Fatalf("expected valid background/px radii/headline, got errors: %v", fields)
+	}
+
+	bad := domain.InstitutionSite{
+		HeroBadge: "AAAAA",
+		HeroTitle: "aaaaaaaaaaaaaaaaaaaa",
+		Design: &domain.SiteDesign{
+			Style:         "modern",
+			SectionRadius: "41px",
+			Variants:      map[string]string{"background": "stars"},
+		},
+		Hero: &domain.SiteHero{
+			Media: domain.SiteHeroMediaConfig{Radius: "60px"},
+		},
+	}
+	fields := validateSite(&bad)
+	for _, k := range []string{"heroBadge", "heroTitle", "design.sectionRadius", "design.variants", "hero.media"} {
+		if fields[k] == "" {
+			t.Errorf("expected error on %s, got %v", k, fields)
+		}
 	}
 }
 
@@ -194,5 +438,68 @@ func TestValidateSiteSocialLinks(t *testing.T) {
 		if fields[f] == "" {
 			t.Errorf("%s accepted", f)
 		}
+	}
+}
+
+func TestValidateHeroLayoutOrderPositionAndSizes(t *testing.T) {
+	in := domain.InstitutionSite{
+		Hero: &domain.SiteHero{
+			Layout: domain.SiteHeroLayout{
+				MediaPosition: "left",
+				FrameStyle:    "subtle",
+				SectionSize:   "sm",
+				MediaSize:     "lg",
+				CTASize:       "sm",
+				ContentOrder:  []string{"promo", "title"},
+			},
+		},
+	}
+	if fields := validateSite(&in); len(fields) > 0 {
+		t.Fatalf("expected valid layout order/position/sizes, got %v", fields)
+	}
+	wantOrder := []string{"promo", "title", "badge", "subtitle", "lines", "highlights", "ctas"}
+	if len(in.Hero.Layout.ContentOrder) != len(wantOrder) {
+		t.Fatalf("expected normalized ContentOrder len %d, got %v", len(wantOrder), in.Hero.Layout.ContentOrder)
+	}
+	for i, w := range wantOrder {
+		if in.Hero.Layout.ContentOrder[i] != w {
+			t.Errorf("ContentOrder[%d] = %q, want %q", i, in.Hero.Layout.ContentOrder[i], w)
+		}
+	}
+
+	badFrame := domain.InstitutionSite{Hero: &domain.SiteHero{Layout: domain.SiteHeroLayout{FrameStyle: "neon"}}}
+	if fields := validateSite(&badFrame); fields["hero.layout"] == "" {
+		t.Errorf("expected error on invalid frameStyle, got %v", fields)
+	}
+	badOrder := domain.InstitutionSite{Hero: &domain.SiteHero{Layout: domain.SiteHeroLayout{ContentOrder: []string{"unknown"}}}}
+	if fields := validateSite(&badOrder); fields["hero.layout"] == "" {
+		t.Errorf("expected error on invalid contentOrder block, got %v", fields)
+	}
+}
+
+func TestValidateHeroMediaAlign(t *testing.T) {
+	ok := domain.InstitutionSite{
+		Hero: &domain.SiteHero{
+			Layout: domain.SiteHeroLayout{MediaAlign: "offset:28px"},
+		},
+	}
+	if fields := validateSite(&ok); len(fields) > 0 {
+		t.Fatalf("expected valid offset mediaAlign, got %v", fields)
+	}
+	okPreset := domain.InstitutionSite{
+		Hero: &domain.SiteHero{
+			Layout: domain.SiteHeroLayout{MediaAlign: "title"},
+		},
+	}
+	if fields := validateSite(&okPreset); len(fields) > 0 {
+		t.Fatalf("expected valid preset mediaAlign, got %v", fields)
+	}
+	bad := domain.InstitutionSite{
+		Hero: &domain.SiteHero{
+			Layout: domain.SiteHeroLayout{MediaAlign: "offset:300px"},
+		},
+	}
+	if fields := validateSite(&bad); fields["hero.layout"] == "" {
+		t.Errorf("expected error on out-of-range mediaAlign, got %v", fields)
 	}
 }

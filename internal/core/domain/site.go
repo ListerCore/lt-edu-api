@@ -38,16 +38,110 @@ type InstitutionSite struct {
 	Sections *SiteSections
 	// Design (style, order and variant of each block); always set when read. Only the platform superadmin changes it,
 	// with the logo and the colors: for anyone else the stored ones stay
-	Design        *SiteDesign
+	Design *SiteDesign
+	// Hero is the optional content of the split cover; always set when read. Dirección edits it (it is content, not
+	// design). Nil on save keeps the stored one
+	Hero          *SiteHero
 	UpdatedByName string
 	// Zero when the institution has not saved its site yet
 	UpdatedAt time.Time
 }
 
-// SiteHighlight is one of the (up to three) short facts under the cover title
+// SiteHighlight is one of the (up to four) short facts of the cover; the full-screen cover shows the first three and
+// the split one draws each as a card with its optional icon (SiteBenefitIcons)
 type SiteHighlight struct {
 	Title string `json:"title"`
 	Text  string `json:"text"`
+	Icon  string `json:"icon,omitempty"`
+}
+
+// SiteHero is the optional content of the split cover. Every part may stay empty: the cover then builds itself from
+// the cover texts, the highlights, the cover image and the logo
+type SiteHero struct {
+	Promo        SiteHeroPromo        `json:"promo"`
+	PrimaryCTA   SiteHeroCTA          `json:"primaryCta"`
+	Slides       []SiteHeroSlide      `json:"slides"`
+	Layout       SiteHeroLayout       `json:"layout"`
+	FeatureLine  SiteHeroLine         `json:"featureLine"`
+	TrustLine    SiteHeroLine         `json:"trustLine"`
+	SecondaryCTA SiteHeroSecondaryCTA `json:"secondaryCta"`
+	Media        SiteHeroMediaConfig  `json:"media"`
+}
+
+// SiteHeroPromo is the promotional band; hidden while disabled
+type SiteHeroPromo struct {
+	Enabled   bool   `json:"enabled"`
+	Label     string `json:"label"`
+	OldValue  string `json:"oldValue"`
+	Value     string `json:"value"`
+	Note      string `json:"note"`
+	Icon      string `json:"icon"`
+	Tone      string `json:"tone"`
+	NoteStyle string `json:"noteStyle"`
+}
+
+// SiteHeroCTA is the main button; an empty label or href takes the default of the institution's kind
+type SiteHeroCTA struct {
+	Label string `json:"label"`
+	Href  string `json:"href"`
+	Icon  string `json:"icon"`
+}
+
+// SiteHeroSlide is an image, a direct https video, or a YouTube embed of the media panel
+type SiteHeroSlide struct {
+	Kind      string `json:"kind"`
+	URL       string `json:"url"`
+	Alt       string `json:"alt"`
+	PosterURL string `json:"posterUrl"`
+	Caption   string `json:"caption"`
+}
+
+// SiteHeroLayout controls alignment, typography, title size and component visibility for the split cover
+type SiteHeroLayout struct {
+	Align          string   `json:"align"`
+	TitleGradient  string   `json:"titleGradient"`
+	HideBadge      bool     `json:"hideBadge"`
+	HideSubtitle   bool     `json:"hideSubtitle"`
+	HideHighlights bool     `json:"hideHighlights"`
+	HighlightStyle string   `json:"highlightStyle"`
+	HidePrimaryCTA bool     `json:"hidePrimaryCta"`
+	TitleSize      string   `json:"titleSize"`
+	SubtitleSize   string   `json:"subtitleSize"`
+	FontStyle      string   `json:"fontStyle"`
+	CTASize        string   `json:"ctaSize"`
+	MediaPosition  string   `json:"mediaPosition"`
+	FrameStyle     string   `json:"frameStyle"`
+	SectionSize    string   `json:"sectionSize"`
+	MediaSize      string   `json:"mediaSize"`
+	ContentOrder   []string `json:"contentOrder"`
+	MediaAlign     string   `json:"mediaAlign"`
+}
+
+// SiteHeroLine is a structured value or authorization line with an optional icon
+type SiteHeroLine struct {
+	Enabled bool   `json:"enabled"`
+	Icon    string `json:"icon"`
+	Text    string `json:"text"`
+}
+
+// SiteHeroSecondaryCTA is the editable WhatsApp or secondary action pill
+type SiteHeroSecondaryCTA struct {
+	Hide  bool   `json:"hide"`
+	Kind  string `json:"kind"`
+	Label string `json:"label"`
+	Href  string `json:"href"`
+	Icon  string `json:"icon"`
+	Style string `json:"style"`
+}
+
+// SiteHeroMediaConfig configures player controls and overlays on the media panel
+type SiteHeroMediaConfig struct {
+	ControlsMode    string `json:"controlsMode"`
+	LogoPosition    string `json:"logoPosition"`
+	HideCounter     bool   `json:"hideCounter"`
+	HideCenterPlay  bool   `json:"hideCenterPlay"`
+	DisableAutoplay bool   `json:"disableAutoplay"`
+	Radius          string `json:"radius"`
 }
 
 // SiteSections are the blocks of the home page below the cover. Saved is false while the institution never saved
@@ -73,6 +167,8 @@ type SiteSection struct {
 	Title    string            `json:"title"`
 	Subtitle string            `json:"subtitle"`
 	Items    []SiteSectionItem `json:"items"`
+	// Optional https image below the heading
+	ImageURL string `json:"imageUrl,omitempty"`
 }
 
 // SiteSectionItem is an entry of a block:
@@ -87,18 +183,117 @@ type SiteSectionItem struct {
 	Key   string `json:"key"`
 	Title string `json:"title"`
 	Text  string `json:"text"`
+	// Optional https image of the card (platform, benefits, modalities and enrollment steps)
+	ImageURL string `json:"imageUrl,omitempty"`
 }
 
 // SiteDesign is how the public site looks: a general style, the order of the blocks (cta always closes the page)
 // and the variant of each block. Empty values mean the defaults
 type SiteDesign struct {
-	Style    string            `json:"style"`
-	Order    []string          `json:"order"`
-	Variants map[string]string `json:"variants"`
+	Style           string              `json:"style"`
+	Order           []string            `json:"order"`
+	Variants        map[string]string   `json:"variants"`
+	AnnouncementBar SiteAnnouncementBar `json:"announcementBar"`
+	SectionRadius   string              `json:"sectionRadius"`
+	// Visual editor of each block (SiteSectionStyle). Absent in sites saved before it: they render as they did
+	SectionStyles map[string]SiteSectionStyle `json:"sectionStyles,omitempty"`
 }
+
+// SiteAnnouncementBar is Module 1 of the web configuration engine: prioritized, at-most-one announcement bars
+type SiteAnnouncementBar struct {
+	Enabled bool                   `json:"enabled"`
+	Items   []SiteAnnouncementItem `json:"items"`
+}
+
+type SiteAnnouncementItem struct {
+	ID               string                   `json:"id"`
+	Kind             string                   `json:"kind"`
+	Source           string                   `json:"source"`
+	Badge            string                   `json:"badge"`
+	Icon             string                   `json:"icon"`
+	Text             string                   `json:"text"`
+	MobileText       string                   `json:"mobileText"`
+	CTA              SiteAnnouncementCTA      `json:"cta"`
+	CouponCode       string                   `json:"couponCode"`
+	ExpiredText      string                   `json:"expiredText"`
+	Progress         SiteAnnouncementProgress `json:"progress"`
+	Slides           []SiteAnnouncementSlide  `json:"slides"`
+	Surface          string                   `json:"surface"`
+	SemanticTone     string                   `json:"semanticTone"`
+	BgColor          string                   `json:"bgColor"`
+	TextColor        string                   `json:"textColor"`
+	Alignment        string                   `json:"alignment"`
+	ThemeMode        string                   `json:"themeMode"`
+	Position         string                   `json:"position"`
+	ScrollBehavior   string                   `json:"scrollBehavior"`
+	Dismissible      bool                     `json:"dismissible"`
+	DismissDuration  string                   `json:"dismissDuration"`
+	RotationSeconds  int                      `json:"rotationSeconds"`
+	Status           string                   `json:"status"`
+	Priority         int                      `json:"priority"`
+	StartAt          string                   `json:"startAt"`
+	EndAt            string                   `json:"endAt"`
+	Timezone         string                   `json:"timezone"`
+	IncludePaths     []string                 `json:"includePaths"`
+	ExcludePaths     []string                 `json:"excludePaths"`
+	Device           string                   `json:"device"`
+	Audience         string                   `json:"audience"`
+	UtmCampaign      string                   `json:"utmCampaign"`
+	AllowOnProtected bool                     `json:"allowOnProtected"`
+}
+
+type SiteAnnouncementCTA struct {
+	Label        string `json:"label"`
+	Href         string `json:"href"`
+	OpenInNewTab bool   `json:"openInNewTab"`
+	Style        string `json:"style"`
+}
+
+type SiteAnnouncementProgress struct {
+	Current int    `json:"current"`
+	Target  int    `json:"target"`
+	Unit    string `json:"unit"`
+}
+
+type SiteAnnouncementSlide struct {
+	Source     string `json:"source"`
+	Text       string `json:"text"`
+	MobileText string `json:"mobileText"`
+	CTALabel   string `json:"ctaLabel"`
+	CTAHref    string `json:"ctaHref"`
+}
+
+const (
+	MaxSiteAnnouncements       = 8
+	MinSiteAnnouncementSlides  = 2
+	MaxSiteAnnouncementSlides  = 4
+	MaxSiteAnnouncementPaths   = 10
+	DefaultAnnouncementTZ      = "America/Lima"
+	DefaultAnnouncementRotateS = 5
+)
+
+var (
+	SiteAnnouncementKinds            = []string{"static", "cta", "countdown", "coupon", "carousel", "marquee", "progress", "status", "floating_bottom"}
+	SiteAnnouncementSources          = []string{"manual", "institution.identity", "academic.levels", "academic.attention_modes", "section.enrollment", "section.hero_promo", "contact.whatsapp", "news.latest"}
+	SiteAnnouncementIcons            = []string{"megaphone", "sparkles", "bell", "clock", "tag", "info", "check", "alert", "flame", "calendar", "graduation", "shield"}
+	SiteAnnouncementCTAStyles        = []string{"link", "pill", "outline"}
+	SiteAnnouncementSurfaces         = []string{"brand", "solid", "gradient", "semantic"}
+	SiteAnnouncementTones            = []string{"info", "success", "warning", "danger"}
+	SiteAnnouncementAlignments       = []string{"center", "split"}
+	SiteAnnouncementThemes           = []string{"adaptive", "high_contrast"}
+	SiteAnnouncementPositions        = []string{"above_header", "below_header", "bottom"}
+	SiteAnnouncementScrolls          = []string{"static", "sticky"}
+	SiteAnnouncementDismissDurations = []string{"session", "24h", "7d", "permanent"}
+	SiteAnnouncementStatuses         = []string{"active", "inactive", "scheduled"}
+	SiteAnnouncementDevices          = []string{"all", "mobile", "desktop"}
+	SiteAnnouncementAudiences        = []string{"all", "anonymous", "authenticated"}
+)
 
 // SiteStyles are the general styles of a public site; the first one is the default
 var SiteStyles = []string{"modern", "institutional", "minimal", "vivid"}
+
+// SiteSectionRadii are the optional section corner rounding overrides
+var SiteSectionRadii = []string{"none", "sm", "md", "lg", "xl"}
 
 // SiteOrderedBlocks are the blocks whose order the design sets, in their default order
 var SiteOrderedBlocks = []string{"platform", "benefits", "modalities", "structure", "enrollment", "faq"}
@@ -111,7 +306,46 @@ var SiteVariants = map[string][]string{
 	"enrollment": {"timeline", "cards"},
 	"faq":        {"split", "simple"},
 	"cta":        {"gradient", "simple"},
+	// The cover: full screen over the photo, or split with the media panel on the side
+	"hero": {"cover", "split_showcase"},
+	// Public page & hero backdrop: blueprint grid (default), clean none, ambient glow, subtle dots, or diagonal mesh
+	"background": {"grid", "none", "glow", "dots", "mesh"},
 }
+
+// SiteHeroCTAIcons are the icons the split cover's buttons may use
+var SiteHeroCTAIcons = []string{"send", "log-in", "pen", "calendar", "phone", "graduation", "arrow-right", "sparkles", "message"}
+
+// SiteHeroSlideKinds are the kinds of media of the split cover
+var SiteHeroSlideKinds = []string{"image", "video", "youtube"}
+
+var (
+	SiteHeroAlignments      = []string{"left", "center"}
+	SiteHeroTitleGradients  = []string{"asterisks", "full"}
+	SiteHeroHighlightStyles = []string{"soft", "solid"}
+	SiteHeroTitleSizes      = []string{"compact", "default", "large", "display"}
+	SiteHeroSubtitleSizes   = []string{"sm", "md", "lg"}
+	SiteHeroFontStyles      = []string{"modern", "editorial", "geometric", "humanist", "tech"}
+	SiteHeroCTASizes        = []string{"sm", "md", "lg"}
+	SiteHeroMediaPositions  = []string{"right", "left", "bottom", "top"}
+	SiteHeroFrameStyles     = []string{"none", "subtle", "card", "media_only"}
+	SiteHeroBlockSizes      = []string{"sm", "md", "lg"}
+	SiteHeroContentBlocks   = []string{"badge", "title", "subtitle", "lines", "promo", "highlights", "ctas"}
+	SiteHeroMediaAligns     = []string{"start", "title", "center", "end"}
+	SiteHeroPromoIcons      = []string{"tag", "flame", "sparkles", "award", "percent", "clock"}
+	SiteHeroPromoTones      = []string{"warm", "brand", "accent"}
+	SiteHeroPromoNoteStyles = []string{"pill", "text"}
+	SiteHeroSecondaryKinds  = []string{"whatsapp", "custom"}
+	SiteHeroSecondaryStyles = []string{"whatsapp", "outline", "soft"}
+	SiteHeroMediaControls   = []string{"dock", "overlay", "minimal"}
+	SiteHeroLogoPositions   = []string{"top_right", "top_left", "none"}
+	SiteHeroMediaRadii      = []string{"none", "sm", "md", "lg", "xl"}
+)
+
+// MaxSiteHeroSlides is how many images or videos the split cover's media panel takes
+const MaxSiteHeroSlides = 3
+
+// SiteBenefitIcons are the icons a benefit card or structured hero line may use
+var SiteBenefitIcons = []string{"award", "clock", "smartphone", "video", "users", "book", "shield", "graduation", "map", "heart", "star", "calendar", "globe", "landmark", "laptop", "sparkles", "badge-check"}
 
 // SiteSocialHosts are the domains (and their subdomains) each social link may point to, by the field's name
 var SiteSocialHosts = map[string][]string{
@@ -124,9 +358,6 @@ var SiteSocialHosts = map[string][]string{
 // SitePlatformScreens are the sample screens the platform block may draw, one per card
 var SitePlatformScreens = []string{"class", "assignments", "grades", "attendance"}
 
-// SiteBenefitIcons are the icons a benefit card may use
-var SiteBenefitIcons = []string{"award", "clock", "smartphone", "video", "users", "book", "shield", "graduation", "map", "heart", "star", "calendar"}
-
 // PublicLevel is a level of the institution's structure as its home page lists it (EBA cycle, EBR level, CEPRE area,
 // IEST program) with the names of its grades
 type PublicLevel struct {
@@ -135,8 +366,8 @@ type PublicLevel struct {
 	Grades      []string
 }
 
-// MaxSiteHighlights is how many highlights the cover shows
-const MaxSiteHighlights = 3
+// MaxSiteHighlights is how many highlights a site keeps (the full-screen cover shows the first three)
+const MaxSiteHighlights = 4
 
 // MaxSiteHeroBytes is the largest cover accepted: a 1600–1920 px wide photo, compressed, stays well below it
 const MaxSiteHeroBytes = 600 << 10

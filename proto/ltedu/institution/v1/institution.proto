@@ -254,7 +254,7 @@ message Site {
   string hero_badge = 17;
   string hero_title = 18;
   string hero_subtitle = 19;
-  // Up to three
+  // Up to four (the full-screen cover shows the first three)
   repeated SiteHighlight highlights = 20;
   // Read-only; updated_at empty while the institution has not saved its site
   string updated_by_name = 21;
@@ -272,6 +272,131 @@ message Site {
   string instagram_url = 27;
   string youtube_url = 28;
   string tiktok_url = 29;
+  // Optional content of the split cover (design.variants.hero = split_showcase). Always set when read; dirección edits it
+  // like the rest of the content. Empty parts fall back to the cover texts, the highlights, the cover image and the logo.
+  // Leaving it out on save keeps the stored one
+  SiteHero hero = 30;
+}
+
+// Optional blocks of the split cover; every part may stay empty
+message SiteHero {
+  SiteHeroPromo promo = 1;
+  SiteHeroCta primary_cta = 2;
+  // Up to three images or videos for the media panel; none shows the cover image (or the logo on the brand colors)
+  repeated SiteHeroSlide slides = 3;
+  SiteHeroLayout layout = 4;
+  // Featured bold line with icon under the subtitle, e.g. Estudia *100% virtual* desde cualquier país
+  SiteHeroLine feature_line = 5;
+  // Official authorization / backing line under the feature line
+  SiteHeroLine trust_line = 6;
+  // Editable WhatsApp or secondary CTA button
+  SiteHeroSecondaryCta secondary_cta = 7;
+  // Multimedia player controls and overlay configuration
+  SiteHeroMediaConfig media = 8;
+}
+
+// Promotional band under the subtitle; hidden while disabled or without a value
+message SiteHeroPromo {
+  bool enabled = 1;
+  // Up to 40 characters, e.g. PROMOCIÓN MATRÍCULA
+  string label = 2;
+  // Previous price or text, shown struck through; up to 30
+  string old_value = 3;
+  // Main value, required when enabled; up to 30
+  string value = 4;
+  // Urgency note, e.g. Reserva hoy; up to 60
+  string note = 5;
+  // tag | flame | sparkles | award | percent | clock, or empty
+  string icon = 6;
+  // warm | brand | accent, or empty
+  string tone = 7;
+  // pill | text, or empty
+  string note_style = 8;
+}
+
+// Main button; empty label and href take the defaults of the institution's kind
+message SiteHeroCta {
+  // Up to 40 characters
+  string label = 1;
+  // https://… address, an inner path (/contact) or an anchor of the home page (#matricula)
+  string href = 2;
+  // send | log-in | pen | calendar | phone | graduation | arrow-right | sparkles | message, or empty
+  string icon = 3;
+}
+
+message SiteHeroSlide {
+  // image | video | youtube
+  string kind = 1;
+  // https address of the file (or YouTube watch/share/embed URL when kind=youtube)
+  string url = 2;
+  // Description of the image (required for images); up to 120 characters
+  string alt = 3;
+  // Optional https image shown before a video plays
+  string poster_url = 4;
+  // Optional visible caption/title overlay; up to 80 characters
+  string caption = 5;
+}
+
+message SiteHeroLayout {
+  // left | center, or empty (left)
+  string align = 1;
+  // asterisks | full, or empty (asterisks)
+  string title_gradient = 2;
+  bool hide_badge = 3;
+  bool hide_subtitle = 4;
+  bool hide_highlights = 5;
+  // soft | solid, or empty (soft)
+  string highlight_style = 6;
+  bool hide_primary_cta = 7;
+  // compact | default | large | display, or empty (default)
+  string title_size = 8;
+  // sm | md | lg, or empty (md)
+  string subtitle_size = 9;
+  // modern | editorial | geometric | humanist | tech, or empty (modern)
+  string font_style = 10;
+  // sm | md | lg, or empty (md)
+  string cta_size = 11;
+  // right | left | bottom | top, or empty (right)
+  string media_position = 12;
+  // none | subtle | card | media_only, or empty (none)
+  string frame_style = 13;
+  // sm | md | lg, or empty (md)
+  string section_size = 14;
+  // sm | md | lg, or empty (md)
+  string media_size = 15;
+  // Order of badge, title, subtitle, lines, promo, highlights, ctas; missing blocks append in default order
+  repeated string content_order = 16;
+  // start | title | center | end | offset:<0..160>px, or empty (start)
+  string media_align = 17;
+}
+
+message SiteHeroLine {
+  bool enabled = 1;
+  string icon = 2;
+  string text = 3;
+}
+
+message SiteHeroSecondaryCta {
+  bool hide = 1;
+  // whatsapp | custom, or empty (whatsapp)
+  string kind = 2;
+  string label = 3;
+  string href = 4;
+  string icon = 5;
+  // whatsapp | outline | soft, or empty (whatsapp)
+  string style = 6;
+}
+
+message SiteHeroMediaConfig {
+  // dock | overlay | minimal, or empty (dock)
+  string controls_mode = 1;
+  // top_right | top_left | none, or empty (top_right)
+  string logo_position = 2;
+  bool hide_counter = 3;
+  bool hide_center_play = 4;
+  bool disable_autoplay = 5;
+  // none | sm | md | lg | xl, or empty (md)
+  string radius = 6;
 }
 
 message SiteDesign {
@@ -280,13 +405,166 @@ message SiteDesign {
   // Order of platform, benefits, modalities, structure, enrollment and faq (cta always closes); missing blocks keep their place
   repeated string order = 2;
   // Layout of each block: benefits mosaic | grid · modalities cards | list · structure timeline | cards ·
-  // enrollment timeline | cards · faq split | simple · cta gradient | simple. Missing: the first one
+  // enrollment timeline | cards · faq split | simple · cta gradient | simple · hero cover | split_showcase. Missing: the
+  // first one (the hero is the full-screen cover unless the platform picks the split one)
   map<string, string> variants = 3;
+  // Web configuration engine — Module 1: prioritized announcement bars (stored in iam.institution_sites.design JSONB)
+  SiteAnnouncementBar announcement_bar = 4;
+  // Section & card corner rounding: none | sm | md | lg | xl, or empty (follows style)
+  string section_radius = 5;
+  // Visual editor of each home block (key: platform | benefits | modalities | structure | enrollment | faq | cta).
+  // Missing blocks, and empty fields inside one, follow the style: sites saved before it render as they did
+  map<string, SiteSectionStyle> section_styles = 6;
+}
+
+// How one home block looks. Every field is optional: empty (or "inherit") follows the site style
+message SiteSectionStyle {
+  // Heading and content: left | center | right
+  string align = 1;
+  // Container width: narrow | default | wide | full
+  string width = 2;
+  // Vertical padding and space between cards: compact | normal | relaxed
+  string padding = 3;
+  string gap = 4;
+  // What the cards show: icon | image | both | none; and where it goes: top | left | right | background
+  string media_mode = 5;
+  string media_position = 6;
+  // Icon base: solid | soft | outline | gradient | none · square | rounded | circle · sm | md | lg
+  string icon_style = 7;
+  string icon_shape = 8;
+  string icon_size = 9;
+  // Images: auto | 16:9 | 4:3 | 1:1 · cover | contain · none | sm | md | lg | full
+  string image_aspect = 10;
+  string image_fit = 11;
+  string image_radius = 12;
+  // Type scale: title sm | md | lg | xl; subtitle and body sm | md | lg; title weight medium | semibold | bold | extrabold
+  string title_size = 13;
+  string title_weight = 14;
+  string subtitle_size = 15;
+  string body_size = 16;
+  // Block background: surface | alt | brand | gradient | custom (background_color, #rrggbb)
+  string background = 17;
+  string background_color = 18;
+  // Card background: surface | transparent | brand_soft | custom (card_background_color, #rrggbb)
+  string card_background = 19;
+  string card_background_color = 20;
+  // Optional #rrggbb colors for the main text, the secondary text and the accent (icons, kicker, highlights)
+  string text_color = 21;
+  string muted_color = 22;
+  string accent_color = 23;
+  // Cards: radius none | sm | md | lg | full · border none | thin | strong | accent · shadow none | sm | md | lg | glow
+  string card_radius = 24;
+  string border = 25;
+  string shadow = 26;
+  // Per screen size: desktop (1024 px and wider), tablet (768–1023 px) and mobile (under 768 px)
+  SiteSectionResponsive desktop = 27;
+  SiteSectionResponsive tablet = 28;
+  SiteSectionResponsive mobile = 29;
+}
+
+// Overrides of a block for one screen size; empty follows the layout of the block
+message SiteSectionResponsive {
+  // Grid columns: auto | 1 | 2 | 3 | 4 (mobile up to 2, tablet up to 3)
+  string columns = 1;
+  // left | center | right
+  string align = 2;
+  // Icons and images: show | hide
+  string media = 3;
+  // compact | normal
+  string padding = 4;
+}
+
+message SiteAnnouncementBar {
+  bool enabled = 1;
+  // Up to 8 configured campaigns; at most 1 renders at any moment
+  repeated SiteAnnouncementItem items = 2;
+}
+
+message SiteAnnouncementItem {
+  // Block 1: Content & Data Binding
+  string id = 1;
+  // static | cta | countdown | coupon | carousel | marquee | progress | status | floating_bottom
+  string kind = 2;
+  // manual | institution.identity | academic.levels | academic.attention_modes | section.enrollment | section.hero_promo | contact.whatsapp | news.latest
+  string source = 3;
+  string badge = 4;
+  // megaphone | sparkles | bell | clock | tag | info | check | alert | flame | calendar | graduation | shield
+  string icon = 5;
+  string text = 6;
+  string mobile_text = 7;
+  SiteAnnouncementCta cta = 8;
+  string coupon_code = 9;
+  string expired_text = 10;
+  SiteAnnouncementProgress progress = 11;
+  repeated SiteAnnouncementSlide slides = 12;
+
+  // Block 2: Appearance & Contrast
+  // brand | solid | gradient | semantic
+  string surface = 13;
+  // info | success | warning | danger
+  string semantic_tone = 14;
+  string bg_color = 15;
+  string text_color = 16;
+  // center | split
+  string alignment = 17;
+  // adaptive | high_contrast
+  string theme_mode = 18;
+
+  // Block 3: Behavior & Position
+  // above_header | below_header | bottom (forced to bottom when kind=floating_bottom)
+  string position = 19;
+  // static | sticky
+  string scroll_behavior = 20;
+  bool dismissible = 21;
+  // session | 24h | 7d | permanent
+  string dismiss_duration = 22;
+  int32 rotation_seconds = 23;
+
+  // Block 4: Scheduling & Segmentation
+  // active | inactive | scheduled
+  string status = 24;
+  int32 priority = 25;
+  string start_at = 26;
+  string end_at = 27;
+  string timezone = 28;
+  repeated string include_paths = 29;
+  repeated string exclude_paths = 30;
+  // all | mobile | desktop
+  string device = 31;
+  // all | anonymous | authenticated
+  string audience = 32;
+  string utm_campaign = 33;
+  // honored only when kind = status
+  bool allow_on_protected = 34;
+}
+
+message SiteAnnouncementCta {
+  string label = 1;
+  string href = 2;
+  bool open_in_new_tab = 3;
+  // link | pill | outline
+  string style = 4;
+}
+
+message SiteAnnouncementProgress {
+  int32 current = 1;
+  int32 target = 2;
+  string unit = 3;
+}
+
+message SiteAnnouncementSlide {
+  string source = 1;
+  string text = 2;
+  string mobile_text = 3;
+  string cta_label = 4;
+  string cta_href = 5;
 }
 
 message SiteHighlight {
   string title = 1;
   string text = 2;
+  // Optional icon of the split cover's card, one of the benefit icons (award | clock | … | calendar)
+  string icon = 3;
 }
 
 // Blocks of the home page below the cover, in the order the page shows them
@@ -320,12 +598,16 @@ message SiteSection {
   repeated SiteSectionItem items = 4;
   // Small label above the title
   string kicker = 5;
+  // Optional https image shown below the heading
+  string image_url = 6;
 }
 
 message SiteSectionItem {
   string key = 1;
   string title = 2;
   string text = 3;
+  // Optional https image of the card (platform, benefits, modalities and enrollment steps)
+  string image_url = 4;
 }
 
 // A level of the structure as the home page lists it (EBA cycle, EBR level, CEPRE area, IEST program)

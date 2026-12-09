@@ -310,17 +310,18 @@ func (r *InstitutionRepository) SetModuleDisabled(ctx context.Context, instituti
 
 func (r *InstitutionRepository) Site(ctx context.Context, institutionID string) (domain.InstitutionSite, error) {
 	var s domain.InstitutionSite
-	var highlights, sections, design []byte
+	var highlights, sections, design, hero []byte
 	err := r.c.pool.QueryRow(ctx, `SELECT display_name, tagline, description, logo_url, hero_image, hero_video, primary_color, accent_color, phone,
 		whatsapp_number, whatsapp_message, email_info, email_support, email_privacy, address, city, maps_url, hero_badge, hero_title,
-		hero_subtitle, highlights, sections, design, updated_by_name, updated_at, facebook_url, instagram_url, youtube_url, tiktok_url
+		hero_subtitle, highlights, sections, design, updated_by_name, updated_at, facebook_url, instagram_url, youtube_url, tiktok_url, hero
 		FROM iam.institution_sites WHERE institution_id = $1`, institutionID).
 		Scan(&s.DisplayName, &s.Tagline, &s.Description, &s.LogoURL, &s.HeroImage, &s.HeroVideo, &s.PrimaryColor, &s.AccentColor, &s.Phone,
 			&s.WhatsAppNumber, &s.WhatsAppMessage, &s.EmailInfo, &s.EmailSupport, &s.EmailPrivacy, &s.Address, &s.City, &s.MapsURL,
 			&s.HeroBadge, &s.HeroTitle, &s.HeroSubtitle, &highlights, &sections, &design, &s.UpdatedByName, &s.UpdatedAt,
-			&s.FacebookURL, &s.InstagramURL, &s.YouTubeURL, &s.TikTokURL)
+			&s.FacebookURL, &s.InstagramURL, &s.YouTubeURL, &s.TikTokURL, &hero)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return domain.InstitutionSite{Highlights: []domain.SiteHighlight{}, Sections: &domain.SiteSections{}, Design: &domain.SiteDesign{}}, nil
+		return domain.InstitutionSite{Highlights: []domain.SiteHighlight{}, Sections: &domain.SiteSections{}, Design: &domain.SiteDesign{},
+			Hero: &domain.SiteHero{Slides: []domain.SiteHeroSlide{}}}, nil
 	}
 	if err != nil {
 		return domain.InstitutionSite{}, academicErr(err)
@@ -332,6 +333,14 @@ func (r *InstitutionRepository) Site(ctx context.Context, institutionID string) 
 	s.Design = &domain.SiteDesign{}
 	if err := json.Unmarshal(design, s.Design); err != nil {
 		s.Design = &domain.SiteDesign{}
+	}
+	// '{}' (never set) or an unreadable value: an empty split cover, which builds itself from the rest of the site
+	s.Hero = &domain.SiteHero{}
+	if err := json.Unmarshal(hero, s.Hero); err != nil {
+		s.Hero = &domain.SiteHero{}
+	}
+	if s.Hero.Slides == nil {
+		s.Hero.Slides = []domain.SiteHeroSlide{}
 	}
 	return s, nil
 }
@@ -350,7 +359,7 @@ func decodeSiteSections(raw []byte) *domain.SiteSections {
 	return &out
 }
 
-// SaveSite writes the whole site; nil Sections or Design keeps the stored ones
+// SaveSite writes the whole site; nil Sections, Design or Hero keeps the stored ones
 func (r *InstitutionRepository) SaveSite(ctx context.Context, institutionID string, s domain.InstitutionSite) (domain.InstitutionSite, error) {
 	if s.Highlights == nil {
 		s.Highlights = []domain.SiteHighlight{}
@@ -376,12 +385,20 @@ func (r *InstitutionRepository) SaveSite(ctx context.Context, institutionID stri
 		}
 		design = new(string(raw))
 	}
+	var hero *string
+	if s.Hero != nil {
+		raw, err := json.Marshal(s.Hero)
+		if err != nil {
+			return domain.InstitutionSite{}, err
+		}
+		hero = new(string(raw))
+	}
 	_, err = r.c.pool.Exec(ctx, `INSERT INTO iam.institution_sites (institution_id, display_name, tagline, description, logo_url,
 		primary_color, accent_color, phone, whatsapp_number, whatsapp_message, email_info, email_support, email_privacy, address, city,
 		maps_url, hero_badge, hero_title, hero_subtitle, highlights, sections, design, updated_by_name,
-		facebook_url, instagram_url, youtube_url, tiktok_url)
+		facebook_url, instagram_url, youtube_url, tiktok_url, hero)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20::jsonb, coalesce($21::jsonb, '{}'),
-			coalesce($22::jsonb, '{}'), $23, $24, $25, $26, $27)
+			coalesce($22::jsonb, '{}'), $23, $24, $25, $26, $27, coalesce($28::jsonb, '{}'))
 		ON CONFLICT (institution_id) DO UPDATE SET display_name = EXCLUDED.display_name, tagline = EXCLUDED.tagline,
 			description = EXCLUDED.description, logo_url = EXCLUDED.logo_url,
 			primary_color = EXCLUDED.primary_color, accent_color = EXCLUDED.accent_color, phone = EXCLUDED.phone,
@@ -390,12 +407,13 @@ func (r *InstitutionRepository) SaveSite(ctx context.Context, institutionID stri
 			city = EXCLUDED.city, maps_url = EXCLUDED.maps_url, hero_badge = EXCLUDED.hero_badge, hero_title = EXCLUDED.hero_title,
 			hero_subtitle = EXCLUDED.hero_subtitle, highlights = EXCLUDED.highlights,
 			sections = coalesce($21::jsonb, iam.institution_sites.sections), design = coalesce($22::jsonb, iam.institution_sites.design),
+			hero = coalesce($28::jsonb, iam.institution_sites.hero),
 			facebook_url = EXCLUDED.facebook_url, instagram_url = EXCLUDED.instagram_url, youtube_url = EXCLUDED.youtube_url,
 			tiktok_url = EXCLUDED.tiktok_url, updated_by_name = EXCLUDED.updated_by_name`,
 		institutionID, s.DisplayName, s.Tagline, s.Description, s.LogoURL, s.PrimaryColor, s.AccentColor, s.Phone,
 		s.WhatsAppNumber, s.WhatsAppMessage, s.EmailInfo, s.EmailSupport, s.EmailPrivacy, s.Address, s.City, s.MapsURL, s.HeroBadge,
 		s.HeroTitle, s.HeroSubtitle, string(highlights), sections, design, s.UpdatedByName,
-		s.FacebookURL, s.InstagramURL, s.YouTubeURL, s.TikTokURL)
+		s.FacebookURL, s.InstagramURL, s.YouTubeURL, s.TikTokURL, hero)
 	if err != nil {
 		return domain.InstitutionSite{}, academicErr(err)
 	}
