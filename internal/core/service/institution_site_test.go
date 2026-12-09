@@ -476,3 +476,30 @@ func TestValidateHeroLayoutOrderPositionAndSizes(t *testing.T) {
 		t.Errorf("expected error on invalid contentOrder block, got %v", fields)
 	}
 }
+
+func TestValidateHeroMediaAlign(t *testing.T) {
+	ok := domain.InstitutionSite{
+		Hero: &domain.SiteHero{
+			Layout: domain.SiteHeroLayout{MediaAlign: "offset:28px"},
+		},
+	}
+	if fields := validateSite(&ok); len(fields) > 0 {
+		t.Fatalf("expected valid offset mediaAlign, got %v", fields)
+	}
+	okPreset := domain.InstitutionSite{
+		Hero: &domain.SiteHero{
+			Layout: domain.SiteHeroLayout{MediaAlign: "title"},
+		},
+	}
+	if fields := validateSite(&okPreset); len(fields) > 0 {
+		t.Fatalf("expected valid preset mediaAlign, got %v", fields)
+	}
+	bad := domain.InstitutionSite{
+		Hero: &domain.SiteHero{
+			Layout: domain.SiteHeroLayout{MediaAlign: "offset:300px"},
+		},
+	}
+	if fields := validateSite(&bad); fields["hero.layout"] == "" {
+		t.Errorf("expected error on out-of-range mediaAlign, got %v", fields)
+	}
+}

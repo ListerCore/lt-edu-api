@@ -4973,6 +4973,10 @@
             "type": "string"
           },
           "title": "Order of badge, title, subtitle, lines, promo, highlights, ctas; missing blocks append in default order"
+        },
+        "media_align": {
+          "type": "string",
+          "title": "start | title | center | end | offset:\u003c0..160\u003epx, or empty (start)"
         }
       }
     },

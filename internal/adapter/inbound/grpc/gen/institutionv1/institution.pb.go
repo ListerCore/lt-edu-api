@@ -2412,7 +2412,9 @@ type SiteHeroLayout struct {
 	// sm | md | lg, or empty (md)
 	MediaSize string `protobuf:"bytes,15,opt,name=media_size,json=mediaSize,proto3" json:"media_size,omitempty"`
 	// Order of badge, title, subtitle, lines, promo, highlights, ctas; missing blocks append in default order
-	ContentOrder  []string `protobuf:"bytes,16,rep,name=content_order,json=contentOrder,proto3" json:"content_order,omitempty"`
+	ContentOrder []string `protobuf:"bytes,16,rep,name=content_order,json=contentOrder,proto3" json:"content_order,omitempty"`
+	// start | title | center | end | offset:<0..160>px, or empty (start)
+	MediaAlign    string `protobuf:"bytes,17,opt,name=media_align,json=mediaAlign,proto3" json:"media_align,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2557,6 +2559,13 @@ func (x *SiteHeroLayout) GetContentOrder() []string {
 		return x.ContentOrder
 	}
 	return nil
+}
+
+func (x *SiteHeroLayout) GetMediaAlign() string {
+	if x != nil {
+		return x.MediaAlign
+	}
+	return ""
 }
 
 type SiteHeroLine struct {
@@ -4372,7 +4381,7 @@ const file_ltedu_institution_v1_institution_proto_rawDesc = "" +
 	"\x03alt\x18\x03 \x01(\tR\x03alt\x12\x1d\n" +
 	"\n" +
 	"poster_url\x18\x04 \x01(\tR\tposterUrl\x12\x18\n" +
-	"\acaption\x18\x05 \x01(\tR\acaption\"\xba\x04\n" +
+	"\acaption\x18\x05 \x01(\tR\acaption\"\xdb\x04\n" +
 	"\x0eSiteHeroLayout\x12\x14\n" +
 	"\x05align\x18\x01 \x01(\tR\x05align\x12%\n" +
 	"\x0etitle_gradient\x18\x02 \x01(\tR\rtitleGradient\x12\x1d\n" +
@@ -4395,7 +4404,9 @@ const file_ltedu_institution_v1_institution_proto_rawDesc = "" +
 	"\fsection_size\x18\x0e \x01(\tR\vsectionSize\x12\x1d\n" +
 	"\n" +
 	"media_size\x18\x0f \x01(\tR\tmediaSize\x12#\n" +
-	"\rcontent_order\x18\x10 \x03(\tR\fcontentOrder\"P\n" +
+	"\rcontent_order\x18\x10 \x03(\tR\fcontentOrder\x12\x1f\n" +
+	"\vmedia_align\x18\x11 \x01(\tR\n" +
+	"mediaAlign\"P\n" +
 	"\fSiteHeroLine\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x12\n" +
 	"\x04icon\x18\x02 \x01(\tR\x04icon\x12\x12\n" +

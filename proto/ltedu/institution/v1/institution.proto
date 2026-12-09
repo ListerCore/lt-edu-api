@@ -366,6 +366,8 @@ message SiteHeroLayout {
   string media_size = 15;
   // Order of badge, title, subtitle, lines, promo, highlights, ctas; missing blocks append in default order
   repeated string content_order = 16;
+  // start | title | center | end | offset:<0..160>px, or empty (start)
+  string media_align = 17;
 }
 
 message SiteHeroLine {

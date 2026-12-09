@@ -98,22 +98,23 @@ type SiteHeroSlide struct {
 
 // SiteHeroLayout controls alignment, typography, title size and component visibility for the split cover
 type SiteHeroLayout struct {
-	Align          string `json:"align"`
-	TitleGradient  string `json:"titleGradient"`
-	HideBadge      bool   `json:"hideBadge"`
-	HideSubtitle   bool   `json:"hideSubtitle"`
-	HideHighlights bool   `json:"hideHighlights"`
-	HighlightStyle string `json:"highlightStyle"`
-	HidePrimaryCTA bool   `json:"hidePrimaryCta"`
-	TitleSize      string `json:"titleSize"`
-	SubtitleSize   string `json:"subtitleSize"`
-	FontStyle      string `json:"fontStyle"`
+	Align          string   `json:"align"`
+	TitleGradient  string   `json:"titleGradient"`
+	HideBadge      bool     `json:"hideBadge"`
+	HideSubtitle   bool     `json:"hideSubtitle"`
+	HideHighlights bool     `json:"hideHighlights"`
+	HighlightStyle string   `json:"highlightStyle"`
+	HidePrimaryCTA bool     `json:"hidePrimaryCta"`
+	TitleSize      string   `json:"titleSize"`
+	SubtitleSize   string   `json:"subtitleSize"`
+	FontStyle      string   `json:"fontStyle"`
 	CTASize        string   `json:"ctaSize"`
 	MediaPosition  string   `json:"mediaPosition"`
 	FrameStyle     string   `json:"frameStyle"`
 	SectionSize    string   `json:"sectionSize"`
 	MediaSize      string   `json:"mediaSize"`
 	ContentOrder   []string `json:"contentOrder"`
+	MediaAlign     string   `json:"mediaAlign"`
 }
 
 // SiteHeroLine is a structured value or authorization line with an optional icon
@@ -323,6 +324,7 @@ var (
 	SiteHeroFrameStyles     = []string{"none", "subtle", "card", "media_only"}
 	SiteHeroBlockSizes      = []string{"sm", "md", "lg"}
 	SiteHeroContentBlocks   = []string{"badge", "title", "subtitle", "lines", "promo", "highlights", "ctas"}
+	SiteHeroMediaAligns     = []string{"start", "title", "center", "end"}
 	SiteHeroPromoIcons      = []string{"tag", "flame", "sparkles", "award", "percent", "clock"}
 	SiteHeroPromoTones      = []string{"warm", "brand", "accent"}
 	SiteHeroPromoNoteStyles = []string{"pill", "text"}

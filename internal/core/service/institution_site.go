@@ -27,7 +27,12 @@ var (
 	youtubeIDPattern         = regexp.MustCompile(`^[A-Za-z0-9_-]{11}$`)
 	sectionRadiusPxPattern   = regexp.MustCompile(`^([0-9]|[1-3][0-9]|40)px$`)
 	heroMediaRadiusPxPattern = regexp.MustCompile(`^([0-9]|[1-3][0-9]|4[0-8])px$`)
+	heroMediaOffsetPattern   = regexp.MustCompile(`^offset:([0-9]|[1-9][0-9]|1[0-5][0-9]|160)px$`)
 )
+
+func isValidHeroMediaAlign(v string) bool {
+	return v == "" || slices.Contains(domain.SiteHeroMediaAligns, v) || heroMediaOffsetPattern.MatchString(v)
+}
 
 func isValidSectionRadius(v string) bool {
 	return v == "" || slices.Contains(domain.SiteSectionRadii, v) || sectionRadiusPxPattern.MatchString(v)
@@ -331,6 +336,7 @@ func validateHero(h *domain.SiteHero, fields map[string]string) {
 	ly.FrameStyle = strings.TrimSpace(ly.FrameStyle)
 	ly.SectionSize = strings.TrimSpace(ly.SectionSize)
 	ly.MediaSize = strings.TrimSpace(ly.MediaSize)
+	ly.MediaAlign = strings.TrimSpace(ly.MediaAlign)
 	if (ly.Align != "" && !slices.Contains(domain.SiteHeroAlignments, ly.Align)) ||
 		(ly.TitleGradient != "" && !slices.Contains(domain.SiteHeroTitleGradients, ly.TitleGradient)) ||
 		(ly.HighlightStyle != "" && !slices.Contains(domain.SiteHeroHighlightStyles, ly.HighlightStyle)) ||
@@ -341,7 +347,8 @@ func validateHero(h *domain.SiteHero, fields map[string]string) {
 		(ly.MediaPosition != "" && !slices.Contains(domain.SiteHeroMediaPositions, ly.MediaPosition)) ||
 		(ly.FrameStyle != "" && !slices.Contains(domain.SiteHeroFrameStyles, ly.FrameStyle)) ||
 		(ly.SectionSize != "" && !slices.Contains(domain.SiteHeroBlockSizes, ly.SectionSize)) ||
-		(ly.MediaSize != "" && !slices.Contains(domain.SiteHeroBlockSizes, ly.MediaSize)) {
+		(ly.MediaSize != "" && !slices.Contains(domain.SiteHeroBlockSizes, ly.MediaSize)) ||
+		!isValidHeroMediaAlign(ly.MediaAlign) {
 		fields["hero.layout"] = "La configuración de diseño o tipografía de la portada dividida no es válida."
 	}
 	if len(ly.ContentOrder) > 0 {
@@ -367,8 +374,6 @@ func validateHero(h *domain.SiteHero, fields map[string]string) {
 			}
 		}
 		ly.ContentOrder = order
-	}
-		fields["hero.layout"] = "La configuración de diseño o tipografía de la portada dividida no es válida."
 	}
 
 	for _, ln := range []*domain.SiteHeroLine{&h.FeatureLine, &h.TrustLine} {
