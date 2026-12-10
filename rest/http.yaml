@@ -125,3 +125,26 @@ http:
     - selector: ltedu.assessment.v1.ClosingService.ConfirmSection
       post: /api/v1/institutions/{institution_slug}/sections/{section_id}/closing/confirm
       body: "*"
+
+    # ── Atención al público: consultas y Libro de Reclamaciones (M01 C3, M01 C5) ──────────────────────
+    - selector: ltedu.attention.v1.AttentionService.GetAttentionSummary
+      get: /api/v1/institutions/{institution_slug}/attention/summary
+    - selector: ltedu.attention.v1.AttentionService.ListContactRequests
+      get: /api/v1/institutions/{institution_slug}/contact-requests
+    - selector: ltedu.attention.v1.AttentionService.GetContactRequest
+      get: /api/v1/institutions/{institution_slug}/contact-requests/{id}
+    - selector: ltedu.attention.v1.AttentionService.SetContactRequestStatus
+      patch: /api/v1/institutions/{institution_slug}/contact-requests/{id}/status
+      body: "*"
+    - selector: ltedu.attention.v1.AttentionService.ListComplaints
+      get: /api/v1/institutions/{institution_slug}/complaints
+    - selector: ltedu.attention.v1.AttentionService.ExportComplaints
+      get: /api/v1/institutions/{institution_slug}/complaints/export
+    - selector: ltedu.attention.v1.AttentionService.GetComplaint
+      get: /api/v1/institutions/{institution_slug}/complaints/{id}
+    - selector: ltedu.attention.v1.AttentionService.AnswerComplaint
+      post: /api/v1/institutions/{institution_slug}/complaints/{id}/answer
+      body: "*"
+    - selector: ltedu.attention.v1.AttentionService.ResendComplaintMail
+      post: /api/v1/institutions/{institution_slug}/complaints/{id}/resend
+      body: "*"

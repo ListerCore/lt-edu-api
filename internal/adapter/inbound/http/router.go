@@ -21,6 +21,10 @@ type Handlers struct {
 	// Sites: the cover image of an institution's public site (upload from the panel, public file)
 	Sites *handler.SiteHandler
 	Live  *handler.LiveHandler
+	// Public forms of an institution's site: contact requests and the Libro de Reclamaciones (behind Turnstile)
+	Attention *handler.AttentionHandler
+	// LiveKit's signed webhooks: real time in the platform's video calls
+	LiveKit *handler.LiveKitWebhookHandler
 	// REST: the grpc-gateway of rest/http.yaml (/api/v1/institutions/...), its OpenAPI document and Swagger UI page
 	REST      http.Handler
 	OpenAPI   []byte
@@ -93,8 +97,19 @@ func RegisterRoutes(app *fiber.App, h Handlers) {
 	v1.Post("/panel/sites/:slug/media", credentialLimit, h.Sites.UploadSectionImage)
 	v1.Get("/sites/:slug/media/:file", h.Sites.SectionImage)
 
+	// Public forms of an institution's site (M01 C3 contact, M01 C5 Libro de Reclamaciones): Turnstile in the service,
+	// the same per-IP brake as the credential forms
+	v1.Post("/contact-requests", credentialLimit, h.Attention.CreateContactRequest)
+	v1.Post("/complaints", credentialLimit, h.Attention.CreateComplaint)
+
 	// Live events for open pages (lt-edu-app relays /ws/live here); events carry ids only
 	v1.Get("/live", h.Live.Stream(h.WebSocketOrigins))
+
+	// LiveKit webhooks (participant joined / left, room finished). No session and no per-IP brake: LiveKit retries;
+	// every request must carry LiveKit's signature of its raw body
+	if h.LiveKit != nil {
+		v1.Post("/webhooks/livekit", h.LiveKit.Receive)
+	}
 
 	// REST over the same core services as gRPC: every route hangs from the institution
 	if h.REST != nil {

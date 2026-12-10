@@ -36,7 +36,8 @@ type ClassroomRepository interface {
 	SaveUnit(ctx context.Context, institutionID string, u domain.Unit) (domain.Unit, error)
 	DeleteUnit(ctx context.Context, institutionID, unitID string) error
 	ReorderUnits(ctx context.Context, institutionID, roomID string, ids []string) error
-	// CopyUnits copies every unit and item (without files of their own) of one room into another empty one
+	// CopyUnits copies every unit and item (without files of their own) of one room into another empty one, with the
+	// settings and questions of its quizzes and tasks and the kind of its forums; never students' work or dates
 	CopyUnits(ctx context.Context, institutionID, fromRoomID, toRoomID string) (int, error)
 
 	Item(ctx context.Context, institutionID, itemID string) (domain.Item, error)

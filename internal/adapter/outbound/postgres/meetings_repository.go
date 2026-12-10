@@ -2,7 +2,9 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 
@@ -29,23 +31,167 @@ func (r *MeetingsRepository) RecordJoin(ctx context.Context, institutionID, sour
 	return academicErr(err)
 }
 
-func (r *MeetingsRepository) Joins(ctx context.Context, institutionID, source, sourceID string) ([]domain.LiveJoin, error) {
-	rows, err := r.c.pool.Query(ctx, `SELECT user_id, coalesce(student_id::text, ''), display_name, first_at, last_at, joins
-		FROM live.joins WHERE institution_id = $1 AND source = $2 AND source_id = $3 ORDER BY first_at`, institutionID, source, sourceID)
+// Joins are the people who entered the call: their clicks on "Unirse" and, when LiveKit confirmed it, the real time
+// in the room. Closed connections count as reported; an open one counts up to now while it is plausible: until the
+// later of capAt (the planned end plus the join window) and grace after the person connected, never past
+// domain.LiveSessionMaxStay. Past that it stops counting and is marked as an estimated exit
+func (r *MeetingsRepository) Joins(ctx context.Context, institutionID, source, sourceID string, now, capAt time.Time, grace time.Duration) ([]domain.LiveJoin, error) {
+	rows, err := r.c.pool.Query(ctx, `SELECT j.user_id, coalesce(j.student_id::text, ''), j.display_name, j.first_at, j.last_at, j.joins,
+			coalesce(v.n, 0), v.first_at, v.last_at,
+			coalesce((SELECT floor(sum(extract(epoch FROM upper(x) - lower(x))))::int FROM unnest(v.r) AS x), 0),
+			coalesce(v.in_room, false), coalesce(v.estimated, false)
+		FROM live.joins j
+		LEFT JOIN LATERAL (
+			SELECT count(*)::int AS n, min(e.joined_at) AS first_at, max(e.ends) AS last_at,
+				range_agg(tstzrange(e.joined_at, e.ends, '[)')) AS r,
+				bool_or(e.left_at IS NULL AND $4::timestamptz < e.cap) AS in_room,
+				bool_or(e.left_at IS NULL AND $4::timestamptz >= e.cap) AS estimated
+			FROM (SELECT s.joined_at, s.left_at, c.cap,
+					coalesce(s.left_at, greatest(s.joined_at, least($4::timestamptz, c.cap))) AS ends
+				FROM live.participant_sessions s
+				CROSS JOIN LATERAL (SELECT least(greatest($5::timestamptz, s.joined_at + $6::interval), s.joined_at + interval '6 hours') AS cap) c
+				WHERE s.source = j.source AND s.source_id = j.source_id AND s.user_id = j.user_id) e
+		) v ON true
+		WHERE j.institution_id = $1 AND j.source = $2 AND j.source_id = $3 ORDER BY j.first_at`,
+		institutionID, source, sourceID, now, capAt, grace)
 	if err != nil {
 		return nil, academicErr(err)
 	}
 	out, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (domain.LiveJoin, error) {
 		var j domain.LiveJoin
-		var n int32
-		err := row.Scan(&j.UserID, &j.StudentID, &j.DisplayName, &j.FirstAt, &j.LastAt, &n)
-		j.Joins = int(n)
+		var n, conns, secs int32
+		err := row.Scan(&j.UserID, &j.StudentID, &j.DisplayName, &j.FirstAt, &j.LastAt, &n,
+			&conns, &j.VerifiedFirstAt, &j.VerifiedLastAt, &secs, &j.InRoom, &j.ExitEstimated)
+		j.Joins, j.Connections, j.VerifiedSeconds = int(n), int(conns), int(secs)
 		return j, err
 	})
 	if out == nil {
 		out = []domain.LiveJoin{}
 	}
 	return out, academicErr(err)
+}
+
+// ---------- LiveKit webhooks ----------
+
+// ApplyLiveKitEvent stores one verified LiveKit event in a single transaction: the event id first (a repeated id
+// changes nothing), then the connection it opens or closes, then the person's verified totals in live.joins,
+// recomputed from every closed connection (union of intervals), never incremented. The live.joins row is locked
+// first, so events of the same person apply one after the other. The institution comes from that row, which the
+// platform wrote when it handed out the token; an identity with no row is ignored
+func (r *MeetingsRepository) ApplyLiveKitEvent(ctx context.Context, ev domain.LiveRoomEvent) (string, error) {
+	tx, err := r.c.pool.Begin(ctx)
+	if err != nil {
+		return "", err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	if ev.EventID != "" {
+		tag, err := tx.Exec(ctx, `INSERT INTO live.webhook_events (event_id, event, room_name, created_at) VALUES ($1, $2, $3, $4)
+			ON CONFLICT (event_id) DO NOTHING`, ev.EventID, ev.Event, truncate(ev.RoomName, 120), ev.At)
+		if err != nil {
+			return "", err
+		}
+		if tag.RowsAffected() == 0 {
+			return domain.WebhookDuplicate, tx.Commit(ctx)
+		}
+	}
+
+	var users []string
+	result := domain.WebhookApplied
+	switch ev.Event {
+	case domain.LiveKitParticipantJoined, domain.LiveKitParticipantLeft, domain.LiveKitParticipantAborted:
+		var institutionID string
+		err := tx.QueryRow(ctx, `SELECT institution_id FROM live.joins WHERE source = $1 AND source_id = $2 AND user_id = $3 FOR UPDATE`,
+			ev.Source, ev.SourceID, ev.UserID).Scan(&institutionID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return domain.WebhookIgnored, tx.Commit(ctx)
+		}
+		if err != nil {
+			return "", err
+		}
+		if ev.Event == domain.LiveKitParticipantJoined {
+			// A late or repeated join never reopens a closed connection; it can only move its start earlier
+			_, err = tx.Exec(ctx, `INSERT INTO live.participant_sessions (institution_id, source, source_id, user_id, participant_sid, room_sid, joined_at)
+				VALUES ($1, $2, $3, $4, $5, $6, $7)
+				ON CONFLICT (source, source_id, participant_sid) DO UPDATE SET
+					joined_at = CASE WHEN EXCLUDED.joined_at < live.participant_sessions.joined_at
+							AND (live.participant_sessions.left_at IS NULL OR live.participant_sessions.left_at - EXCLUDED.joined_at <= interval '6 hours')
+						THEN EXCLUDED.joined_at ELSE live.participant_sessions.joined_at END,
+					room_sid = CASE WHEN live.participant_sessions.room_sid = '' THEN EXCLUDED.room_sid ELSE live.participant_sessions.room_sid END`,
+				institutionID, ev.Source, ev.SourceID, ev.UserID, truncate(ev.ParticipantSID, 64), truncate(ev.RoomSID, 64), ev.JoinedAt)
+		} else {
+			reason := domain.SessionEndLeft
+			if ev.Event == domain.LiveKitParticipantAborted {
+				reason = domain.SessionEndAborted
+			}
+			// The first exit reported wins; the exit is never before the join nor past the longest stay
+			_, err = tx.Exec(ctx, `INSERT INTO live.participant_sessions (institution_id, source, source_id, user_id, participant_sid, room_sid, joined_at, left_at, end_reason)
+				VALUES ($1, $2, $3, $4, $5, $6, $7::timestamptz,
+					greatest($7::timestamptz, least($8::timestamptz, $7::timestamptz + interval '6 hours')),
+					CASE WHEN $8::timestamptz - $7::timestamptz > interval '6 hours' THEN 'capped' ELSE $9::varchar END)
+				ON CONFLICT (source, source_id, participant_sid) DO UPDATE SET
+					left_at = greatest(live.participant_sessions.joined_at, least($8::timestamptz, live.participant_sessions.joined_at + interval '6 hours')),
+					end_reason = CASE WHEN $8::timestamptz - live.participant_sessions.joined_at > interval '6 hours' THEN 'capped' ELSE $9::varchar END
+				WHERE live.participant_sessions.left_at IS NULL`,
+				institutionID, ev.Source, ev.SourceID, ev.UserID, truncate(ev.ParticipantSID, 64), truncate(ev.RoomSID, 64), ev.JoinedAt, ev.At, reason)
+		}
+		if err != nil {
+			return "", err
+		}
+		users = []string{ev.UserID}
+	case domain.LiveKitRoomFinished:
+		// Lock the people of the session in a fixed order, then close what is still open in this room instance
+		if _, err := tx.Exec(ctx, `SELECT 1 FROM live.joins WHERE source = $1 AND source_id = $2 ORDER BY user_id FOR UPDATE`, ev.Source, ev.SourceID); err != nil {
+			return "", err
+		}
+		rows, err := tx.Query(ctx, `UPDATE live.participant_sessions SET
+				left_at = greatest(joined_at, least($3::timestamptz, joined_at + interval '6 hours')),
+				end_reason = CASE WHEN $3::timestamptz - joined_at > interval '6 hours' THEN 'capped' ELSE 'room_finished' END
+			WHERE source = $1 AND source_id = $2 AND left_at IS NULL AND ($4 = '' OR room_sid = $4 OR room_sid = '')
+			RETURNING user_id::text`, ev.Source, ev.SourceID, ev.At, ev.RoomSID)
+		if err != nil {
+			return "", err
+		}
+		users, err = pgx.CollectRows(rows, pgx.RowTo[string])
+		if err != nil {
+			return "", err
+		}
+		// The event ledger only has to outlive LiveKit's retries; old entries go when a room finishes
+		if _, err := tx.Exec(ctx, `DELETE FROM live.webhook_events WHERE received_at < now() - interval '90 days'`); err != nil {
+			return "", err
+		}
+	default:
+		result = domain.WebhookIgnored
+	}
+
+	seen := map[string]bool{}
+	for _, u := range users {
+		if seen[u] {
+			continue
+		}
+		seen[u] = true
+		if _, err := tx.Exec(ctx, `WITH s AS (
+				SELECT count(*)::int AS n, min(joined_at) AS first_at, max(left_at) AS last_at,
+					range_agg(tstzrange(joined_at, left_at, '[)')) FILTER (WHERE left_at IS NOT NULL) AS r
+				FROM live.participant_sessions WHERE source = $1 AND source_id = $2 AND user_id = $3)
+			UPDATE live.joins j SET verified_sessions = s.n, verified_first_at = s.first_at, verified_last_at = s.last_at,
+				verified_seconds = coalesce((SELECT floor(sum(extract(epoch FROM upper(x) - lower(x))))::int FROM unnest(s.r) AS x), 0)
+			FROM s WHERE j.source = $1 AND j.source_id = $2 AND j.user_id = $3`, ev.Source, ev.SourceID, u); err != nil {
+			return "", err
+		}
+	}
+	return result, tx.Commit(ctx)
+}
+
+// truncate keeps s within n bytes without splitting a character
+func truncate(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	for n > 0 && !utf8.RuneStart(s[n]) {
+		n--
+	}
+	return s[:n]
 }
 
 func (r *MeetingsRepository) LiveItems(ctx context.Context, institutionID string, roomIDs []string, from, to time.Time, publishedOnly bool, day time.Time) ([]domain.LiveTarget, error) {
