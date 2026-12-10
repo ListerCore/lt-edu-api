@@ -422,6 +422,112 @@ message SiteDesign {
   string customization_level = 8;
   // Global design tokens of the public site. Missing (or every field empty): the site renders exactly as before
   SiteDesignTokens tokens = 9;
+  // Public "Nosotros" page (/about): its blocks in the order they show. Missing: the page does not exist
+  SiteAboutPage about = 10;
+  // Public header: order and visibility of the menu links, and the colors of the site buttons. Missing: as before
+  SiteHeaderStyle header = 11;
+}
+
+// The "Nosotros" page of the institution: a cover and an ordered list of blocks of known kinds
+message SiteAboutPage {
+  bool enabled = 1;
+  // Label of the page in the header menu; empty is "Nosotros"
+  string nav_label = 2;
+  string badge = 3;
+  string title = 4;
+  string subtitle = 5;
+  // https address or uploaded media name of the cover picture; empty shows the brand colors
+  string image_url = 6;
+  repeated SiteAboutSection sections = 7;
+  // Sticky bar of in-page links under the cover
+  bool show_subnav = 8;
+  // Small line above the cover title (e.g. CEBA INTERNACIONAL)
+  string kicker = 9;
+  // Chips under the cover subtitle: value + title (e.g. 2,000+ egresados)
+  repeated SiteAboutItem stats = 10;
+  string cta_label = 11;
+  string cta_href = 12;
+  // Empty destination: the institution's WhatsApp
+  string secondary_cta_label = 13;
+  string secondary_cta_href = 14;
+  // Round photos of the cover card (graduates, staff…): https addresses or uploaded media names
+  repeated string people_images = 15;
+  string people_caption = 16;
+  // Buttons at the end of the in-page bar: title = label, href, tag = primary | secondary | gold
+  repeated SiteAboutItem subnav_actions = 17;
+}
+
+// One block of the "Nosotros" page
+message SiteAboutSection {
+  // intro | advantages | registry | mission | gallery | modalities | schedule | partners | cta
+  string kind = 1;
+  bool enabled = 2;
+  // Label of the block in the in-page bar; empty takes the kind's
+  string nav_label = 3;
+  string eyebrow = 4;
+  string title = 5;
+  string subtitle = 6;
+  string body = 7;
+  string image_url = 8;
+  repeated SiteAboutItem items = 9;
+  string cta_label = 10;
+  string cta_href = 11;
+  string secondary_cta_label = 12;
+  string secondary_cta_href = 13;
+  // Highlighted sentence with a side bar (asterisks mark brand words)
+  string lead = 14;
+  // Check list of short sentences
+  repeated string bullets = 15;
+  // Caption over the block's picture (image_url)
+  SiteAboutImageCaption image_caption = 16;
+  // Side list next to the picture: a timeline (value = year) under its own title
+  string side_title = 17;
+  repeated SiteAboutItem side_items = 18;
+  // Background of the block: light | alt | dark; empty alternates
+  string tone = 19;
+  // Featured card of the block (advantages): text next to the picture
+  SiteAboutFeature feature = 20;
+}
+
+// Overlay of a block's picture: a pill, a title, a line and an optional round seal (badge + note)
+message SiteAboutImageCaption {
+  string tag = 1;
+  string title = 2;
+  string text = 3;
+  string badge = 4;
+  string badge_note = 5;
+}
+
+// Text of a featured card shown next to the block's picture
+message SiteAboutFeature {
+  string eyebrow = 1;
+  string title = 2;
+  string text = 3;
+  repeated string bullets = 4;
+  string link_label = 5;
+  string link_href = 6;
+}
+
+// A card, row, picture or logo inside a block; each kind reads the fields it needs
+message SiteAboutItem {
+  string title = 1;
+  string text = 2;
+  string value = 3;
+  string icon = 4;
+  string image_url = 5;
+  string href = 6;
+  string tag = 7;
+}
+
+// The public header. nav_order and nav_hidden name the links: modalities | structure | enrollment | faq | about |
+// news | contact. Colors are #rrggbb or empty (brand)
+message SiteHeaderStyle {
+  repeated string nav_order = 1;
+  repeated string nav_hidden = 2;
+  string button_bg = 3;
+  string button_text = 4;
+  string secondary_bg = 5;
+  string secondary_text = 6;
 }
 
 // Global design tokens. Precedence on the public site: style < tokens < section_styles < split hero controls. The

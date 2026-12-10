@@ -41,6 +41,9 @@ func toSite(s domain.InstitutionSite) *institutionv1.Site {
 			// Extended Design System and panel level (site_server_tokens.go)
 			CustomizationLevel: s.Design.CustomizationLevel,
 			Tokens:             toSiteDesignTokens(s.Design.Tokens),
+			// "Nosotros" page and header (site_server_about.go)
+			About:  toSiteAboutPage(s.Design.About),
+			Header: toSiteHeaderStyle(s.Design.Header),
 		}
 	}
 	if s.Hero != nil {
@@ -259,6 +262,9 @@ func fromSite(s *institutionv1.Site) domain.InstitutionSite {
 			// Extended Design System and panel level (site_server_tokens.go)
 			CustomizationLevel: d.GetCustomizationLevel(),
 			Tokens:             fromSiteDesignTokens(d.GetTokens()),
+			// "Nosotros" page and header (site_server_about.go)
+			About:  fromSiteAboutPage(d.GetAbout()),
+			Header: fromSiteHeaderStyle(d.GetHeader()),
 		}
 	}
 	// Left out (older panels): the stored split-cover content stays as it is

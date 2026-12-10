@@ -541,6 +541,9 @@ func normalizeDesign(d *domain.SiteDesign, fields map[string]string) {
 	normalizePopup(d, fields)
 	normalizeCustomizationLevel(d, fields)
 	normalizeDesignTokens(d, fields)
+	// "Nosotros" page and header (institution_site_about.go)
+	normalizeAbout(d, fields)
+	normalizeHeader(d, fields)
 }
 
 // sectionRule is what one block of the home page accepts: how many items, which keys, and the length of each text

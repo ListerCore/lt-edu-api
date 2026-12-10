@@ -204,6 +204,10 @@ type SiteDesign struct {
 	CustomizationLevel string `json:"customizationLevel,omitempty"`
 	// Global design tokens (site_design_tokens.go). Absent in sites saved before them: they render as they did
 	Tokens *SiteDesignTokens `json:"tokens,omitempty"`
+	// Public "Nosotros" page (site_about.go). Absent in sites saved before it: the page does not exist
+	About *SiteAboutPage `json:"about,omitempty"`
+	// Header menu order/visibility and button colors (site_about.go). Absent: the header looks as before
+	Header *SiteHeaderStyle `json:"header,omitempty"`
 }
 
 // SitePopupStyle is how the home pop-up looks: a layout template, the window's corners and border, and what happens

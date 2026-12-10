@@ -4616,6 +4616,246 @@
       },
       "title": "Every empty field means \"keep the platform's own value\""
     },
+    "v1SiteAboutFeature": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "bullets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "link_label": {
+          "type": "string"
+        },
+        "link_href": {
+          "type": "string"
+        }
+      },
+      "title": "Text of a featured card shown next to the block's picture"
+    },
+    "v1SiteAboutImageCaption": {
+      "type": "object",
+      "properties": {
+        "tag": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "badge": {
+          "type": "string"
+        },
+        "badge_note": {
+          "type": "string"
+        }
+      },
+      "title": "Overlay of a block's picture: a pill, a title, a line and an optional round seal (badge + note)"
+    },
+    "v1SiteAboutItem": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "image_url": {
+          "type": "string"
+        },
+        "href": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string"
+        }
+      },
+      "title": "A card, row, picture or logo inside a block; each kind reads the fields it needs"
+    },
+    "v1SiteAboutPage": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "nav_label": {
+          "type": "string",
+          "title": "Label of the page in the header menu; empty is \"Nosotros\""
+        },
+        "badge": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "image_url": {
+          "type": "string",
+          "title": "https address or uploaded media name of the cover picture; empty shows the brand colors"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SiteAboutSection"
+          }
+        },
+        "show_subnav": {
+          "type": "boolean",
+          "title": "Sticky bar of in-page links under the cover"
+        },
+        "kicker": {
+          "type": "string",
+          "title": "Small line above the cover title (e.g. CEBA INTERNACIONAL)"
+        },
+        "stats": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SiteAboutItem"
+          },
+          "title": "Chips under the cover subtitle: value + title (e.g. 2,000+ egresados)"
+        },
+        "cta_label": {
+          "type": "string"
+        },
+        "cta_href": {
+          "type": "string"
+        },
+        "secondary_cta_label": {
+          "type": "string",
+          "title": "Empty destination: the institution's WhatsApp"
+        },
+        "secondary_cta_href": {
+          "type": "string"
+        },
+        "people_images": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "Round photos of the cover card (graduates, staff…): https addresses or uploaded media names"
+        },
+        "people_caption": {
+          "type": "string"
+        },
+        "subnav_actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SiteAboutItem"
+          },
+          "title": "Buttons at the end of the in-page bar: title = label, href, tag = primary | secondary | gold"
+        }
+      },
+      "title": "The \"Nosotros\" page of the institution: a cover and an ordered list of blocks of known kinds"
+    },
+    "v1SiteAboutSection": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "title": "intro | advantages | registry | mission | gallery | modalities | schedule | partners | cta"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "nav_label": {
+          "type": "string",
+          "title": "Label of the block in the in-page bar; empty takes the kind's"
+        },
+        "eyebrow": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "image_url": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SiteAboutItem"
+          }
+        },
+        "cta_label": {
+          "type": "string"
+        },
+        "cta_href": {
+          "type": "string"
+        },
+        "secondary_cta_label": {
+          "type": "string"
+        },
+        "secondary_cta_href": {
+          "type": "string"
+        },
+        "lead": {
+          "type": "string",
+          "title": "Highlighted sentence with a side bar (asterisks mark brand words)"
+        },
+        "bullets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "Check list of short sentences"
+        },
+        "image_caption": {
+          "$ref": "#/definitions/v1SiteAboutImageCaption",
+          "title": "Caption over the block's picture (image_url)"
+        },
+        "side_title": {
+          "type": "string",
+          "title": "Side list next to the picture: a timeline (value = year) under its own title"
+        },
+        "side_items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SiteAboutItem"
+          }
+        },
+        "tone": {
+          "type": "string",
+          "title": "Background of the block: light | alt | dark; empty alternates"
+        },
+        "feature": {
+          "$ref": "#/definitions/v1SiteAboutFeature",
+          "title": "Featured card of the block (advantages): text next to the picture"
+        }
+      },
+      "title": "One block of the \"Nosotros\" page"
+    },
     "v1SiteAnnouncementBar": {
       "type": "object",
       "properties": {
@@ -4872,7 +5112,7 @@
           "additionalProperties": {
             "type": "string"
           },
-          "title": "Layout of each block: benefits mosaic | grid · modalities cards | list · structure timeline | cards ·\nenrollment timeline | cards · faq split | simple · cta gradient | simple · hero cover | split_showcase. Missing: the\nfirst one (the hero is the full-screen cover unless the platform picks the split one)"
+          "title": "Layout of each block: benefits mosaic | grid · modalities cards | list · structure timeline | cards | architecture ·\nenrollment timeline | cards · faq split | simple · cta gradient | simple · hero cover | split_showcase. Missing: the\nfirst one (the hero is the full-screen cover unless the platform picks the split one)"
         },
         "announcement_bar": {
           "$ref": "#/definitions/v1SiteAnnouncementBar",
@@ -4900,6 +5140,14 @@
         "tokens": {
           "$ref": "#/definitions/v1SiteDesignTokens",
           "title": "Global design tokens of the public site. Missing (or every field empty): the site renders exactly as before"
+        },
+        "about": {
+          "$ref": "#/definitions/v1SiteAboutPage",
+          "title": "Public \"Nosotros\" page (/about): its blocks in the order they show. Missing: the page does not exist"
+        },
+        "header": {
+          "$ref": "#/definitions/v1SiteHeaderStyle",
+          "title": "Public header: order and visibility of the menu links, and the colors of the site buttons. Missing: as before"
         }
       }
     },
@@ -4920,6 +5168,36 @@
         }
       },
       "title": "Global design tokens. Precedence on the public site: style \u003c tokens \u003c section_styles \u003c split hero controls. The\ncorner rounding token is section_radius (SiteDesign field 5)"
+    },
+    "v1SiteHeaderStyle": {
+      "type": "object",
+      "properties": {
+        "nav_order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "nav_hidden": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "button_bg": {
+          "type": "string"
+        },
+        "button_text": {
+          "type": "string"
+        },
+        "secondary_bg": {
+          "type": "string"
+        },
+        "secondary_text": {
+          "type": "string"
+        }
+      },
+      "title": "The public header. nav_order and nav_hidden name the links: modalities | structure | enrollment | faq | about |\nnews | contact. Colors are #rrggbb or empty (brand)"
     },
     "v1SiteHero": {
       "type": "object",
@@ -5429,7 +5707,7 @@
         },
         "structure": {
           "$ref": "#/definitions/v1SiteSection",
-          "title": "Levels and grades, from the academic structure; no items"
+          "title": "Levels and grades, from the academic structure; optional hierarchical items when variant is architecture"
         },
         "enrollment": {
           "$ref": "#/definitions/v1SiteSection",
