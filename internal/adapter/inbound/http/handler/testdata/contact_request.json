@@ -1,0 +1,11 @@
+{
+  "institution_slug": "inst-a",
+  "full_name": "María Quispe Huamán",
+  "relation": "guardian",
+  "email": "maria@correo.com",
+  "phone": "+51 987 654 321",
+  "topic": "admission",
+  "interest": null,
+  "message": "¿Qué documentos necesito para la matrícula y hasta cuándo hay vacantes?",
+  "consent_at": "{{NOW}}"
+}

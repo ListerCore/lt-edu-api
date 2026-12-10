@@ -91,13 +91,19 @@ func TestMeetingsSQL(t *testing.T) {
 	if err := r.RecordJoin(ctx, inst, domain.SourceClass, platform, host, "", "Rosa Quispe", start.Add(-5*time.Minute)); err != nil {
 		t.Fatal(err)
 	}
-	joins, err := r.Joins(ctx, inst, domain.SourceClass, platform)
+	capAt := start.Add(90 * time.Minute)
+	joins, err := r.Joins(ctx, inst, domain.SourceClass, platform, start.Add(2*time.Hour), capAt, domain.JoinLate)
 	if err != nil || len(joins) != 2 || joins[0].UserID != host || joins[1].Joins != 2 || joins[1].StudentID != ana || !joins[1].FirstAt.Equal(start) || !joins[1].LastAt.Equal(start.Add(10*time.Minute)) {
 		t.Fatalf("joins = %+v, %v", joins, err)
 	}
-	if got, _ := r.Joins(ctx, other, domain.SourceClass, platform); len(got) != 0 {
+	if joins[1].Connections != 0 || joins[1].VerifiedSeconds != 0 || joins[1].VerifiedFirstAt != nil || joins[1].InRoom {
+		t.Fatalf("a click alone has no verified time: %+v", joins[1])
+	}
+	if got, _ := r.Joins(ctx, other, domain.SourceClass, platform, start, capAt, domain.JoinLate); len(got) != 0 {
 		t.Fatalf("another institution reads joins %+v", got)
 	}
+
+	testLiveKitSessions(t, c, r, inst, platform, anaUser, host, start, capAt)
 
 	// Appointments: created from the case (its student), rescheduled back to scheduled, status, filters
 	a, err := r.SaveAppointment(ctx, inst, domain.PsychAppointment{CaseID: kase, ScheduledAt: start, DurationMin: 45, Mode: "virtual", Provider: "platform", HostUserID: host, CreatedName: "Rosa Quispe"})

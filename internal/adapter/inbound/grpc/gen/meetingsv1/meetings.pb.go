@@ -545,13 +545,26 @@ func (x *GetAttendanceRequest) GetId() string {
 }
 
 type Attendee struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	StudentId     string                 `protobuf:"bytes,2,opt,name=student_id,json=studentId,proto3" json:"student_id,omitempty"`
-	DisplayName   string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	FirstAt       string                 `protobuf:"bytes,4,opt,name=first_at,json=firstAt,proto3" json:"first_at,omitempty"`
-	LastAt        string                 `protobuf:"bytes,5,opt,name=last_at,json=lastAt,proto3" json:"last_at,omitempty"`
-	Joins         int32                  `protobuf:"varint,6,opt,name=joins,proto3" json:"joins,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	UserId      string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	StudentId   string                 `protobuf:"bytes,2,opt,name=student_id,json=studentId,proto3" json:"student_id,omitempty"`
+	DisplayName string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	FirstAt     string                 `protobuf:"bytes,4,opt,name=first_at,json=firstAt,proto3" json:"first_at,omitempty"`
+	LastAt      string                 `protobuf:"bytes,5,opt,name=last_at,json=lastAt,proto3" json:"last_at,omitempty"`
+	Joins       int32                  `protobuf:"varint,6,opt,name=joins,proto3" json:"joins,omitempty"`
+	// verified_livekit: time in the room confirmed by LiveKit's signed webhooks · link_click: only the click on "Unirse"
+	// (Google Meet, or a platform call with no confirmed connection)
+	AttendanceKind string `protobuf:"bytes,7,opt,name=attendance_kind,json=attendanceKind,proto3" json:"attendance_kind,omitempty"`
+	// Real time in the room in seconds, overlapping connections counted once (an open one up to now); 0 for link_click
+	VerifiedSeconds int32 `protobuf:"varint,8,opt,name=verified_seconds,json=verifiedSeconds,proto3" json:"verified_seconds,omitempty"`
+	// LiveKit connections of the person (reconnections included)
+	Connections     int32  `protobuf:"varint,9,opt,name=connections,proto3" json:"connections,omitempty"`
+	VerifiedFirstAt string `protobuf:"bytes,10,opt,name=verified_first_at,json=verifiedFirstAt,proto3" json:"verified_first_at,omitempty"`
+	VerifiedLastAt  string `protobuf:"bytes,11,opt,name=verified_last_at,json=verifiedLastAt,proto3" json:"verified_last_at,omitempty"`
+	// Connected right now
+	InRoom bool `protobuf:"varint,12,opt,name=in_room,json=inRoom,proto3" json:"in_room,omitempty"`
+	// A connection never reported its exit: its time counts only up to the planned end plus 30 minutes
+	ExitEstimated bool `protobuf:"varint,13,opt,name=exit_estimated,json=exitEstimated,proto3" json:"exit_estimated,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -626,6 +639,55 @@ func (x *Attendee) GetJoins() int32 {
 		return x.Joins
 	}
 	return 0
+}
+
+func (x *Attendee) GetAttendanceKind() string {
+	if x != nil {
+		return x.AttendanceKind
+	}
+	return ""
+}
+
+func (x *Attendee) GetVerifiedSeconds() int32 {
+	if x != nil {
+		return x.VerifiedSeconds
+	}
+	return 0
+}
+
+func (x *Attendee) GetConnections() int32 {
+	if x != nil {
+		return x.Connections
+	}
+	return 0
+}
+
+func (x *Attendee) GetVerifiedFirstAt() string {
+	if x != nil {
+		return x.VerifiedFirstAt
+	}
+	return ""
+}
+
+func (x *Attendee) GetVerifiedLastAt() string {
+	if x != nil {
+		return x.VerifiedLastAt
+	}
+	return ""
+}
+
+func (x *Attendee) GetInRoom() bool {
+	if x != nil {
+		return x.InRoom
+	}
+	return false
+}
+
+func (x *Attendee) GetExitEstimated() bool {
+	if x != nil {
+		return x.ExitEstimated
+	}
+	return false
 }
 
 type GetAttendanceResponse struct {
@@ -1191,7 +1253,7 @@ const file_ltedu_meetings_v1_meetings_proto_rawDesc = "" +
 	"\x14GetAttendanceRequest\x12)\n" +
 	"\x10institution_slug\x18\x01 \x01(\tR\x0finstitutionSlug\x12\x16\n" +
 	"\x06source\x18\x02 \x01(\tR\x06source\x12\x0e\n" +
-	"\x02id\x18\x03 \x01(\tR\x02id\"\xaf\x01\n" +
+	"\x02id\x18\x03 \x01(\tR\x02id\"\xbb\x03\n" +
 	"\bAttendee\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1d\n" +
 	"\n" +
@@ -1199,7 +1261,15 @@ const file_ltedu_meetings_v1_meetings_proto_rawDesc = "" +
 	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12\x19\n" +
 	"\bfirst_at\x18\x04 \x01(\tR\afirstAt\x12\x17\n" +
 	"\alast_at\x18\x05 \x01(\tR\x06lastAt\x12\x14\n" +
-	"\x05joins\x18\x06 \x01(\x05R\x05joins\"R\n" +
+	"\x05joins\x18\x06 \x01(\x05R\x05joins\x12'\n" +
+	"\x0fattendance_kind\x18\a \x01(\tR\x0eattendanceKind\x12)\n" +
+	"\x10verified_seconds\x18\b \x01(\x05R\x0fverifiedSeconds\x12 \n" +
+	"\vconnections\x18\t \x01(\x05R\vconnections\x12*\n" +
+	"\x11verified_first_at\x18\n" +
+	" \x01(\tR\x0fverifiedFirstAt\x12(\n" +
+	"\x10verified_last_at\x18\v \x01(\tR\x0everifiedLastAt\x12\x17\n" +
+	"\ain_room\x18\f \x01(\bR\x06inRoom\x12%\n" +
+	"\x0eexit_estimated\x18\r \x01(\bR\rexitEstimated\"R\n" +
 	"\x15GetAttendanceResponse\x129\n" +
 	"\tattendees\x18\x01 \x03(\v2\x1b.ltedu.meetings.v1.AttendeeR\tattendees\"\xbd\x02\n" +
 	"\vAppointment\x12\x0e\n" +

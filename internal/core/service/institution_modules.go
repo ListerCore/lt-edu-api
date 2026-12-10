@@ -10,8 +10,9 @@ import (
 // Optional modules per institution (RF01, EQ-02): dirección turns a module off in Configuración and, from the next
 // call on, the panel hides it and the API refuses its service, with no code change and no deploy
 
-// Modules lists the optional modules with their state; every role of the institution may read it (the panel
-// builds its menu from it), and canManage tells whether this user may change them
+// Modules lists the optional modules of the institution kind with their state; every role of the institution may
+// read it (the panel builds its menu from it), and canManage tells whether this user may change them. A module the
+// kind does not have is left out, even if an old row of iam.disabled_modules names it
 func (s *InstitutionService) Modules(ctx context.Context, token, slug string) ([]domain.ModuleState, bool, error) {
 	sc, err := resolveInstitution(ctx, s.auth, s.repo.InstitutionBySlug, token, slug)
 	if err != nil {
@@ -21,8 +22,9 @@ func (s *InstitutionService) Modules(ctx context.Context, token, slug string) ([
 	if err != nil {
 		return nil, false, err
 	}
-	out := make([]domain.ModuleState, 0, len(domain.OptionalModules))
-	for _, m := range domain.OptionalModules {
+	modules := domain.OptionalModulesFor(sc.institution.Kind)
+	out := make([]domain.ModuleState, 0, len(modules))
+	for _, m := range modules {
 		out = append(out, domain.ModuleState{OptionalModule: m, Enabled: !slices.Contains(off, m.Key)})
 	}
 	return out, membersManagers[sc.role], nil
@@ -37,8 +39,8 @@ func (s *InstitutionService) DisabledModules(ctx context.Context, token, slug st
 	return s.repo.DisabledModules(ctx, sc.institution.ID)
 }
 
-// SetModule turns an optional module on or off; only dirección (and the platform superadmin) may, and the change is
-// audited and announced to the open pages
+// SetModule turns an optional module on or off; only dirección (and the platform superadmin) may, only for a module
+// of the institution kind, and the change is audited and announced to the open pages
 func (s *InstitutionService) SetModule(ctx context.Context, token, slug, key string, enabled bool) (domain.ModuleState, error) {
 	sc, err := resolveInstitution(ctx, s.auth, s.repo.InstitutionBySlug, token, slug)
 	if err != nil {
@@ -55,6 +57,10 @@ func (s *InstitutionService) SetModule(ctx context.Context, token, slug, key str
 	}
 	if module.Key == "" {
 		return domain.ModuleState{}, domain.ErrModuleUnknown
+	}
+	// Refused before writing: the switch would change nothing, since the module's service refuses this kind anyway
+	if !module.AppliesTo(sc.institution.Kind) {
+		return domain.ModuleState{}, domain.ErrModuleNotApplicable
 	}
 	if err := s.repo.SetModuleDisabled(ctx, sc.institution.ID, key, !enabled, sc.userID); err != nil {
 		return domain.ModuleState{}, err

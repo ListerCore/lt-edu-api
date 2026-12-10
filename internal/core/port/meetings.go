@@ -11,7 +11,12 @@ import (
 // classes of a set of rooms
 type MeetingsRepository interface {
 	RecordJoin(ctx context.Context, institutionID, source, sourceID, userID, studentID, name string, at time.Time) error
-	Joins(ctx context.Context, institutionID, source, sourceID string) ([]domain.LiveJoin, error)
+	// Joins are the people who entered the call with their clicks and the time LiveKit confirmed in the room. An
+	// open connection counts up to now, until the later of capAt and grace after it started
+	Joins(ctx context.Context, institutionID, source, sourceID string, now, capAt time.Time, grace time.Duration) ([]domain.LiveJoin, error)
+	// ApplyLiveKitEvent stores a verified LiveKit event (idempotent by event id and connection): domain.WebhookApplied,
+	// WebhookDuplicate or WebhookIgnored (identity with no join of the session)
+	ApplyLiveKitEvent(ctx context.Context, ev domain.LiveRoomEvent) (string, error)
 
 	// LiveItems are the live classes of the rooms starting between from and to. publishedOnly keeps what students
 	// see on day: published items of published units already open

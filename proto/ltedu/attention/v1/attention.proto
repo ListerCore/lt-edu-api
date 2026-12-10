@@ -1,0 +1,206 @@
+syntax = "proto3";
+
+// Public attention (M01 C3 contact form, M01 C5 Libro de Reclamaciones virtual): the inbox of the inquiries sent from
+// an institution's site and the book of complaint sheets, with their legal answer term (15 business days). The forms
+// themselves are public HTTP routes (POST /api/v1/contact-requests and /api/v1/complaints, behind Turnstile); this
+// service is the panel. Same metadata and institution scoping as ltedu.academic.v1
+package ltedu.attention.v1;
+
+option go_package = "api/internal/adapter/inbound/grpc/gen/attentionv1;attentionv1";
+
+// Dirección, secretaría and the platform superadmin only. Every row belongs to the institution of the request: an id
+// of another institution is not found
+service AttentionService {
+  // Badges of the sidebar: new inquiries, pending, due soon and overdue sheets
+  rpc GetAttentionSummary(GetAttentionSummaryRequest) returns (GetAttentionSummaryResponse);
+
+  // Contact inbox, newest first, paged with the cursor of the last page
+  rpc ListContactRequests(ListContactRequestsRequest) returns (ListContactRequestsResponse);
+  rpc GetContactRequest(GetContactRequestRequest) returns (GetContactRequestResponse);
+  // new | in_progress | answered | archived, with an optional note
+  rpc SetContactRequestStatus(SetContactRequestStatusRequest) returns (SetContactRequestStatusResponse);
+
+  // Libro de Reclamaciones, newest first
+  rpc ListComplaints(ListComplaintsRequest) returns (ListComplaintsResponse);
+  rpc GetComplaint(GetComplaintRequest) returns (GetComplaintResponse);
+  // The provider's official answer: written once, mailed to the consumer
+  rpc AnswerComplaint(AnswerComplaintRequest) returns (AnswerComplaintResponse);
+  // Mails the sheet copy again (and the answer, when it exists and its mail did not go out)
+  rpc ResendComplaintMail(ResendComplaintMailRequest) returns (ResendComplaintMailResponse);
+  // The book of a year as CSV (UTF-8 with BOM)
+  rpc ExportComplaints(ExportComplaintsRequest) returns (ExportComplaintsResponse);
+}
+
+message GetAttentionSummaryRequest {
+  string institution_slug = 1;
+}
+
+message GetAttentionSummaryResponse {
+  int32 new_contact_requests = 1;
+  int32 pending_complaints = 2;
+  int32 due_soon_complaints = 3;
+  int32 overdue_complaints = 4;
+}
+
+message ContactRequest {
+  string id = 1;
+  string full_name = 2;
+  // applicant | guardian | other
+  string relation = 3;
+  string email = 4;
+  string phone = 5;
+  // admission | academic | payments | documents | platform | other
+  string topic = 6;
+  string interest = 7;
+  string message = 8;
+  // RFC 3339: what the browser declared and when the server recorded it
+  string consent_at = 9;
+  string consent_recorded_at = 10;
+  // new | in_progress | answered | archived
+  string status = 11;
+  string status_note = 12;
+  string handled_by_name = 13;
+  string handled_at = 14;
+  // pending | sent | failed | skipped
+  string mail_status = 15;
+  string created_at = 16;
+}
+
+message ListContactRequestsRequest {
+  string institution_slug = 1;
+  // Optional filters; from / to are YYYY-MM-DD, to included
+  string status = 2;
+  string topic = 3;
+  string from = 4;
+  string to = 5;
+  // Cursor from the previous page (both or neither)
+  string before_at = 6;
+  string before_id = 7;
+  int32 limit = 8;
+}
+
+message ListContactRequestsResponse {
+  repeated ContactRequest requests = 1;
+  bool has_more = 2;
+  string next_before_at = 3;
+  string next_before_id = 4;
+}
+
+message GetContactRequestRequest {
+  string institution_slug = 1;
+  string id = 2;
+}
+
+message GetContactRequestResponse {
+  ContactRequest request = 1;
+}
+
+message SetContactRequestStatusRequest {
+  string institution_slug = 1;
+  string id = 2;
+  string status = 3;
+  string note = 4;
+}
+
+message SetContactRequestStatusResponse {
+  ContactRequest request = 1;
+}
+
+message Complaint {
+  string id = 1;
+  // LR-2026-00001
+  string code = 2;
+  int32 year = 3;
+  int32 number = 4;
+  string provider_name = 5;
+  string provider_address = 6;
+  string full_name = 7;
+  // dni | ce | passport | ruc
+  string document_type = 8;
+  string document_number = 9;
+  string address = 10;
+  string phone = 11;
+  string email = 12;
+  string guardian_name = 13;
+  string service_description = 14;
+  // Soles with 2 decimals ("350.00"); empty when no amount was claimed
+  string amount = 15;
+  // claim (reclamo) | complaint (queja)
+  string kind = 16;
+  string detail = 17;
+  string request = 18;
+  string accepted_at = 19;
+  string filed_at = 20;
+  // YYYY-MM-DD, America/Lima
+  string due_on = 21;
+  // pending | answered
+  string status = 22;
+  string response = 23;
+  string answered_at = 24;
+  string answered_by_name = 25;
+  // Copy of the sheet: pending | sent | failed | skipped
+  string mail_status = 26;
+  // Answer by mail: none | pending | sent | failed
+  string response_mail_status = 27;
+  // Pending only: business days left until due_on (negative when overdue)
+  int32 business_days_left = 28;
+}
+
+message ListComplaintsRequest {
+  string institution_slug = 1;
+  // 0: every year
+  int32 year = 2;
+  // pending | answered; empty: both
+  string status = 3;
+  // any | open | due_soon | overdue
+  string due = 4;
+  string before_at = 5;
+  string before_id = 6;
+  int32 limit = 7;
+}
+
+message ListComplaintsResponse {
+  repeated Complaint complaints = 1;
+  bool has_more = 2;
+  string next_before_at = 3;
+  string next_before_id = 4;
+}
+
+message GetComplaintRequest {
+  string institution_slug = 1;
+  string id = 2;
+}
+
+message GetComplaintResponse {
+  Complaint complaint = 1;
+}
+
+message AnswerComplaintRequest {
+  string institution_slug = 1;
+  string id = 2;
+  string response = 3;
+}
+
+message AnswerComplaintResponse {
+  Complaint complaint = 1;
+}
+
+message ResendComplaintMailRequest {
+  string institution_slug = 1;
+  string id = 2;
+}
+
+message ResendComplaintMailResponse {
+  Complaint complaint = 1;
+}
+
+message ExportComplaintsRequest {
+  string institution_slug = 1;
+  // 0: the current year
+  int32 year = 2;
+}
+
+message ExportComplaintsResponse {
+  string file_name = 1;
+  bytes content = 2;
+}

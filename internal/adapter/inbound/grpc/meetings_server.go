@@ -86,7 +86,9 @@ func (s *meetingsServer) GetAttendance(ctx context.Context, req *meetingsv1.GetA
 	out := &meetingsv1.GetAttendanceResponse{Attendees: []*meetingsv1.Attendee{}}
 	for _, j := range list {
 		out.Attendees = append(out.Attendees, &meetingsv1.Attendee{UserId: j.UserID, StudentId: j.StudentID, DisplayName: j.DisplayName,
-			FirstAt: instant(&j.FirstAt), LastAt: instant(&j.LastAt), Joins: int32(j.Joins)})
+			FirstAt: instant(&j.FirstAt), LastAt: instant(&j.LastAt), Joins: int32(j.Joins),
+			AttendanceKind: j.Kind, VerifiedSeconds: int32(j.VerifiedSeconds), Connections: int32(j.Connections),
+			VerifiedFirstAt: instant(j.VerifiedFirstAt), VerifiedLastAt: instant(j.VerifiedLastAt), InRoom: j.InRoom, ExitEstimated: j.ExitEstimated})
 	}
 	return out, nil
 }

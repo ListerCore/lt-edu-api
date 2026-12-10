@@ -1,0 +1,16 @@
+{
+  "institution_slug": "inst-a",
+  "full_name": "JUAN CARLOS MENDOZA QUISPE",
+  "document_type": "dni",
+  "document_number": "12345678",
+  "address": "AV. LOS ÁLAMOS 123, SAN ISIDRO, LIMA, LIMA",
+  "phone": "987654321",
+  "email": "juan@correo.com",
+  "guardian_name": null,
+  "service_description": "Matrícula 2026 · Ciclo avanzado",
+  "amount": 350.5,
+  "kind": "claim",
+  "detail": "Pagué la constancia de estudios y no me la entregaron en la fecha indicada.",
+  "request": "Que me entreguen la constancia o me devuelvan el pago.",
+  "accepted_at": "{{NOW}}"
+}

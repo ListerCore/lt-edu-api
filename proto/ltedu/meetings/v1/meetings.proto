@@ -91,6 +91,19 @@ message Attendee {
   string first_at = 4;
   string last_at = 5;
   int32 joins = 6;
+  // verified_livekit: time in the room confirmed by LiveKit's signed webhooks · link_click: only the click on "Unirse"
+  // (Google Meet, or a platform call with no confirmed connection)
+  string attendance_kind = 7;
+  // Real time in the room in seconds, overlapping connections counted once (an open one up to now); 0 for link_click
+  int32 verified_seconds = 8;
+  // LiveKit connections of the person (reconnections included)
+  int32 connections = 9;
+  string verified_first_at = 10;
+  string verified_last_at = 11;
+  // Connected right now
+  bool in_room = 12;
+  // A connection never reported its exit: its time counts only up to the planned end plus 30 minutes
+  bool exit_estimated = 13;
 }
 
 message GetAttendanceResponse {
