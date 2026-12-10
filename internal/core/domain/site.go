@@ -208,6 +208,8 @@ type SiteDesign struct {
 	About *SiteAboutPage `json:"about,omitempty"`
 	// Header menu order/visibility and button colors (site_about.go). Absent: the header looks as before
 	Header *SiteHeaderStyle `json:"header,omitempty"`
+	// Defaults of the $$gradient$$ marks (site_about.go). Absent: gold letters, as before
+	GradientMarks *SiteGradientMarks `json:"gradientMarks,omitempty"`
 }
 
 // SitePopupStyle is how the home pop-up looks: a layout template, the window's corners and border, and what happens

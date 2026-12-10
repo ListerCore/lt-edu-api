@@ -426,6 +426,8 @@ message SiteDesign {
   SiteAboutPage about = 10;
   // Public header: order and visibility of the menu links, and the colors of the site buttons. Missing: as before
   SiteHeaderStyle header = 11;
+  // Global look of the $$gradient$$ marks of every site text. Missing: gold letters, horizontal gradient
+  SiteGradientMarks gradient_marks = 12;
 }
 
 // The "Nosotros" page of the institution: a cover and an ordered list of blocks of known kinds
@@ -528,6 +530,20 @@ message SiteHeaderStyle {
   string button_text = 4;
   string secondary_bg = 5;
   string secondary_text = 6;
+}
+
+// Defaults of the $$gradient$$ marks (a mark may still name its own options: "$$caja aurora: texto$$")
+message SiteGradientMarks {
+  // oro | plata | bronce | fuego | oceano | aurora | marca | propio, or empty (oro)
+  string palette = 1;
+  // texto | caja | pildora | rombo | marco | subrayado, or empty (texto)
+  string shape = 2;
+  // horizontal | vertical | desc | asc | radial, or empty (horizontal)
+  string direction = 3;
+  // Stops of the "propio" palette: #rrggbb; from and to are required with it, via is optional
+  string custom_from = 4;
+  string custom_via = 5;
+  string custom_to = 6;
 }
 
 // Global design tokens. Precedence on the public site: style < tokens < section_styles < split hero controls. The

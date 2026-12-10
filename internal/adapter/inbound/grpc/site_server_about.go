@@ -84,6 +84,20 @@ func toSiteHeaderStyle(h *domain.SiteHeaderStyle) *institutionv1.SiteHeaderStyle
 	return &institutionv1.SiteHeaderStyle{NavOrder: h.NavOrder, NavHidden: h.NavHidden, ButtonBg: h.ButtonBg, ButtonText: h.ButtonText, SecondaryBg: h.SecondaryBg, SecondaryText: h.SecondaryText}
 }
 
+func toSiteGradientMarks(g *domain.SiteGradientMarks) *institutionv1.SiteGradientMarks {
+	if g == nil {
+		return nil
+	}
+	return &institutionv1.SiteGradientMarks{Palette: g.Palette, Shape: g.Shape, Direction: g.Direction, CustomFrom: g.CustomFrom, CustomVia: g.CustomVia, CustomTo: g.CustomTo}
+}
+
+func fromSiteGradientMarks(g *institutionv1.SiteGradientMarks) *domain.SiteGradientMarks {
+	if g == nil {
+		return nil
+	}
+	return &domain.SiteGradientMarks{Palette: g.GetPalette(), Shape: g.GetShape(), Direction: g.GetDirection(), CustomFrom: g.GetCustomFrom(), CustomVia: g.GetCustomVia(), CustomTo: g.GetCustomTo()}
+}
+
 func fromSiteHeaderStyle(h *institutionv1.SiteHeaderStyle) *domain.SiteHeaderStyle {
 	if h == nil {
 		return nil

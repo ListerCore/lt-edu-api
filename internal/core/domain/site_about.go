@@ -88,6 +88,24 @@ type SiteHeaderStyle struct {
 	SecondaryText string   `json:"secondaryText"`
 }
 
+// SiteGradientMarks is the site-wide look of the $$gradient$$ marks: the palette, shape and direction a mark takes when
+// it names none, and the stops of the institution's own palette ("propio")
+type SiteGradientMarks struct {
+	Palette    string `json:"palette"`
+	Shape      string `json:"shape"`
+	Direction  string `json:"direction"`
+	CustomFrom string `json:"customFrom"`
+	CustomVia  string `json:"customVia"`
+	CustomTo   string `json:"customTo"`
+}
+
+// Closed catalogs of the gradient marks (the app's lib/gradient-text.ts has the same ones)
+var (
+	SiteGradientPalettes   = []string{"oro", "plata", "bronce", "fuego", "oceano", "aurora", "marca", "propio"}
+	SiteGradientShapes     = []string{"texto", "caja", "pildora", "rombo", "marco", "subrayado"}
+	SiteGradientDirections = []string{"horizontal", "vertical", "desc", "asc", "radial"}
+)
+
 // Kinds of blocks of the "Nosotros" page and the menu links the header may order
 var (
 	SiteAboutKinds   = []string{"intro", "advantages", "registry", "mission", "gallery", "modalities", "schedule", "partners", "cta"}

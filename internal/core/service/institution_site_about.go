@@ -161,6 +161,33 @@ func normalizeAbout(d *domain.SiteDesign, fields map[string]string) {
 	}
 }
 
+// normalizeGradientMarks checks the closed catalogs and the #rrggbb stops of the gradient marks (reported under
+// "design.gradientMarks"); empty options read as the defaults, and the own palette needs its first and last colors
+func normalizeGradientMarks(d *domain.SiteDesign, fields map[string]string) {
+	g := d.GradientMarks
+	if g == nil {
+		return
+	}
+	for _, opt := range []struct {
+		v     *string
+		known []string
+	}{{&g.Palette, domain.SiteGradientPalettes}, {&g.Shape, domain.SiteGradientShapes}, {&g.Direction, domain.SiteGradientDirections}} {
+		*opt.v = strings.ToLower(strings.TrimSpace(*opt.v))
+		if *opt.v != "" && !slices.Contains(opt.known, *opt.v) {
+			fields["design.gradientMarks"] = "Elige un color, una forma y una dirección de la lista."
+		}
+	}
+	for _, c := range []*string{&g.CustomFrom, &g.CustomVia, &g.CustomTo} {
+		*c = strings.ToLower(strings.TrimSpace(*c))
+		if *c != "" && !siteColorPattern.MatchString(*c) {
+			fields["design.gradientMarks"] = "Los colores del degradado propio deben usar el formato #rrggbb."
+		}
+	}
+	if g.Palette == "propio" && (g.CustomFrom == "" || g.CustomTo == "") {
+		fields["design.gradientMarks"] = "El degradado propio necesita al menos el color inicial y el final."
+	}
+}
+
 // normalizeHeader keeps the known menu keys once each and checks the button colors (reported under "design.header")
 func normalizeHeader(d *domain.SiteDesign, fields map[string]string) {
 	h := d.Header

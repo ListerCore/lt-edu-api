@@ -71,3 +71,27 @@ func TestNormalizeAboutRich(t *testing.T) {
 		t.Fatal("expected an error for an unknown tone")
 	}
 }
+
+// The gradient marks accept their closed catalogs and #rrggbb stops, and the own palette needs its first and last colors
+func TestNormalizeGradientMarks(t *testing.T) {
+	d := &domain.SiteDesign{GradientMarks: &domain.SiteGradientMarks{Palette: " Propio ", Shape: "CAJA", Direction: "desc", CustomFrom: "#ABCDEF", CustomTo: "#112233"}}
+	fields := map[string]string{}
+	normalizeGradientMarks(d, fields)
+	if len(fields) != 0 || d.GradientMarks.Palette != "propio" || d.GradientMarks.Shape != "caja" || d.GradientMarks.CustomFrom != "#abcdef" {
+		t.Fatalf("unexpected normalization: %+v %v", d.GradientMarks, fields)
+	}
+	for _, bad := range []domain.SiteGradientMarks{{Shape: "estrella"}, {CustomVia: "rojo"}, {Palette: "propio", CustomFrom: "#ffffff"}} {
+		fields = map[string]string{}
+		g := bad
+		normalizeGradientMarks(&domain.SiteDesign{GradientMarks: &g}, fields)
+		if fields["design.gradientMarks"] == "" {
+			t.Fatalf("expected an error for %+v", bad)
+		}
+	}
+	// Missing stays missing
+	fields = map[string]string{}
+	normalizeGradientMarks(&domain.SiteDesign{}, fields)
+	if len(fields) != 0 {
+		t.Fatal("no marks must not report errors")
+	}
+}
