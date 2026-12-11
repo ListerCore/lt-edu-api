@@ -37,7 +37,7 @@ func normalizeDesignTokens(d *domain.SiteDesign, fields map[string]string) {
 	}
 	if t.Colors != nil {
 		c := t.Colors
-		for _, v := range []*string{&c.Secondary, &c.Background, &c.Surface, &c.TextPrimary, &c.TextSecondary, &c.Border, &c.Success, &c.Warning, &c.Error} {
+		for _, v := range []*string{&c.Secondary, &c.Background, &c.Surface, &c.TextPrimary, &c.TextSecondary, &c.Border, &c.Success, &c.Warning, &c.Error, &c.HeroText} {
 			*v = strings.ToLower(strings.TrimSpace(*v))
 			if *v == "inherit" {
 				*v = ""

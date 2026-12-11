@@ -3848,6 +3848,8 @@ type SiteColorTokens struct {
 	Success       string                 `protobuf:"bytes,7,opt,name=success,proto3" json:"success,omitempty"`
 	Warning       string                 `protobuf:"bytes,8,opt,name=warning,proto3" json:"warning,omitempty"`
 	Error         string                 `protobuf:"bytes,9,opt,name=error,proto3" json:"error,omitempty"`
+	// Hero title and subtitle color in both schemes (e.g. #ffffff); empty: chosen automatically for contrast
+	HeroText      string `protobuf:"bytes,10,opt,name=hero_text,json=heroText,proto3" json:"hero_text,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3941,6 +3943,13 @@ func (x *SiteColorTokens) GetWarning() string {
 func (x *SiteColorTokens) GetError() string {
 	if x != nil {
 		return x.Error
+	}
+	return ""
+}
+
+func (x *SiteColorTokens) GetHeroText() string {
+	if x != nil {
+		return x.HeroText
 	}
 	return ""
 }
@@ -6722,7 +6731,7 @@ const file_ltedu_institution_v1_institution_proto_rawDesc = "" +
 	"typography\x18\x02 \x01(\v2*.ltedu.institution.v1.SiteTypographyTokensR\n" +
 	"typography\x12A\n" +
 	"\aspacing\x18\x03 \x01(\v2'.ltedu.institution.v1.SiteSpacingTokensR\aspacing\x12A\n" +
-	"\asurface\x18\x04 \x01(\v2'.ltedu.institution.v1.SiteSurfaceTokensR\asurface\"\x95\x02\n" +
+	"\asurface\x18\x04 \x01(\v2'.ltedu.institution.v1.SiteSurfaceTokensR\asurface\"\xb2\x02\n" +
 	"\x0fSiteColorTokens\x12\x1c\n" +
 	"\tsecondary\x18\x01 \x01(\tR\tsecondary\x12\x1e\n" +
 	"\n" +
@@ -6734,7 +6743,9 @@ const file_ltedu_institution_v1_institution_proto_rawDesc = "" +
 	"\x06border\x18\x06 \x01(\tR\x06border\x12\x18\n" +
 	"\asuccess\x18\a \x01(\tR\asuccess\x12\x18\n" +
 	"\awarning\x18\b \x01(\tR\awarning\x12\x14\n" +
-	"\x05error\x18\t \x01(\tR\x05error\"\x89\x02\n" +
+	"\x05error\x18\t \x01(\tR\x05error\x12\x1b\n" +
+	"\thero_text\x18\n" +
+	" \x01(\tR\bheroText\"\x89\x02\n" +
 	"\x14SiteTypographyTokens\x12\x1f\n" +
 	"\vfont_family\x18\x01 \x01(\tR\n" +
 	"fontFamily\x12#\n" +

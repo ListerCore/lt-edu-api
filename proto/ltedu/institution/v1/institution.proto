@@ -575,6 +575,8 @@ message SiteColorTokens {
   string success = 7;
   string warning = 8;
   string error = 9;
+  // Hero title and subtitle color in both schemes (e.g. #ffffff); empty: chosen automatically for contrast
+  string hero_text = 10;
 }
 
 // Type system; closed choices, empty (or "inherit") follows the style

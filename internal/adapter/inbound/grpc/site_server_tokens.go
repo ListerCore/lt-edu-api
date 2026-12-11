@@ -15,7 +15,7 @@ func toSiteDesignTokens(t *domain.SiteDesignTokens) *institutionv1.SiteDesignTok
 	out := &institutionv1.SiteDesignTokens{}
 	if c := t.Colors; c != nil {
 		out.Colors = &institutionv1.SiteColorTokens{Secondary: c.Secondary, Background: c.Background, Surface: c.Surface, TextPrimary: c.TextPrimary,
-			TextSecondary: c.TextSecondary, Border: c.Border, Success: c.Success, Warning: c.Warning, Error: c.Error}
+			TextSecondary: c.TextSecondary, Border: c.Border, Success: c.Success, Warning: c.Warning, Error: c.Error, HeroText: c.HeroText}
 	}
 	if ty := t.Typography; ty != nil {
 		out.Typography = &institutionv1.SiteTypographyTokens{FontFamily: ty.FontFamily, HeadingScale: ty.HeadingScale, BodyScale: ty.BodyScale,
@@ -39,7 +39,7 @@ func fromSiteDesignTokens(t *institutionv1.SiteDesignTokens) *domain.SiteDesignT
 	out := &domain.SiteDesignTokens{}
 	if c := t.GetColors(); c != nil {
 		out.Colors = &domain.SiteColorTokens{Secondary: c.GetSecondary(), Background: c.GetBackground(), Surface: c.GetSurface(), TextPrimary: c.GetTextPrimary(),
-			TextSecondary: c.GetTextSecondary(), Border: c.GetBorder(), Success: c.GetSuccess(), Warning: c.GetWarning(), Error: c.GetError()}
+			TextSecondary: c.GetTextSecondary(), Border: c.GetBorder(), Success: c.GetSuccess(), Warning: c.GetWarning(), Error: c.GetError(), HeroText: c.GetHeroText()}
 	}
 	if ty := t.GetTypography(); ty != nil {
 		out.Typography = &domain.SiteTypographyTokens{FontFamily: ty.GetFontFamily(), HeadingScale: ty.GetHeadingScale(), BodyScale: ty.GetBodyScale(),

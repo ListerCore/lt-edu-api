@@ -23,6 +23,7 @@ type SiteColorTokens struct {
 	Success       string `json:"success,omitempty"`
 	Warning       string `json:"warning,omitempty"`
 	Error         string `json:"error,omitempty"`
+	HeroText      string `json:"heroText,omitempty"`
 }
 
 // SiteTypographyTokens is the type system (7.2)
