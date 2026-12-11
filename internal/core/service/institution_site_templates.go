@@ -113,9 +113,60 @@ func templateSiteOf(in domain.InstitutionSite) domain.InstitutionSite {
 	}
 	if out.Design == nil {
 		out.Design = &domain.SiteDesign{}
+	} else if out.Design.About != nil {
+		// The "Nosotros" page takes uploaded images too (cover, round photos, blocks and their cards): drop them as
+		// well, on copies, so the site the template came from keeps its own
+		design := *out.Design
+		about := templateAboutOf(*out.Design.About)
+		design.About = &about
+		out.Design = &design
 	}
 	if out.Hero == nil {
 		out.Hero = &domain.SiteHero{Slides: []domain.SiteHeroSlide{}}
 	}
 	return out
+}
+
+// templateAboutOf is a copy of the "Nosotros" page without uploaded images; https ones stay
+func templateAboutOf(a domain.SiteAboutPage) domain.SiteAboutPage {
+	keep := func(v string) string {
+		if isSiteMediaName(strings.TrimSpace(v)) {
+			return ""
+		}
+		return v
+	}
+	items := func(in []domain.SiteAboutItem) []domain.SiteAboutItem {
+		if in == nil {
+			return nil
+		}
+		out := make([]domain.SiteAboutItem, len(in))
+		copy(out, in)
+		for i := range out {
+			out[i].ImageURL = keep(out[i].ImageURL)
+		}
+		return out
+	}
+	a.ImageURL = keep(a.ImageURL)
+	a.Stats = items(a.Stats)
+	a.SubnavActions = items(a.SubnavActions)
+	if a.PeopleImages != nil {
+		people := make([]string, 0, len(a.PeopleImages))
+		for _, p := range a.PeopleImages {
+			if p = keep(p); p != "" {
+				people = append(people, p)
+			}
+		}
+		a.PeopleImages = people
+	}
+	if a.Sections != nil {
+		sections := make([]domain.SiteAboutSection, len(a.Sections))
+		copy(sections, a.Sections)
+		for i := range sections {
+			sections[i].ImageURL = keep(sections[i].ImageURL)
+			sections[i].Items = items(sections[i].Items)
+			sections[i].SideItems = items(sections[i].SideItems)
+		}
+		a.Sections = sections
+	}
+	return a
 }

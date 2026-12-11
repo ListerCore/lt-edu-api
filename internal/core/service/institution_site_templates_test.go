@@ -35,3 +35,34 @@ func TestTemplateSiteOfDropsInstitutionData(t *testing.T) {
 		t.Fatal("nil parts")
 	}
 }
+
+// The "Nosotros" page loses its uploaded images too (cover, round photos, blocks, cards), on a copy
+func TestTemplateSiteOfDropsAboutUploads(t *testing.T) {
+	media := "0123456789abcdef0123456789abcdef.webp"
+	if !isSiteMediaName(media) {
+		t.Skip("media name pattern changed")
+	}
+	about := &domain.SiteAboutPage{
+		Enabled: true, Title: "Nosotros", ImageURL: media,
+		PeopleImages: []string{media, "https://x/p.png"},
+		Stats:        []domain.SiteAboutItem{{Title: "S", ImageURL: media}},
+		Sections: []domain.SiteAboutSection{{Kind: "gallery", ImageURL: media,
+			Items:     []domain.SiteAboutItem{{Title: "A", ImageURL: media}, {Title: "B", ImageURL: "https://x/b.png"}},
+			SideItems: []domain.SiteAboutItem{{Title: "C", ImageURL: media}}}},
+	}
+	in := domain.InstitutionSite{Design: &domain.SiteDesign{About: about}}
+	out := templateSiteOf(in).Design.About
+	if out.ImageURL != "" || len(out.PeopleImages) != 1 || out.PeopleImages[0] != "https://x/p.png" || out.Stats[0].ImageURL != "" {
+		t.Fatalf("about cover: %+v", out)
+	}
+	sec := out.Sections[0]
+	if sec.ImageURL != "" || sec.Items[0].ImageURL != "" || sec.Items[1].ImageURL != "https://x/b.png" || sec.SideItems[0].ImageURL != "" {
+		t.Fatalf("about blocks: %+v", sec)
+	}
+	if out.Title != "Nosotros" || !out.Enabled {
+		t.Fatal("about design lost")
+	}
+	if about.ImageURL != media || about.PeopleImages[0] != media || about.Sections[0].Items[0].ImageURL != media || about.Sections[0].SideItems[0].ImageURL != media || about.Stats[0].ImageURL != media {
+		t.Fatal("source site was changed")
+	}
+}
