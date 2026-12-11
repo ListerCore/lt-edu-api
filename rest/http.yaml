@@ -31,6 +31,13 @@ http:
       body: site
     - selector: ltedu.institution.v1.InstitutionService.GetPublicSite
       get: /api/v1/institutions/{institution_slug}/site/public
+    - selector: ltedu.institution.v1.InstitutionService.ListSiteTemplates
+      get: /api/v1/institutions/{institution_slug}/site-templates
+    - selector: ltedu.institution.v1.InstitutionService.SaveSiteTemplate
+      post: /api/v1/institutions/{institution_slug}/site-templates
+      body: template
+    - selector: ltedu.institution.v1.InstitutionService.DeleteSiteTemplate
+      delete: /api/v1/institutions/{institution_slug}/site-templates/{id}
 
     # ── Estructura académica y periodos (RF05) ────────────────────────────────────────────────────
     - selector: ltedu.academic.v1.AcademicService.GetStructure

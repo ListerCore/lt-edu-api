@@ -37,6 +37,9 @@ const (
 	InstitutionService_GetSite_FullMethodName             = "/ltedu.institution.v1.InstitutionService/GetSite"
 	InstitutionService_SaveSite_FullMethodName            = "/ltedu.institution.v1.InstitutionService/SaveSite"
 	InstitutionService_GetPublicSite_FullMethodName       = "/ltedu.institution.v1.InstitutionService/GetPublicSite"
+	InstitutionService_ListSiteTemplates_FullMethodName   = "/ltedu.institution.v1.InstitutionService/ListSiteTemplates"
+	InstitutionService_SaveSiteTemplate_FullMethodName    = "/ltedu.institution.v1.InstitutionService/SaveSiteTemplate"
+	InstitutionService_DeleteSiteTemplate_FullMethodName  = "/ltedu.institution.v1.InstitutionService/DeleteSiteTemplate"
 )
 
 // InstitutionServiceClient is the client API for InstitutionService service.
@@ -67,6 +70,13 @@ type InstitutionServiceClient interface {
 	GetSite(ctx context.Context, in *GetSiteRequest, opts ...grpc.CallOption) (*GetSiteResponse, error)
 	SaveSite(ctx context.Context, in *SaveSiteRequest, opts ...grpc.CallOption) (*SaveSiteResponse, error)
 	GetPublicSite(ctx context.Context, in *GetPublicSiteRequest, opts ...grpc.CallOption) (*GetPublicSiteResponse, error)
+	// Own site templates (Configuración › Sitio web › Plantillas): the design of a site (colors, cover, sections, the
+	// "Nosotros" page, notices and look) kept by the platform to reuse in any institution. They belong to the platform,
+	// not to an institution: only the platform superadmin lists, saves and deletes them (institution_slug only scopes
+	// the session)
+	ListSiteTemplates(ctx context.Context, in *ListSiteTemplatesRequest, opts ...grpc.CallOption) (*ListSiteTemplatesResponse, error)
+	SaveSiteTemplate(ctx context.Context, in *SaveSiteTemplateRequest, opts ...grpc.CallOption) (*SaveSiteTemplateResponse, error)
+	DeleteSiteTemplate(ctx context.Context, in *DeleteSiteTemplateRequest, opts ...grpc.CallOption) (*DeleteSiteTemplateResponse, error)
 }
 
 type institutionServiceClient struct {
@@ -207,6 +217,36 @@ func (c *institutionServiceClient) GetPublicSite(ctx context.Context, in *GetPub
 	return out, nil
 }
 
+func (c *institutionServiceClient) ListSiteTemplates(ctx context.Context, in *ListSiteTemplatesRequest, opts ...grpc.CallOption) (*ListSiteTemplatesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListSiteTemplatesResponse)
+	err := c.cc.Invoke(ctx, InstitutionService_ListSiteTemplates_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *institutionServiceClient) SaveSiteTemplate(ctx context.Context, in *SaveSiteTemplateRequest, opts ...grpc.CallOption) (*SaveSiteTemplateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SaveSiteTemplateResponse)
+	err := c.cc.Invoke(ctx, InstitutionService_SaveSiteTemplate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *institutionServiceClient) DeleteSiteTemplate(ctx context.Context, in *DeleteSiteTemplateRequest, opts ...grpc.CallOption) (*DeleteSiteTemplateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteSiteTemplateResponse)
+	err := c.cc.Invoke(ctx, InstitutionService_DeleteSiteTemplate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // InstitutionServiceServer is the server API for InstitutionService service.
 // All implementations must embed UnimplementedInstitutionServiceServer
 // for forward compatibility.
@@ -235,6 +275,13 @@ type InstitutionServiceServer interface {
 	GetSite(context.Context, *GetSiteRequest) (*GetSiteResponse, error)
 	SaveSite(context.Context, *SaveSiteRequest) (*SaveSiteResponse, error)
 	GetPublicSite(context.Context, *GetPublicSiteRequest) (*GetPublicSiteResponse, error)
+	// Own site templates (Configuración › Sitio web › Plantillas): the design of a site (colors, cover, sections, the
+	// "Nosotros" page, notices and look) kept by the platform to reuse in any institution. They belong to the platform,
+	// not to an institution: only the platform superadmin lists, saves and deletes them (institution_slug only scopes
+	// the session)
+	ListSiteTemplates(context.Context, *ListSiteTemplatesRequest) (*ListSiteTemplatesResponse, error)
+	SaveSiteTemplate(context.Context, *SaveSiteTemplateRequest) (*SaveSiteTemplateResponse, error)
+	DeleteSiteTemplate(context.Context, *DeleteSiteTemplateRequest) (*DeleteSiteTemplateResponse, error)
 	mustEmbedUnimplementedInstitutionServiceServer()
 }
 
@@ -283,6 +330,15 @@ func (UnimplementedInstitutionServiceServer) SaveSite(context.Context, *SaveSite
 }
 func (UnimplementedInstitutionServiceServer) GetPublicSite(context.Context, *GetPublicSiteRequest) (*GetPublicSiteResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetPublicSite not implemented")
+}
+func (UnimplementedInstitutionServiceServer) ListSiteTemplates(context.Context, *ListSiteTemplatesRequest) (*ListSiteTemplatesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListSiteTemplates not implemented")
+}
+func (UnimplementedInstitutionServiceServer) SaveSiteTemplate(context.Context, *SaveSiteTemplateRequest) (*SaveSiteTemplateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SaveSiteTemplate not implemented")
+}
+func (UnimplementedInstitutionServiceServer) DeleteSiteTemplate(context.Context, *DeleteSiteTemplateRequest) (*DeleteSiteTemplateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteSiteTemplate not implemented")
 }
 func (UnimplementedInstitutionServiceServer) mustEmbedUnimplementedInstitutionServiceServer() {}
 func (UnimplementedInstitutionServiceServer) testEmbeddedByValue()                            {}
@@ -539,6 +595,60 @@ func _InstitutionService_GetPublicSite_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _InstitutionService_ListSiteTemplates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSiteTemplatesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionServiceServer).ListSiteTemplates(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionService_ListSiteTemplates_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionServiceServer).ListSiteTemplates(ctx, req.(*ListSiteTemplatesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InstitutionService_SaveSiteTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveSiteTemplateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionServiceServer).SaveSiteTemplate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionService_SaveSiteTemplate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionServiceServer).SaveSiteTemplate(ctx, req.(*SaveSiteTemplateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InstitutionService_DeleteSiteTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteSiteTemplateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InstitutionServiceServer).DeleteSiteTemplate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InstitutionService_DeleteSiteTemplate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InstitutionServiceServer).DeleteSiteTemplate(ctx, req.(*DeleteSiteTemplateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // InstitutionService_ServiceDesc is the grpc.ServiceDesc for InstitutionService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -597,6 +707,18 @@ var InstitutionService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetPublicSite",
 			Handler:    _InstitutionService_GetPublicSite_Handler,
+		},
+		{
+			MethodName: "ListSiteTemplates",
+			Handler:    _InstitutionService_ListSiteTemplates_Handler,
+		},
+		{
+			MethodName: "SaveSiteTemplate",
+			Handler:    _InstitutionService_SaveSiteTemplate_Handler,
+		},
+		{
+			MethodName: "DeleteSiteTemplate",
+			Handler:    _InstitutionService_DeleteSiteTemplate_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
