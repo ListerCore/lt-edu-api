@@ -42,6 +42,13 @@ type InstitutionRepository interface {
 	// SetSiteVideo does the same with the cover video
 	SetSiteVideo(ctx context.Context, institutionID, video, byName string) (previous string, err error)
 
+	// SiteTemplates lists the platform's own site templates (iam.site_templates), most recently changed first
+	SiteTemplates(ctx context.Context, limit int) ([]domain.SiteTemplate, error)
+	// SaveSiteTemplate inserts (empty ID) or rewrites a template; domain.ErrNotFound when the ID does not exist
+	SaveSiteTemplate(ctx context.Context, t domain.SiteTemplate) (domain.SiteTemplate, error)
+	// DeleteSiteTemplate removes a template; domain.ErrNotFound when there is none
+	DeleteSiteTemplate(ctx context.Context, id string) error
+
 	// Members lists the accounts holding one of roles in the institution and the pending invitations to them
 	Members(ctx context.Context, institutionID string, roles []string) ([]domain.Member, error)
 	// GrantRole gives roleCode to the account with that email, or leaves an invitation when there is none yet;

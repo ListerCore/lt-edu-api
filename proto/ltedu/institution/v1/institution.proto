@@ -34,6 +34,14 @@ service InstitutionService {
   rpc GetSite(GetSiteRequest) returns (GetSiteResponse);
   rpc SaveSite(SaveSiteRequest) returns (SaveSiteResponse);
   rpc GetPublicSite(GetPublicSiteRequest) returns (GetPublicSiteResponse);
+
+  // Own site templates (Configuración › Sitio web › Plantillas): the design of a site (colors, cover, sections, the
+  // "Nosotros" page, notices and look) kept by the platform to reuse in any institution. They belong to the platform,
+  // not to an institution: only the platform superadmin lists, saves and deletes them (institution_slug only scopes
+  // the session)
+  rpc ListSiteTemplates(ListSiteTemplatesRequest) returns (ListSiteTemplatesResponse);
+  rpc SaveSiteTemplate(SaveSiteTemplateRequest) returns (SaveSiteTemplateResponse);
+  rpc DeleteSiteTemplate(DeleteSiteTemplateRequest) returns (DeleteSiteTemplateResponse);
 }
 
 message Authorization {
@@ -858,6 +866,44 @@ message SaveSiteRequest {
 message SaveSiteResponse {
   Site site = 1;
 }
+
+// A saved design. site holds no data of an institution: name, tagline, description, logo, contact, social profiles and
+// the uploaded cover travel empty, and uploaded block images are dropped (they live in one institution's folder)
+message SiteTemplate {
+  // Empty on save: a new template
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  Site site = 4;
+  string updated_by_name = 5;
+  // RFC 3339
+  string updated_at = 6;
+}
+
+message ListSiteTemplatesRequest {
+  string institution_slug = 1;
+}
+
+message ListSiteTemplatesResponse {
+  // Most recently changed first
+  repeated SiteTemplate templates = 1;
+}
+
+message SaveSiteTemplateRequest {
+  string institution_slug = 1;
+  SiteTemplate template = 2;
+}
+
+message SaveSiteTemplateResponse {
+  SiteTemplate template = 1;
+}
+
+message DeleteSiteTemplateRequest {
+  string institution_slug = 1;
+  string id = 2;
+}
+
+message DeleteSiteTemplateResponse {}
 
 message GetPublicSiteRequest {
   string institution_slug = 1;

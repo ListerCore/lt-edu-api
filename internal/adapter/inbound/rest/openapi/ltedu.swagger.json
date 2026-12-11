@@ -1879,6 +1879,109 @@
         ]
       }
     },
+    "/api/v1/institutions/{institution_slug}/site-templates": {
+      "get": {
+        "summary": "Own site templates (Configuración › Sitio web › Plantillas): the design of a site (colors, cover, sections, the\n\"Nosotros\" page, notices and look) kept by the platform to reuse in any institution. They belong to the platform,\nnot to an institution: only the platform superadmin lists, saves and deletes them (institution_slug only scopes\nthe session)",
+        "operationId": "InstitutionService_ListSiteTemplates",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListSiteTemplatesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "institution_slug",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "InstitutionService"
+        ]
+      },
+      "post": {
+        "operationId": "InstitutionService_SaveSiteTemplate",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SaveSiteTemplateResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "institution_slug",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "template",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1SiteTemplate"
+            }
+          }
+        ],
+        "tags": [
+          "InstitutionService"
+        ]
+      }
+    },
+    "/api/v1/institutions/{institution_slug}/site-templates/{id}": {
+      "delete": {
+        "operationId": "InstitutionService_DeleteSiteTemplate",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteSiteTemplateResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "institution_slug",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "InstitutionService"
+        ]
+      }
+    },
     "/api/v1/institutions/{institution_slug}/site/public": {
       "get": {
         "operationId": "InstitutionService_GetPublicSite",
@@ -3203,6 +3306,9 @@
     "v1DeletePeriodResponse": {
       "type": "object"
     },
+    "v1DeleteSiteTemplateResponse": {
+      "type": "object"
+    },
     "v1DeleteStudentResponse": {
       "type": "object"
     },
@@ -4266,6 +4372,19 @@
         }
       }
     },
+    "v1ListSiteTemplatesResponse": {
+      "type": "object",
+      "properties": {
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SiteTemplate"
+          },
+          "title": "Most recently changed first"
+        }
+      }
+    },
     "v1ListStudentsResponse": {
       "type": "object",
       "properties": {
@@ -4751,6 +4870,14 @@
       "properties": {
         "site": {
           "$ref": "#/definitions/v1Site"
+        }
+      }
+    },
+    "v1SaveSiteTemplateResponse": {
+      "type": "object",
+      "properties": {
+        "template": {
+          "$ref": "#/definitions/v1SiteTemplate"
         }
       }
     },
@@ -5873,6 +6000,10 @@
         "header": {
           "$ref": "#/definitions/v1SiteHeaderStyle",
           "title": "Public header: order and visibility of the menu links, and the colors of the site buttons. Missing: as before"
+        },
+        "gradient_marks": {
+          "$ref": "#/definitions/v1SiteGradientMarks",
+          "title": "Global look of the $$gradient$$ marks of every site text. Missing: gold letters, horizontal gradient"
         }
       }
     },
@@ -5893,6 +6024,34 @@
         }
       },
       "title": "Global design tokens. Precedence on the public site: style \u003c tokens \u003c section_styles \u003c split hero controls. The\ncorner rounding token is section_radius (SiteDesign field 5)"
+    },
+    "v1SiteGradientMarks": {
+      "type": "object",
+      "properties": {
+        "palette": {
+          "type": "string",
+          "title": "oro | plata | bronce | fuego | oceano | aurora | marca | propio, or empty (oro)"
+        },
+        "shape": {
+          "type": "string",
+          "title": "texto | caja | pildora | rombo | marco | subrayado, or empty (texto)"
+        },
+        "direction": {
+          "type": "string",
+          "title": "horizontal | vertical | desc | asc | radial, or empty (horizontal)"
+        },
+        "custom_from": {
+          "type": "string",
+          "title": "Stops of the \"propio\" palette: #rrggbb; from and to are required with it, via is optional"
+        },
+        "custom_via": {
+          "type": "string"
+        },
+        "custom_to": {
+          "type": "string"
+        }
+      },
+      "title": "Defaults of the $$gradient$$ marks (a mark may still name its own options: \"$$caja aurora: texto$$\")"
     },
     "v1SiteHeaderStyle": {
       "type": "object",
@@ -6508,6 +6667,32 @@
         }
       },
       "title": "Surface, grids and motion; closed choices, empty (or \"inherit\") follows the style"
+    },
+    "v1SiteTemplate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "Empty on save: a new template"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "site": {
+          "$ref": "#/definitions/v1Site"
+        },
+        "updated_by_name": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string",
+          "title": "RFC 3339"
+        }
+      },
+      "title": "A saved design. site holds no data of an institution: name, tagline, description, logo, contact, social profiles and\nthe uploaded cover travel empty, and uploaded block images are dropped (they live in one institution's folder)"
     },
     "v1SiteTypographyTokens": {
       "type": "object",
